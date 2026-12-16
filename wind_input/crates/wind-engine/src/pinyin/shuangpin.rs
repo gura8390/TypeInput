@@ -1,0 +1,877 @@
+//! 双拼转换器与布局
+//!
+//! 布局以 TOML 三表分区声明（data/schemas/shuangpin/<id>.toml），与 Go
+//! `wind_input/internal/engine/pinyin/shuangpin/` 对齐，但方案数据外置不硬编码。
+
+use serde::Deserialize;
+use std::collections::HashMap;
+use std::path::Path;
+
+/// 双拼布局：键位 → 声母/韵母/零声母映射。
+#[derive(Debug, Clone)]
+pub struct Layout {
+    pub id: String,
+    pub name: String,
+    initials: HashMap<u8, String>,
+    finals: HashMap<u8, Vec<String>>,
+    zero_initials: HashMap<u8, Vec<String>>,
+    /// 显式零声母键对映射（如 `ue → "e"`），优先于 zero_initials 三层查找。
+    zero_pairs: HashMap<[u8; 2], String>,
+}
+
+#[derive(Deserialize)]
+struct RawLayout {
+    meta: RawMeta,
+    #[serde(default)]
+    initials: HashMap<String, String>,
+    #[serde(default)]
+    finals: HashMap<String, Vec<String>>,
+    #[serde(default)]
+    zero_initials: HashMap<String, Vec<String>>,
+    #[serde(default)]
+    zero_pairs: HashMap<String, String>,
+}
+
+#[derive(Deserialize)]
+struct RawMeta {
+    id: String,
+    name: String,
+}
+
+/// 单字节键转换（布局键均为单 ASCII 字符）。
+fn key_byte(s: &str) -> anyhow::Result<u8> {
+    let b = s.as_bytes();
+    if b.len() != 1 {
+        anyhow::bail!("布局键必须为单字符: {:?}", s);
+    }
+    Ok(b[0])
+}
+
+impl Layout {
+    pub fn from_toml(path: &Path) -> anyhow::Result<Layout> {
+        let text = std::fs::read_to_string(path)
+            .map_err(|e| anyhow::anyhow!("读取双拼布局 {} 失败: {}", path.display(), e))?;
+        Self::from_toml_str(&text)
+    }
+
+    /// 解析双拼布局 TOML 文本。不叫 `from_str`：那属于 `FromStr` trait，与本函数的
+    /// `anyhow::Error` 错误类型不搭。
+    pub fn from_toml_str(toml_text: &str) -> anyhow::Result<Layout> {
+        let raw: RawLayout = toml::from_str(toml_text)?;
+        let mut initials: HashMap<u8, String> = HashMap::new();
+        // 声母自映射补全：26 字母默认映射自身
+        for c in b'a'..=b'z' {
+            initials.insert(c, (c as char).to_string());
+        }
+        // 显式声母覆盖
+        for (k, v) in raw.initials {
+            initials.insert(key_byte(&k)?, v);
+        }
+        let mut finals = HashMap::new();
+        for (k, v) in raw.finals {
+            finals.insert(key_byte(&k)?, v);
+        }
+        let mut zero_initials = HashMap::new();
+        for (k, v) in raw.zero_initials {
+            zero_initials.insert(key_byte(&k)?, v);
+        }
+        let mut zero_pairs = HashMap::new();
+        for (k, v) in raw.zero_pairs {
+            let kb = k.as_bytes();
+            if kb.len() != 2 {
+                anyhow::bail!("zero_pairs 键必须为两字符: {:?}", k);
+            }
+            zero_pairs.insert([kb[0], kb[1]], v);
+        }
+        if finals.is_empty() {
+            anyhow::bail!("双拼布局 {} 缺少 [finals]", raw.meta.id);
+        }
+        Ok(Layout {
+            id: raw.meta.id,
+            name: raw.meta.name,
+            initials,
+            finals,
+            zero_initials,
+            zero_pairs,
+        })
+    }
+
+    pub fn initial_of(&self, key: u8) -> Option<&str> {
+        self.initials.get(&key).map(|s| s.as_str())
+    }
+    pub fn finals_of(&self, key: u8) -> &[String] {
+        self.finals.get(&key).map(|v| v.as_slice()).unwrap_or(&[])
+    }
+    pub fn zero_of(&self, key: u8) -> &[String] {
+        self.zero_initials
+            .get(&key)
+            .map(|v| v.as_slice())
+            .unwrap_or(&[])
+    }
+    pub fn is_final_key(&self, key: u8) -> bool {
+        self.finals.contains_key(&key)
+    }
+    pub fn has_zero_pairs(&self) -> bool {
+        !self.zero_pairs.is_empty()
+    }
+    pub fn zero_pair(&self, key1: u8, key2: u8) -> Option<&str> {
+        self.zero_pairs.get(&[key1, key2]).map(|s| s.as_str())
+    }
+
+    /// 返回所有韵母键的集合（供 EngineManager 缓存，对齐 Go IsShuangpinFinalKey）。
+    pub fn final_key_set(&self) -> std::collections::HashSet<u8> {
+        self.finals.keys().copied().collect()
+    }
+
+    /// 本布局的码元字符集：`a-z` + 布局用到的**非字母**键（微软/搜狗/紫光的 `;` = ing）。
+    /// 全是字母（小鹤/自然码/abc/首道）时返回 `None` —— 与内置默认 `a-z` 等价，
+    /// 让协调器走「默认集」快捷路径，零回归。
+    ///
+    /// 首码集按「这个键出现在第几码」分：声母 / 零声母引导键（首字节）进首码集，韵母键只能
+    /// 作第二码、不进。所以 `;` 能打 `ying` 又不夺走空缓冲下的快捷输入引导键（见
+    /// `docs/design/codetable-input-chars.md`「首码集是仲裁者」）。
+    pub fn code_char_set(&self) -> Option<wind_config::CodeCharSet> {
+        // 第一码键：声母 + 零声母引导（zero_pairs 的首字节）。
+        let leading_extra: Vec<u8> = self
+            .initials
+            .keys()
+            .chain(self.zero_initials.keys())
+            .copied()
+            .chain(self.zero_pairs.keys().map(|p| p[0]))
+            .filter(|k| !k.is_ascii_alphabetic())
+            .collect();
+        // 全集键：第一码 + 韵母（zero_pairs 的次字节同为第二码）。
+        let all_extra: Vec<u8> = self
+            .finals
+            .keys()
+            .copied()
+            .chain(self.zero_pairs.keys().map(|p| p[1]))
+            .filter(|k| !k.is_ascii_alphabetic())
+            .chain(leading_extra.iter().copied())
+            .collect();
+        if all_extra.is_empty() {
+            return None;
+        }
+        Some(wind_config::CodeCharSet::new(
+            &charset_spec(&all_extra),
+            &charset_spec(&leading_extra),
+            &format!("双拼布局 {}", self.id),
+        ))
+    }
+}
+
+/// 把一组非字母键拼成 `CodeCharSet` 规格串（`a-z` + 这些字面字符）。
+///
+/// `-` 必须排在末位：夹在中间会被当范围符，整串解析失败后静默回落 `a-z`。
+/// 非 ASCII / 不可打印键就地丢弃，否则整串失败、拖累同布局的合法符号键。
+fn charset_spec(extra: &[u8]) -> String {
+    let mut keys: Vec<u8> = extra
+        .iter()
+        .copied()
+        .filter(|&k| k.is_ascii_graphic())
+        .collect();
+    keys.sort_unstable();
+    keys.dedup();
+    // `-` 置尾（见上）。
+    keys.sort_by_key(|&k| k == b'-');
+    let mut spec = String::from("a-z");
+    spec.extend(keys.into_iter().map(|k| k as char));
+    spec
+}
+
+// ============================================================================
+// ShuangpinConverter：双拼键序列 → 全拼（三层转换 + 模糊对偶声母兜底 + 位置映射）
+//
+// 忠实移植 Go `wind_input/internal/engine/pinyin/shuangpin/converter.go`：
+//   - convert_pair  ↔ Go convertPair（零声母 a/b/c 三路径 → 常规声母+韵母 → 单键重复）
+//   - convert       ↔ Go Convert（含奇数尾键 partial、无匹配键对原样回写）
+//   - 模糊兜底       ↔ Go fuzzyInitialPartners（z/zh、c/ch、s/sh 三对，对偶变体并入候选末尾）
+//   - map_consumed_length ↔ Go (*ConvertResult).MapConsumedLength（音节边界优先 + PositionMap 兜底）
+//   - normalize_pinyin / extract_final / matches_final ↔ Go 同名函数
+// 合法音节判定复用 SyllableTrie（与 Go validPinyinSyllables 对齐）。
+// ============================================================================
+
+use crate::pinyin::fuzzy::{FuzzyConfig, HintSwitch, fuzzy_spellings};
+use crate::pinyin::syllable::SyllableTrie;
+use std::collections::HashSet;
+
+/// 一个转换后的音节。
+///
+/// 即通用的 [`SylSpan`]（raw↔flat 往返不是双拼专属），见 `super::interp` 的模块文档。
+pub use super::interp::SylSpan;
+
+/// 手动音节分隔符。全拼与双拼共用同一个字符：协调器把用户配的那个键（`'` 或反引号，
+/// 见 `manual_separator_key_of`）统一翻译成它再送进引擎，引擎侧只认这一个形态。
+///
+/// 它同时也是 `preedit_display` 里**自动**分段用的字符——两者刻意同形，用户看到的
+/// `n'hc` 里那一撇既是他按的、也正好是系统会加的位置，视觉上不分叉。
+const SEPARATOR: char = '\'';
+/// [`SEPARATOR`] 的字节形态。双拼键序列按字节扫描（全为 ASCII），比较用这个。
+const SEPARATOR_B: u8 = b'\'';
+
+/// 双拼→全拼转换结果（对齐 Go ConvertResult）。
+#[derive(Debug, Clone, Default)]
+pub struct SpConvertResult {
+    /// 转换后的完整全拼字符串（如 "nihao"）。
+    /// 与 Go FullPinyin 一致：包含无匹配键对的原样回写，以及尾部 partial 声母前缀。
+    pub full_pinyin: String,
+    /// 已完成（或原样回写）的音节列表。
+    pub syllables: Vec<SylSpan>,
+    /// 未配对的最后一个键解析出的声母（无则 None）。
+    pub partial_initial: Option<String>,
+    /// 未配对的原始按键（无则 None）。
+    pub partial_key: Option<u8>,
+    /// 是否有未完成的输入。
+    pub has_partial: bool,
+    /// 全拼每字节 → 双拼原始字节偏移的映射（供 MapConsumedLength 回算）。
+    pub position_map: Vec<usize>,
+    /// 预编辑区显示文本（全拼 + `'` 分隔符），如 "ni'hao"。
+    pub preedit_display: String,
+}
+
+impl SpConvertResult {
+    /// 全拼字符串（与 Go FullPinyin 一致：含原样回写与 partial 前缀）。
+    pub fn full_pinyin(&self) -> String {
+        self.full_pinyin.clone()
+    }
+
+    /// 将全拼 ConsumedLength 回映射为双拼 ConsumedLength（对齐 Go MapConsumedLength）。
+    /// `fp_consumed`：全拼引擎报告的已消耗字节数；返回双拼原始输入中对应的字节数。
+    pub fn map_consumed_length(&self, fp_consumed: usize) -> usize {
+        if fp_consumed == 0 {
+            return 0;
+        }
+        // 优先通过音节边界精确映射。
+        let mut fp_end = 0;
+        for s in &self.syllables {
+            fp_end += s.pinyin.len();
+            if fp_end >= fp_consumed {
+                return s.raw_end;
+            }
+        }
+        // Fallback：使用位置映射表（覆盖 partial、无效键对/简拼等场景）。
+        let fp_consumed = fp_consumed.min(self.position_map.len());
+        if fp_consumed > 0 {
+            self.position_map[fp_consumed - 1] + 1
+        } else {
+            0
+        }
+    }
+}
+
+/// 默认布局**固有**的同键音节对（无序）：这些对不进 [`ShuangpinConverter::shared_key_syllables`]。
+///
+/// 同键对只为用户自定义出来的同键服务；默认布局固有的几对（luo/lo、首道 den/dia）维持
+/// 「只出首个读音」，默认双拼用户不开模糊音时因此不走模糊展开路径。
+///
+/// 按**音节对**排除而不是按单个音节：自定义布局在 `w` 上加 `o` 得到的 lia/lo 不在表里，照常生效。
+/// 新增默认布局引入新的固有对时，守护测试 `builtin_layouts_shared_key_pairs_are_all_excluded` 变红。
+const BUILTIN_SHARED_KEY_PAIRS: &[(&str, &str)] = &[("luo", "lo"), ("den", "dia")];
+
+fn is_builtin_shared_pair(a: &str, b: &str) -> bool {
+    BUILTIN_SHARED_KEY_PAIRS
+        .iter()
+        .any(|&(x, y)| (x == a && y == b) || (x == b && y == a))
+}
+
+/// 双拼→全拼转换器（对齐 Go Converter）。
+pub struct ShuangpinConverter {
+    layout: Layout,
+    trie: SyllableTrie,
+    /// 声母模糊音开关：z↔zh / c↔ch / s↔sh。
+    fuzzy_zh_z: bool,
+    fuzzy_ch_c: bool,
+    fuzzy_sh_s: bool,
+    /// 开着的模糊组推出的错音串（`din`、`tin`…，见 [`fuzzy_spellings`]）。
+    ///
+    /// 键对拼出它们时照收、原样交给拼音引擎，由那边按模糊组展开（全拼打 `din` 同路）。
+    /// 单独存一份而不并进 `trie`：严格音节表还管反向表建表等，那里不能认错音串。
+    fuzzy_spellings: HashSet<String>,
+    /// 模糊音提示开着：转换时记下对偶声母键对的本义读音（[`SylSpan::literal`]）。与拼音引擎
+    /// 共享同一开关，转换时读取。
+    hint_literal: HintSwitch,
+}
+
+impl ShuangpinConverter {
+    pub fn new(layout: Layout) -> Self {
+        Self {
+            layout,
+            trie: SyllableTrie::new(),
+            fuzzy_zh_z: false,
+            fuzzy_ch_c: false,
+            fuzzy_sh_s: false,
+            fuzzy_spellings: HashSet::new(),
+            hint_literal: HintSwitch::default(),
+        }
+    }
+
+    /// 配置模糊音：声母三组走对偶声母（对齐 Go SetFuzzyInitials），其余组经错音串生效。
+    pub fn set_fuzzy(&mut self, fuzzy: &FuzzyConfig) {
+        self.fuzzy_zh_z = fuzzy.zh_z;
+        self.fuzzy_ch_c = fuzzy.ch_c;
+        self.fuzzy_sh_s = fuzzy.sh_s;
+        self.fuzzy_spellings = fuzzy_spellings(fuzzy).into_iter().collect();
+        self.hint_literal = fuzzy.hint.clone();
+    }
+
+    /// `best`（键对 `key1 key2` 的转换结果）若来自模糊对偶声母，返回按布局不开模糊时的
+    /// 字面拼写（小鹤 `sx` → `shua` 时为 `sua`）；否则 `None`。见 [`SylSpan::literal`]。
+    ///
+    /// 不开模糊也能读出 `best` ⇒ 不是对偶来的。错音串垫底（`dn` → `din`）本就是字面读音，
+    /// 找不到对偶韵母、同样 `None`。
+    fn partner_literal(&self, key1: u8, key2: u8, best: &str) -> Option<String> {
+        let initial = self.layout.initial_of(key1)?;
+        let alt = self.fuzzy_initial_partners(initial)?;
+        if self
+            .convert_pair_inner(key1, key2, false)
+            .iter()
+            .any(|r| r == best)
+        {
+            return None;
+        }
+        self.layout
+            .finals_of(key2)
+            .iter()
+            .find(|f| normalize_pinyin(&format!("{alt}{f}")) == best)
+            .map(|f| normalize_pinyin(&format!("{initial}{f}")))
+    }
+
+    pub fn layout(&self) -> &Layout {
+        &self.layout
+    }
+
+    pub fn is_final_key(&self, key: u8) -> bool {
+        self.layout.is_final_key(key)
+    }
+
+    fn is_valid(&self, syl: &str) -> bool {
+        self.trie.is_syllable(syl)
+    }
+
+    /// 返回 initial 在当前模糊开关下的对偶变体（不含自身），对齐 Go fuzzyInitialPartners。
+    fn fuzzy_initial_partners(&self, initial: &str) -> Option<&'static str> {
+        match initial {
+            "z" if self.fuzzy_zh_z => Some("zh"),
+            "zh" if self.fuzzy_zh_z => Some("z"),
+            "c" if self.fuzzy_ch_c => Some("ch"),
+            "ch" if self.fuzzy_ch_c => Some("c"),
+            "s" if self.fuzzy_sh_s => Some("sh"),
+            "sh" if self.fuzzy_sh_s => Some("s"),
+            _ => None,
+        }
+    }
+
+    /// 转换一对键为全拼音节候选列表（对齐 Go convertPair，逐分支同序）。
+    pub(crate) fn convert_pair(&self, key1: u8, key2: u8) -> Vec<String> {
+        self.convert_pair_inner(key1, key2, true)
+    }
+
+    /// [`Self::convert_pair`] 的本体，多一个「要不要并入模糊对偶声母」的开关。
+    ///
+    /// 参数化而非让建表方抄一遍规则：模糊音只影响下方第 2 步。反向表建表走
+    /// `use_fuzzy = false`（理由见 [`ShuangpinReverse`]）；当前建表方的转换器本就没开模糊音，
+    /// 这是为「复用引擎已有 converter 建表」的重构预防，见 `reverse_ignores_fuzzy_initials`。
+    fn convert_pair_inner(&self, key1: u8, key2: u8, use_fuzzy: bool) -> Vec<String> {
+        let mut results: Vec<String> = Vec::new();
+
+        if self.layout.has_zero_pairs() {
+            // 显式零声母键对映射（优先路径，与旧 zero_initials 互斥）。
+            if let Some(syl) = self.layout.zero_pair(key1, key2)
+                && self.is_valid(syl)
+                && !results.iter().any(|r| r == syl)
+            {
+                results.push(syl.to_string());
+            }
+        } else {
+            // 1. 零声母（旧路径：三子路径查找）
+            let zero_syllables = self.layout.zero_of(key1);
+            if !zero_syllables.is_empty() {
+                // a) FinalMap 路径：仅接受同时在 zeroSyllables 中允许的合法音节。
+                for f in self.layout.finals_of(key2) {
+                    if !self.is_valid(f) {
+                        continue;
+                    }
+                    if !zero_syllables.iter().any(|zs| zs == f) {
+                        continue;
+                    }
+                    if !results.iter().any(|r| r == f) {
+                        results.push(f.clone());
+                    }
+                }
+
+                // b) 字面匹配：仅在 FinalMap 路径无命中时生效。
+                if results.is_empty() {
+                    let literal = format!("{}{}", key1 as char, key2 as char);
+                    for syllable in zero_syllables {
+                        if *syllable == literal && self.is_valid(syllable) {
+                            results.push(syllable.clone());
+                            break;
+                        }
+                    }
+                }
+
+                // c) matchesFinal 路径：兜底，处理方案特殊映射。
+                for syllable in zero_syllables {
+                    if results.iter().any(|r| r == syllable) {
+                        continue;
+                    }
+                    if self.matches_final(syllable, key2) {
+                        results.push(syllable.clone());
+                    }
+                }
+            }
+        }
+
+        // 2. 常规声母+韵母（原始声母在前，模糊对偶声母在后）。
+        if let Some(initial) = self.layout.initial_of(key1) {
+            let mut initial_candidates: Vec<&str> = vec![initial];
+            if use_fuzzy && let Some(alt) = self.fuzzy_initial_partners(initial) {
+                initial_candidates.push(alt);
+            }
+            for init in initial_candidates {
+                for f in self.layout.finals_of(key2) {
+                    let syllable = normalize_pinyin(&format!("{}{}", init, f));
+                    if self.is_valid(&syllable) && !results.contains(&syllable) {
+                        results.push(syllable);
+                    }
+                }
+            }
+            // 错音串垫底：只在本对键没有真音节时才用得上（自然码 `dn` = din，开 in↔ing）。
+            if use_fuzzy && results.is_empty() {
+                for f in self.layout.finals_of(key2) {
+                    let syllable = normalize_pinyin(&format!("{initial}{f}"));
+                    if self.fuzzy_spellings.contains(&syllable) {
+                        results.push(syllable);
+                    }
+                }
+            }
+        }
+
+        if !self.layout.has_zero_pairs() {
+            // 3. 零声母特殊处理：单韵母重复键（aa→a, oo→o, ee→e）。
+            //
+            // 只对把该键配成零声母引导键、且允许该单韵母的方案生效（小鹤/自然码流派）；
+            // 「O 引导」流派（微软/搜狗/智能ABC）里 `aa` 不是零声母。规则由 TOML 说了算。
+            if key1 == key2 {
+                let single = (key1 as char).to_string();
+                if self.is_valid(&single)
+                    && self.layout.zero_of(key1).contains(&single)
+                    && !results.contains(&single)
+                {
+                    results.push(single);
+                }
+            }
+        }
+
+        results
+    }
+
+    /// 同键韵母推出的等价音节（喂给 [`FuzzyConfig::shared_key`]，零罚分展开）。
+    ///
+    /// `convert` 对一个键对只交出一条全拼：自定义布局 `q = ["iu", "ui"]` 时 `dq` 的 `dui`
+    /// 会被丢掉。这里把同一键对得到的全部合法音节两两配对，交给拼音引擎按模糊机制展开回来。
+    ///
+    /// 只看常规「声母 + 韵母」那一路（[`Self::convert_pair_inner`] 第 2 步、不带模糊对偶
+    /// 声母）：零声母路径与 `zero_pairs` 不造对。按**音节**而非韵母字面配对，ü 归一化
+    /// （`jv` → `ju`）后的拼写因此与引擎侧一致。
+    ///
+    /// 默认布局固有的对（[`BUILTIN_SHARED_KEY_PAIRS`]）不产生，故默认布局返回空表。
+    pub fn shared_key_syllables(&self) -> HashMap<String, Vec<String>> {
+        let mut out: HashMap<String, Vec<String>> = HashMap::new();
+        for initial in self.layout.initials.values() {
+            for finals in self.layout.finals.values() {
+                let mut syls: Vec<String> = Vec::new();
+                for f in finals {
+                    let syl = normalize_pinyin(&format!("{initial}{f}"));
+                    if self.is_valid(&syl) && !syls.contains(&syl) {
+                        syls.push(syl);
+                    }
+                }
+                for a in &syls {
+                    for b in syls
+                        .iter()
+                        .filter(|b| *b != a && !is_builtin_shared_pair(a, b))
+                    {
+                        let partners = out.entry(a.clone()).or_default();
+                        if !partners.contains(b) {
+                            partners.push(b.clone());
+                        }
+                    }
+                }
+            }
+        }
+        // 键表是 HashMap，排一次序让展开顺序（进而组合上限的截断）不随哈希漂移。
+        for partners in out.values_mut() {
+            partners.sort();
+        }
+        out
+    }
+
+    /// 检查一个完整音节是否匹配给定的韵母键（对齐 Go matchesFinal）。
+    fn matches_final(&self, syllable: &str, final_key: u8) -> bool {
+        let finals = self.layout.finals_of(final_key);
+        if finals.is_empty() {
+            return false;
+        }
+        let syllable_final = extract_final(syllable);
+        finals.iter().any(|f| f == syllable_final)
+    }
+
+    /// 将双拼键序列转换为全拼（对齐 Go Convert）。
+    /// `keys` 为小写字母序列（如小鹤方案下的 "nihc"），可含手动音节分隔符 `'`。
+    ///
+    /// 手动分隔符 `'` 是配对的硬边界、重置配对起点：双拼每 2 键一音节，单键作简拼声母会让
+    /// 其后配对全部错位（`nhc` 被读成 `nh`→nang + `c`），这个歧义打分挽回不了。
+    /// `n'hc` → 段 `n` + 段 `hc`（→hao），full 得 `nhao`，正是混合简拼认得的形状。
+    ///
+    /// 段尾落单键（用户已用 `'` 定案）写进 full 却不置 `has_partial`，也不进 `syllables`
+    /// （`sp_boundary_mask` 会把它当回写段自动标出段起点）；只有末尾落单键才是待续的 partial。
+    ///
+    /// `'` 自身不进 `full_pinyin`、不占 `position_map`；但 `raw_start`/`raw_end` 与
+    /// `position_map` 的值取**含 `'` 的击键偏移**，故 `map_consumed_length` 回算出的
+    /// 键数天然把分隔符算在内——用户确实按了那一下。
+    pub fn convert(&self, keys: &str) -> SpConvertResult {
+        let mut result = SpConvertResult::default();
+        if keys.is_empty() {
+            return result;
+        }
+
+        let input = keys.to_ascii_lowercase();
+        let b = input.as_bytes();
+
+        let mut full = String::new();
+        let mut preedit = String::new();
+        let mut fp_pos = 0usize;
+
+        for (i, is_last_of_segment) in pairing_slots(b) {
+            let key1 = b[i];
+            if is_last_of_segment {
+                // 落单键一律解析成声母写进 full；两种落单的区别只在要不要置 partial。
+                let partial_str = match self.layout.initial_of(key1) {
+                    Some(init) => init.to_string(),
+                    None => (key1 as char).to_string(),
+                };
+                // 只有输入末尾那个才是「未配对、可能续打」。段尾的是用户已定案的简拼段。
+                if i + 1 >= b.len() {
+                    result.partial_initial = Some(partial_str.clone());
+                    result.partial_key = Some(key1);
+                    result.has_partial = true;
+                }
+
+                if !preedit.is_empty() {
+                    preedit.push(SEPARATOR);
+                }
+                preedit.push_str(&partial_str);
+                full.push_str(&partial_str);
+                for _ in 0..partial_str.len() {
+                    result.position_map.push(i);
+                }
+                fp_pos += partial_str.len();
+                continue;
+            }
+
+            let key2 = b[i + 1];
+            let syllables = self.convert_pair(key1, key2);
+
+            if !syllables.is_empty() {
+                let best = syllables[0].clone();
+                let literal = if self.hint_literal.get() {
+                    self.partner_literal(key1, key2, &best)
+                } else {
+                    None
+                };
+                if !preedit.is_empty() {
+                    preedit.push(SEPARATOR);
+                }
+                preedit.push_str(&best);
+                full.push_str(&best);
+
+                let best_len = best.len();
+                result.syllables.push(SylSpan {
+                    pinyin: best,
+                    raw_start: i,
+                    raw_end: i + 2,
+                    fp_start: fp_pos,
+                    fp_end: fp_pos + best_len,
+                    literal,
+                });
+
+                // 位置映射：全拼前半字节映射回 key1（i），后半映射回 key2（i+1）。
+                for j in 0..best_len {
+                    if j < best_len / 2 {
+                        result.position_map.push(i);
+                    } else {
+                        result.position_map.push(i + 1);
+                    }
+                }
+                fp_pos += best_len;
+            } else {
+                // 无法匹配：两个键原样保留（简拼/无效键对）。
+                let s = format!("{}{}", key1 as char, key2 as char);
+                if !preedit.is_empty() {
+                    preedit.push(SEPARATOR);
+                }
+                preedit.push_str(&s);
+                full.push_str(&s);
+                result.position_map.push(i);
+                result.position_map.push(i + 1);
+                fp_pos += 2;
+            }
+        }
+
+        result.full_pinyin = full;
+        result.preedit_display = preedit;
+        result
+    }
+
+    /// 按 [`pairing_slots`] 的配对规则，列出所有拼得出音节的完整键对（含全部候选读音）。
+    /// 拼不出音节的键对与段尾落单键不产生边；`'` 不成边，偏移含它。
+    pub fn pair_edges(&self, keys: &str) -> Vec<RawEdge> {
+        let input = keys.to_ascii_lowercase();
+        let b = input.as_bytes();
+        let mut edges = Vec::new();
+        for (i, lone) in pairing_slots(b) {
+            if lone {
+                continue;
+            }
+            let syllables = self.convert_pair(b[i], b[i + 1]);
+            if syllables.is_empty() {
+                continue;
+            }
+            let literal = self.hint_literal.get()
+                && self
+                    .partner_literal(b[i], b[i + 1], &syllables[0])
+                    .is_some();
+            edges.push(RawEdge {
+                start: i,
+                end: i + 2,
+                syllables,
+                literal,
+            });
+        }
+        edges
+    }
+
+    /// 同 [`Self::pair_edges`]，但在**每个偏移**上都试 `[i, i+2)`（含重叠的键对），给辅码边
+    /// 改变奇偶后的切分用。键对不跨 `'`。
+    pub fn pair_edges_all(&self, keys: &str) -> Vec<RawEdge> {
+        let input = keys.to_ascii_lowercase();
+        let b = input.as_bytes();
+        let mut edges = Vec::new();
+        for i in 0..b.len().saturating_sub(1) {
+            if b[i] == SEPARATOR_B || b[i + 1] == SEPARATOR_B {
+                continue;
+            }
+            let syllables = self.convert_pair(b[i], b[i + 1]);
+            if syllables.is_empty() {
+                continue;
+            }
+            let literal = self.hint_literal.get()
+                && self
+                    .partner_literal(b[i], b[i + 1], &syllables[0])
+                    .is_some();
+            edges.push(RawEdge {
+                start: i,
+                end: i + 2,
+                syllables,
+                literal,
+            });
+        }
+        edges
+    }
+
+    /// `keys` 恰好切成完整双拼音节时返回音节数，否则 `None`。
+    ///
+    /// 直接辅助码（`docs/design/aux-code-direct.md` §4）的前缀闸门：前缀含手动分隔符 `'`、
+    /// 尾部落单键、或有任一键对不成音节（原样回写，如小鹤的 `pl`）都不算——那样的前缀单独
+    /// 解码出来的不是「这几个音节的字词」，拿辅码去筛没有意义。
+    pub fn full_syllable_count(&self, keys: &str) -> Option<usize> {
+        if keys.is_empty() || keys.contains(SEPARATOR) {
+            return None;
+        }
+        let r = self.convert(keys);
+        (!r.has_partial && r.syllables.len() * 2 == keys.len()).then_some(r.syllables.len())
+    }
+
+    /// 建立音节 → 双拼键对的反向表（见 [`ShuangpinReverse`]）。
+    ///
+    /// 建表成本是 O(首码键 × 韵母键) 次 `convert_pair`，必须缓存，不在按键链路上现建。
+    pub fn build_reverse(&self) -> ShuangpinReverse {
+        // 首码键 = 声母键 ∪ 零声母引导键 ∪ `zero_pairs` 的首字节；
+        // 次码键 = 韵母键 ∪ `zero_pairs` 的次字节。
+        // 与 [`Layout::code_char_set`] 的「首码集按这个键出现在第几码分」是同一判据——
+        // 那里回答「哪些键能起头」，这里回答「枚举时第一位该试哪些键」。
+        let mut leading: Vec<u8> = self
+            .layout
+            .initials
+            .keys()
+            .chain(self.layout.zero_initials.keys())
+            .copied()
+            .chain(self.layout.zero_pairs.keys().map(|k| k[0]))
+            .collect();
+        leading.sort_unstable();
+        leading.dedup();
+
+        let mut trailing: Vec<u8> = self
+            .layout
+            .finals
+            .keys()
+            .copied()
+            .chain(self.layout.zero_pairs.keys().map(|k| k[1]))
+            .collect();
+        trailing.sort_unstable();
+        trailing.dedup();
+
+        // 排序后枚举，表才确定，否则「哪个键对抢到某音节」随哈希序漂移。
+        let mut pairs: Vec<([u8; 2], Vec<String>)> =
+            Vec::with_capacity(leading.len() * trailing.len());
+        for &k1 in &leading {
+            for &k2 in &trailing {
+                // `use_fuzzy = false`：理由见 [`ShuangpinReverse`] 的「建表必须关掉模糊音」。
+                let res = self.convert_pair_inner(k1, k2, false);
+                if !res.is_empty() {
+                    pairs.push(([k1, k2], res));
+                }
+            }
+        }
+
+        let mut map: HashMap<String, [u8; 2]> = HashMap::new();
+        // 第一遍：只认 `results[0]`——敲这个键对**实际得到**的那个音节。
+        for (keys, res) in &pairs {
+            map.entry(res[0].clone()).or_insert(*keys);
+        }
+        // 第二遍：给「只能作次选出现」的音节兜底。合成一遍的话次选会抢在首选前面占位，
+        // 反向表给出的键对敲下去得到的是另一个字。
+        for (keys, res) in &pairs {
+            for syl in res.iter().skip(1) {
+                map.entry(syl.clone()).or_insert(*keys);
+            }
+        }
+
+        ShuangpinReverse { map }
+    }
+}
+
+/// 音节 → 双拼键对的反向表：把 [`ShuangpinConverter`] 的解码规则**反演**出来。
+///
+/// 回答的是「这个词在当前双拼方案下要敲哪些键」，供候选注释的 `${code_schema}` 使用。
+/// 与 `${code_rev}`（拿候选文本去码表词库查反向索引）不是一回事：那边是**查表**，
+/// 这边是**算**——双拼编码不存在于任何词库里，双拼只是「全拼词库 + 一张键盘布局」。
+///
+/// 枚举反演而非手写反向规则：取码规则全部集中在 [`ShuangpinConverter::convert_pair`]，
+/// 反向表是它的产物而不是副本，改布局或规则自动跟上。
+///
+/// 建表必须关掉模糊音：否则模糊对偶声母的结果会抢先登记（小鹤 `zhuang` → `zh` 抢在真值
+/// `vh` 之前），显示的编码是错的——照着敲得到的是别的字。
+pub struct ShuangpinReverse {
+    map: HashMap<String, [u8; 2]>,
+}
+
+impl ShuangpinReverse {
+    /// 单个音节 → 两个击键；表里没有返回 `None`。
+    pub fn encode(&self, syllable: &str) -> Option<[u8; 2]> {
+        self.map.get(syllable).copied()
+    }
+
+    /// 整串音节 → 击键串（`["ni", "hao"]` → `"nihc"`）。
+    ///
+    /// 任一音节查不到即整体返回 `None`：半截击键串是错的答案，照着敲会得到别的字。
+    pub fn encode_all(&self, syllables: &[&str]) -> Option<String> {
+        if syllables.is_empty() {
+            return None;
+        }
+        let mut out = String::with_capacity(syllables.len() * 2);
+        for syl in syllables {
+            let [a, b] = self.encode(syl)?;
+            out.push(a as char);
+            out.push(b as char);
+        }
+        Some(out)
+    }
+
+    /// 表里收录的音节数。
+    pub fn len(&self) -> usize {
+        self.map.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.map.is_empty()
+    }
+}
+
+/// 击键对边：一个键对 `[start, end)` 及其全部候选音节。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RawEdge {
+    pub start: usize,
+    pub end: usize,
+    pub syllables: Vec<String>,
+    /// 首选读音来自模糊对偶声母（同 [`SylSpan::literal`]）。
+    pub literal: bool,
+}
+
+/// 双拼配对槽位 `(起始偏移, 是否段尾落单键)`：每 2 键一对，`'` 重置配对起点且自身不占槽。
+/// `convert` 与 `pair_edges` 共用，保证两者配对规则一致。
+fn pairing_slots(b: &[u8]) -> Vec<(usize, bool)> {
+    let mut slots = Vec::new();
+    let mut i = 0usize;
+    while i < b.len() {
+        if b[i] == SEPARATOR_B {
+            i += 1;
+            continue;
+        }
+        if i + 1 >= b.len() || b[i + 1] == SEPARATOR_B {
+            slots.push((i, true));
+            i += 1;
+        } else {
+            slots.push((i, false));
+            i += 2;
+        }
+    }
+    slots
+}
+
+/// 提取拼音音节的韵母部分（对齐 Go extractFinal）。
+fn extract_final(syllable: &str) -> &str {
+    const INITIALS: &[&str] = &[
+        "zh", "ch", "sh", "b", "p", "m", "f", "d", "t", "n", "l", "g", "k", "h", "j", "q", "x",
+        "r", "z", "c", "s", "y", "w",
+    ];
+    for initial in INITIALS {
+        if syllable.starts_with(initial) && syllable.len() > initial.len() {
+            return &syllable[initial.len()..];
+        }
+    }
+    // 零声母：整个音节就是韵母。
+    syllable
+}
+
+/// 标准化拼音（处理 ü 相关规则，对齐 Go normalizePinyin）。
+/// j/q/x/y 后：ve→ue、vn→un、v→u；其余声母（如 n/l）的 v 保留为 ü 占位（nv/lv）。
+fn normalize_pinyin(pinyin: &str) -> String {
+    if pinyin.starts_with('j')
+        || pinyin.starts_with('q')
+        || pinyin.starts_with('x')
+        || pinyin.starts_with('y')
+    {
+        let mut p = pinyin.replacen("ve", "ue", 1);
+        p = p.replacen("vn", "un", 1);
+        if p.contains('v') {
+            p = p.replacen('v', "u", 1);
+        }
+        p
+    } else {
+        pinyin.to_string()
+    }
+}
+
+#[cfg(test)]
+#[path = "shuangpin_tests.rs"]
+mod tests;
+
+// ============================================================================
+// ShuangpinConverter 测试：逐条转写自 Go converter_test.go / converter_fuzzy_test.go。
+// 真值以 Go 为准（含原样回写、partial 含声母前缀、PositionMap、MapConsumedLength）。
+// ============================================================================
+#[cfg(test)]
+#[path = "shuangpin_converter_tests.rs"]
+mod converter_tests;

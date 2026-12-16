@@ -1,0 +1,17 @@
+[package]
+name = "wind_rerank_worker"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "wind_rerank_worker"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+libloading = "0.8"
+
+[lints]
+workspace = true
