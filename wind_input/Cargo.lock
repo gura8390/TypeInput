@@ -2627,6 +2627,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "wind_installer"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "windows",
+ "winresource",
+]
+
+[[package]]
 name = "wind_rerank_worker"
 version = "0.1.0"
 dependencies = [

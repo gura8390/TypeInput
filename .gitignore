@@ -61,6 +61,7 @@ __pycache__/
 # TypeInput 本地大模型权重、原生运行库、白霜外部词库与打包产物（不入库）
 models/
 runtime/
+release_assets/
 *.gguf
 *.zip
 .ime_disabled

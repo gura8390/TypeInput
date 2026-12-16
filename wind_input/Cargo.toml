@@ -33,6 +33,7 @@ members = [
     "crates/wind-hook",
     "apps/service",
     "apps/rerank_worker",
+    "apps/installer",
 ]
 
 [workspace.package]
