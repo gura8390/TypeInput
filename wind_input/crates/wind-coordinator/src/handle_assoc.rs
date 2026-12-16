@@ -198,17 +198,7 @@ impl AssocProvider for PrefixWords<'_> {
     }
 }
 
-/// 智能联想的「下一词」源：离线蒸馏的上文 → 后继表（[`wind_assoc::bigram`]）。
-///
-/// 表里的句末记号 `$` 换成「，」：模型说这里常断句，就把逗号给到候选条上。自训的表直接
-/// 存了统计出的句读（「，」「？」），同样处理。标点几乎是每个上文的头名——原样放第一位，
-/// 每次上屏后首位都是逗号，最可能的那个词反被挤到第二；故头名总留给词，标点最早排第二，
-/// 表里没有的标点仍由标点源按规则补。
-struct BigramWords<'a> {
-    table: &'a wind_assoc::bigram::AssocBigram,
-}
-
-/// 光标前文留几个字。「下一词」表只看 4 个字，多留一些给以后整句的上文用（语法模型）。
+/// 光标前文留几个字。
 pub(crate) const PRECEDING_KEEP_CHARS: usize = 32;
 
 fn pop_chars(s: &mut String, count: usize) {
@@ -216,47 +206,6 @@ fn pop_chars(s: &mut String, count: usize) {
         if s.pop().is_none() {
             break;
         }
-    }
-}
-
-/// 后继是标点：旧表的句末记号 `$`，或自训表里保留下来的句读（「，」「？」）。
-fn is_punct_successor(w: &str) -> bool {
-    w == wind_assoc::bigram::SENTENCE_END || !w.chars().any(char::is_alphanumeric)
-}
-
-impl AssocProvider for BigramWords<'_> {
-    fn suggest(&self, ctx: &AssocContext<'_>, limit: usize) -> Vec<AssocHit> {
-        let Some(succ) = self
-            .table
-            .lookup_after(ctx.preceding, ctx.text, ctx.char_wise)
-        else {
-            return Vec::new();
-        };
-        let mut words: Vec<&str> = succ.into_iter().take(limit).collect();
-        for w in &mut words {
-            if *w == wind_assoc::bigram::SENTENCE_END {
-                *w = "，";
-            }
-        }
-        // 头名是标点：把排在最前的那个词提到它前面
-        if let Some(i) = words.iter().position(|w| !is_punct_successor(w))
-            && i > 0
-        {
-            let w = words.remove(i);
-            words.insert(0, w);
-        }
-        let n = words.len() as i64;
-        words
-            .into_iter()
-            .enumerate()
-            .map(|(i, w)| AssocHit {
-                text: w.to_string(),
-                commit: None,
-                source: AssocSource::Bigram,
-                // 按名次给分：表里已按模型分值排好
-                score: n - i as i64,
-            })
-            .collect()
     }
 }
 
@@ -495,47 +444,6 @@ impl Coordinator {
         true
     }
 
-    /// 「下一词」表：已加载就返回；还没加载就派后台加载、本次按暂缺处理（返回 None）。
-    /// 按键路径上调，不读盘。没有数据文件或读失败也是 None。
-    pub(crate) fn assoc_bigram(&self) -> Option<std::sync::Arc<wind_assoc::bigram::AssocBigram>> {
-        if let Some(table) = self.assoc_bigram.get() {
-            return table.clone();
-        }
-        self.ensure_assoc_bigram_async();
-        None
-    }
-
-    /// 后台加载下一词表（只派一次）。智能联想档生效时由 `apply_data_needs` / `prewarm_indexes`
-    /// 提前调，按键路径上的 [`Self::assoc_bigram`] 只是兜底。
-    pub(crate) fn ensure_assoc_bigram_async(&self) {
-        if self.assoc_bigram.get().is_some()
-            || self
-                .assoc_bigram_loading
-                .swap(true, std::sync::atomic::Ordering::AcqRel)
-        {
-            return;
-        }
-        let Some(path) = self.assoc_bigram_path.clone() else {
-            let _ = self.assoc_bigram.set(None);
-            return;
-        };
-        let slot = std::sync::Arc::clone(&self.assoc_bigram);
-        let spawned = std::thread::Builder::new()
-            .name("assoc-bigram-load".into())
-            .spawn(move || {
-                slot.get_or_init(|| {
-                    std::panic::catch_unwind(|| load_assoc_bigram(&path)).unwrap_or_else(|_| {
-                        tracing::warn!("联想下一词表解析崩溃，本次运行不出");
-                        None
-                    })
-                });
-            });
-        if let Err(e) = spawned {
-            tracing::warn!("联想下一词表后台加载线程起不来，本次运行不出: {e}");
-            let _ = self.assoc_bigram.set(None);
-        }
-    }
-
     /// `[input.association]`（移动端再叠 `[mobile.association]`）的运行时视图（热重载快照）。
     pub(crate) fn assoc_config(&self) -> AssocConfig {
         let rt = self.rt();
@@ -587,7 +495,6 @@ impl Coordinator {
             schema: self.engine_mgr.assoc_word_schema(),
         };
         // 一律登记全部已实现的源，档位过滤只在 `AssocConfig::source_enabled` 一处做。
-        // Bigram 数据文件缺失时不登记，配额顺延。
         let history = self.store.as_deref().map(|store| HistoryWords {
             store,
             mgr: &self.engine_mgr,
@@ -596,19 +503,10 @@ impl Coordinator {
             profile: self.engine_mgr.pinyin_freq_profile(),
             next_words: cfg.kind == AssocKind::Smart,
         });
-        // 这里只管读不读表（出不出场仍由 `associate` 判）：表常驻约 2 MB，词语联想档用不上它。
-        let bigram_table = cfg
-            .source_enabled(AssocSource::Bigram)
-            .then(|| self.assoc_bigram())
-            .flatten();
-        let bigram = bigram_table.as_deref().map(|table| BigramWords { table });
         let mut providers: Vec<(AssocSource, &dyn AssocProvider)> =
             vec![(AssocSource::Prefix, &prefix), (AssocSource::Punct, &punct)];
         if let Some(h) = &history {
             providers.push((AssocSource::History, h));
-        }
-        if let Some(b) = &bigram {
-            providers.push((AssocSource::Bigram, b));
         }
         // 拼音「屏蔽这个词」在各源之内滤掉，空出的配额由同源后面的补上；滤在汇聚之后会少条数。
         let blocked = self.blocked_words_in(&self.assoc_data_schema());
@@ -627,8 +525,7 @@ impl Coordinator {
         wind_assoc::associate(&ctx, cfg, &providers)
     }
 
-    /// 用户是不是逐字上屏的：拼音以外的方案（五笔等形码、混输）算是。单字上屏后「下一词」
-    /// 据此决定要不要给词内接续，见 [`wind_assoc::bigram::AssocBigram::lookup_after`]。
+    /// 用户是不是逐字上屏的：拼音以外的方案（五笔等形码、混输）算是。
     pub(crate) fn assoc_char_wise(&self) -> bool {
         !self.engine_mgr.is_pinyin()
     }
@@ -960,25 +857,6 @@ impl Coordinator {
     /// 「中国」开头的词。判据是「刚上屏的那条是不是联想来的」，故由调用方把候选来源传进来。
     pub(crate) fn assoc_may_chain(&self, from_assoc: bool) -> bool {
         !from_assoc || self.assoc_config().mode == AssocMode::Continuous
-    }
-}
-
-/// 读入并解析下一词表（后台线程上调，见 `Coordinator::ensure_assoc_bigram_async`）。
-fn load_assoc_bigram(
-    path: &std::path::Path,
-) -> Option<std::sync::Arc<wind_assoc::bigram::AssocBigram>> {
-    let loaded = std::fs::read_to_string(path)
-        .map_err(|e| e.to_string())
-        .and_then(wind_assoc::bigram::AssocBigram::parse);
-    match loaded {
-        Ok(t) => {
-            tracing::info!(n = t.len(), path = %path.display(), "联想下一词表已加载");
-            Some(std::sync::Arc::new(t))
-        }
-        Err(e) => {
-            tracing::warn!(path = %path.display(), "联想下一词表读不了，本次运行不出: {e}");
-            None
-        }
     }
 }
 

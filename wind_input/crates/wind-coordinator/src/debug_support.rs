@@ -9,23 +9,6 @@ use crate::coordinator::Coordinator;
 use crate::pipeline::ModeKind;
 
 impl Coordinator {
-    /// 等后台加载的联想下一词表装好（测试用）：生产里它在启动预热时派出、按键前早已就绪，
-    /// headless 测试要自己等。没有派出加载（非智能档）时立即返回 `false`。
-    pub fn debug_wait_assoc_bigram(&self, timeout: std::time::Duration) -> bool {
-        let deadline = std::time::Instant::now() + timeout;
-        while self.assoc_bigram.get().is_none() {
-            if !self
-                .assoc_bigram_loading
-                .load(std::sync::atomic::Ordering::Acquire)
-                || std::time::Instant::now() >= deadline
-            {
-                return false;
-            }
-            std::thread::sleep(std::time::Duration::from_millis(2));
-        }
-        true
-    }
-
     /// 当前生效的每页候选数（测试/诊断用）。`overlay = true` 时按 overlay 模式（临拼）取档。
     pub fn debug_per_page(&self, overlay: bool) -> usize {
         self.per_page(overlay.then_some(ModeKind::TempPinyin))
@@ -132,11 +115,6 @@ impl Coordinator {
     /// 当前生效的联想类型（`off` / `smart` / ...，取 Debug 名小写；测试/诊断用）。
     pub fn debug_assoc_kind(&self) -> String {
         format!("{:?}", self.assoc_config().kind).to_lowercase()
-    }
-
-    /// 当前生效的拼音语法模型权重（已套 `[mobile.grammar]` 覆盖；测试/诊断用）。
-    pub fn debug_pinyin_grammar_weight(&self) -> f64 {
-        self.engine_mgr.pinyin_global().grammar.weight
     }
 
     /// 当前 `state.preedit`（测试/诊断用）。联想态在非嵌入模式下往这里写「联想输入」

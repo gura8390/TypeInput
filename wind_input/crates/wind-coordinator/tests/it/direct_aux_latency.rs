@@ -1,7 +1,7 @@
 //! 辅助码的协调器级逐键耗时。**只量不判**（`#[ignore]`）；口径见
 //! `docs/design/aux-code-continuous.md` §6 与附录「P3 耗时」「P3 端到端」。
 //!
-//! 每个（布局 × 语法模型开 / 关）四列，同一语料逐句清空后逐键敲入、每键计一次 `handle_key_event`：
+//! 每个布局四列，同一语料逐句清空后逐键敲入、每键计一次 `handle_key_event`：
 //! - `old`：`direct` 关（旧路径）；
 //! - `tail`：`direct` 开 + 逃生口 `continuous = false`（旧路径 + 串尾直接辅助，0.124 起开着 `direct` 的用户）；
 //! - `none`：`direct` 开、辅码表为空（击键图、不给辅码）；
@@ -11,8 +11,7 @@
 //! 视图），它已含在 `cont` 的每键耗时里，单列只为看占比。
 //!
 //! 语料同 `wind-engine/tests/aux_continuous_eval.rs` 的语料 A，各列交替各跑
-//! `WIND_DIRECT_LATENCY_RUNS` 遍（默认 3）。`WIND_AUX_LAT_LAYOUTS`（默认 `xiaohe,ziranma,mspy`）、
-//! `WIND_AUX_LAT_GRAMMAR`（默认 `off,on`）。
+//! `WIND_DIRECT_LATENCY_RUNS` 遍（默认 3）。`WIND_AUX_LAT_LAYOUTS`（默认 `xiaohe,ziranma,mspy`）。
 //!
 //! ```text
 //! cargo test -p wind-coordinator --release --test it direct_aux_latency:: -- --ignored --nocapture
@@ -68,7 +67,7 @@ fn env_list(name: &str, default: &str) -> Vec<String> {
 /// 语料 A 在该布局下的击键（筛法同 `aux_continuous_eval::encode`）。
 fn corpus(layout: &str) -> Vec<String> {
     let src = std::fs::read_to_string(
-        root().join("wind_input/crates/wind-engine/tests/grammar_sentence_eval.rs"),
+        root().join("wind_input/crates/wind-engine/tests/pinyin_sentence_corpus.tsv"),
     )
     .expect("读语料 A");
     let conv = ShuangpinConverter::new(
@@ -79,16 +78,11 @@ fn corpus(layout: &str) -> Vec<String> {
     let trie = SyllableTrie::new();
     let mut seen = HashSet::new();
     let mut out = Vec::new();
-    for line in src.lines() {
-        let Some(rest) = line.trim_start().strip_prefix("(\"") else {
+    for line in src.lines().filter(|l| !l.starts_with('#')) {
+        let Some((py, hz)) = line.split_once('\t') else {
             continue;
         };
-        let Some((py, rest)) = rest.split_once("\", \"") else {
-            continue;
-        };
-        let Some((hz, _)) = rest.split_once('"') else {
-            continue;
-        };
+        let (py, hz) = (py.trim(), hz.trim());
         if !py.bytes().all(|b| b.is_ascii_lowercase()) || !seen.insert(hz.to_string()) {
             continue;
         }
@@ -128,7 +122,7 @@ fn tmp_dir(tag: &str) -> PathBuf {
     d
 }
 
-fn coord(layout: &str, grammar: bool, mode: Mode, tag: &str) -> Arc<Coordinator> {
+fn coord(layout: &str, mode: Mode, tag: &str) -> Arc<Coordinator> {
     let ov = tmp_dir(&format!("{tag}_ov"));
     let mut body = format!("[engine.pinyin.shuangpin]\nlayout = \"{layout}\"\n");
     match mode {
@@ -150,11 +144,6 @@ fn coord(layout: &str, grammar: bool, mode: Mode, tag: &str) -> Arc<Coordinator>
     cfg.input.default.chinese_mode = true;
     cfg.schema.pinyin.aux_code.enabled = true;
     cfg.schema.pinyin.aux_code.direct = mode != Mode::Old;
-    if grammar {
-        cfg.schema.pinyin.grammar.enabled = true;
-        cfg.schema.pinyin.grammar.weight = 0.5;
-        cfg.schema.pinyin.grammar.model = "wanxiang-mini.gram".to_string();
-    }
     let store = tmp_dir(&format!("{tag}_store")).join("s.redb");
     Coordinator::new_headless_with_store_override(
         cfg,
@@ -261,12 +250,11 @@ fn direct_aux_corpus_latency() {
     for layout in env_list("WIND_AUX_LAT_LAYOUTS", "xiaohe,ziranma,mspy") {
         let corpus = corpus(&layout);
         assert!(corpus.len() > 100, "语料只有 {} 句", corpus.len());
-        for g in env_list("WIND_AUX_LAT_GRAMMAR", "off,on") {
-            let grammar = g == "on";
+        for g in ["off"] {
             let tag = format!("a_{layout}_gram{g}");
             let cs: Vec<Arc<Coordinator>> = MODES
                 .iter()
-                .map(|(m, name)| coord(&layout, grammar, *m, &format!("{tag}_{name}")))
+                .map(|(m, name)| coord(&layout, *m, &format!("{tag}_{name}")))
                 .collect();
             for (c, (m, _)) in cs.iter().zip(MODES) {
                 let _ = pass(c, &corpus, m == Mode::Cont);

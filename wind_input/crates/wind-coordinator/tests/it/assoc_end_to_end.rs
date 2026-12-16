@@ -60,10 +60,9 @@ fn coord_tweak(
 /// `prewarm_indexes`），headless 协调器不跑那个线程。
 ///
 /// 索引没就绪时返回空、绝不在按键线程上现建，测试不自己预热就测的是夹具缺陷。生产/测试/移动端
-/// 共用同一个 `prewarm_indexes`。智能档的下一词表也由它派后台加载，这里等它装好。
+/// 共用同一个 `prewarm_indexes`。
 fn prewarm(c: &Coordinator) {
     c.prewarm_indexes();
-    c.debug_wait_assoc_bigram(std::time::Duration::from_secs(10));
 }
 
 fn coord_mode(kind: &str, schema: &str, mode: &str) -> std::sync::Arc<Coordinator> {
@@ -205,7 +204,7 @@ fn selecting_assoc_commits_only_the_suffix() {
     );
 }
 
-/// 智能联想里前缀延伸候选只显示补出的那一截（「中」→「国」，不是「中国」），与同栏的下一词、
+/// 智能联想里前缀延伸候选只显示补出的那一截（「中」→「国」，不是「中国」），与同栏的
 /// 标点同一口径；选中上屏的正是显示的那一截。
 ///
 /// 对照同一份词库的词语联想：整词去掉已在屏上的上文、按智能联想口径筛过（补出部分不超过
@@ -233,10 +232,7 @@ fn smart_assoc_shows_only_the_continuation() {
         .take(wind_assoc::SMART_PREFIX_CAP)
         .collect();
 
-    // 关掉下一词源：本条只测前缀词的显示口径（下一词另见 `smart_assoc_brings_next_words`）
-    let smart = coord_tweak("smart", "wubi86_pinyin", |c| {
-        c.input.association.bigram = false
-    });
+    let smart = coord("smart", "wubi86_pinyin");
     press(&smart, "q");
     assert_eq!(commit_with_space(&smart), first, "前提：两档上屏同一个字");
     let shown = assoc_texts(&smart);
@@ -248,59 +244,6 @@ fn smart_assoc_shows_only_the_continuation() {
         other => panic!("数字键该上屏联想候选，实得 {other:?}"),
     };
     assert_eq!(out, shown[0], "上屏的就是显示的那一截");
-}
-
-/// 智能联想出「下一词」（离线蒸馏表 `data/assoc/assoc_bigram.txt`）：上屏「我」后首位是
-/// 词内接续「们」（逐字打字最常要的），紧跟着是下一词「的」，名额用满。
-#[test]
-fn smart_assoc_brings_next_words() {
-    let dir = data_dir();
-    if !dict_ready(&dir) || !dir.join("assoc/assoc_bigram.txt").exists() {
-        eprintln!("!!! 跳过：build_dev 词库或下一词表不存在");
-        return;
-    }
-    let c = coord("smart", "wubi86_pinyin");
-    press(&c, "q");
-    assert_eq!(commit_with_space(&c), "我", "前提：q 上屏「我」");
-    let shown = assoc_texts(&c);
-    assert_eq!(shown.len(), 9, "名额用满：{shown:?}");
-    assert_eq!(
-        &shown[..2],
-        ["们", "的"],
-        "接续与下一词按概率混排：{shown:?}"
-    );
-    assert!(
-        !shown.iter().any(|t| t.starts_with('我')),
-        "智能联想不显示带上文的整词：{shown:?}"
-    );
-}
-
-/// 宿主报了光标前文：逐字上屏「今」「天」，下一词按「今天」接，而不是按「天」。
-#[test]
-fn next_words_borrow_from_preceding_text() {
-    let dir = data_dir();
-    if !dict_ready(&dir) || !dir.join("assoc/assoc_bigram.txt").exists() {
-        eprintln!("!!! 跳过：build_dev 词库或下一词表不存在");
-        return;
-    }
-    let c = coord("smart", "wubi86_pinyin");
-    press(&c, "gdi");
-    assert_eq!(commit_with_space(&c), "天", "前提：gdi 上屏「天」");
-    let alone = assoc_texts(&c);
-    assert!(
-        !alone.iter().any(|t| t == "早上"),
-        "没有前文：按「天」接 {alone:?}"
-    );
-
-    let c = coord("smart", "wubi86_pinyin");
-    c.set_preceding_text("好的，今");
-    press(&c, "gdi");
-    assert_eq!(commit_with_space(&c), "天");
-    let joined = assoc_texts(&c);
-    assert!(
-        joined.iter().any(|t| t == "早上"),
-        "按「今天」接：{joined:?}"
-    );
 }
 
 /// 混输方案打 `lwty`（2 个候选）空格上屏，联想要出得来。

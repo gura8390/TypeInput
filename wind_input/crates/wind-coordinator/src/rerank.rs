@@ -326,7 +326,14 @@ impl RerankService {
     }
 
     pub fn status(&self) -> RerankStatus {
-        let s = self.shared.lock().unwrap_or_else(|e| e.into_inner());
+        let mut s = self.shared.lock().unwrap_or_else(|e| e.into_inner());
+        // 超过 10 秒无新上屏自动清空前文，状态查询也立即反映，不等下一次提交。
+        if s.last_commit_at
+            .is_some_and(|t| t.elapsed() > Duration::from_secs(CONTEXT_EXPIRE_SECS))
+        {
+            s.left_context.clear();
+            s.last_commit_at = None;
+        }
         RerankStatus {
             enabled: s.cfg.enabled,
             assets_ready: s.cfg.assets_ready(),
@@ -551,6 +558,13 @@ fn run_manager_loop(shared: Arc<Mutex<SharedState>>, job_rx: mpsc::Receiver<Work
                     s.model_loaded = false;
                     info!("外置 Transformer 重排 worker 已闲置退出，内存已释放");
                 }
+                let mut s = shared.lock().unwrap_or_else(|e| e.into_inner());
+                if s.last_commit_at
+                    .is_some_and(|t| t.elapsed() > Duration::from_secs(CONTEXT_EXPIRE_SECS))
+                {
+                    s.left_context.clear();
+                    s.last_commit_at = None;
+                }
                 continue;
             }
             Err(mpsc::RecvTimeoutError::Disconnected) => break,
@@ -702,3 +716,7 @@ fn run_manager_loop(shared: Arc<Mutex<SharedState>>, job_rx: mpsc::Receiver<Work
         }
     }
 }
+
+#[cfg(test)]
+#[path = "rerank_tests.rs"]
+mod tests;

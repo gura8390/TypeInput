@@ -343,15 +343,6 @@ impl CodeTableEngine {
         self
     }
 
-    /// 整句挂语法模型（`schema.codetable.sentence_grammar_weight`）。`weight <= 0` 等于不挂。
-    /// 模型文件在预热线程里打开；整句未开启时是 no-op。
-    pub fn with_sentence_grammar(mut self, path: std::path::PathBuf, weight: f64) -> Self {
-        if let Some(d) = self.sentence.take() {
-            self.sentence = Some(d.with_grammar_file(path, weight));
-        }
-        self
-    }
-
     /// 整句 `(露几条, 算几条)`，同拼音的 `Config::sentence_counts`：都夹到 `1..=上限`，
     /// 算的条数不少于露的条数。
     fn sentence_counts(&self) -> (usize, usize) {
@@ -380,7 +371,7 @@ impl CodeTableEngine {
         &self.dm
     }
 
-    /// 后台预热整句的懒表（简码索引、拼音词频与组词表、语法模型）。整句未开启时是 no-op。
+    /// 后台预热整句的懒表（简码索引、拼音词频与组词表）。整句未开启时是 no-op。
     ///
     /// 须在所有 `with_*` 都已调用之后调用一次：预热读的是那时的 `freq_source`。
     /// 为什么必须搬到后台见 `sentence::LazyTables`。

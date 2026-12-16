@@ -102,14 +102,14 @@ fn unused_quota_rolls_down() {
 #[test]
 fn dedup_keeps_higher_priority_source() {
     let hist = Fixed(AssocSource::History, vec![("世界", 1)]);
-    let bigram = Fixed(AssocSource::Bigram, vec![("世界", 9999)]);
+    let prefix = Fixed(AssocSource::Prefix, vec![("世界", 9999)]);
     let cfg = AssocConfig::default().with_enabled();
     let out = associate(
         &ctx(),
         &cfg,
         &[
             (AssocSource::History, &hist),
-            (AssocSource::Bigram, &bigram),
+            (AssocSource::Prefix, &prefix),
         ],
     );
     assert_eq!(out.len(), 1, "同文本只留一条");
@@ -117,11 +117,11 @@ fn dedup_keeps_higher_priority_source() {
 }
 
 /// 被去重吃掉的名额同样要顺延给后面的源：剩余配额须按「已产出数」而非「已请求数」算，
-/// 否则与 History 重复的 Bigram 会白占一个名额。
+/// 否则与 History 重复的前缀词会白占一个名额。
 #[test]
 fn quota_rolls_down_after_dedup_absorbs_hits() {
     let hist = Fixed(AssocSource::History, vec![("世界", 5)]);
-    let bigram = Fixed(AssocSource::Bigram, vec![("世界", 9)]); // 与上面重复
+    let prefix = Fixed(AssocSource::Prefix, vec![("世界", 9)]); // 与上面重复
     let punct = Fixed(AssocSource::Punct, vec![("，", 3)]);
     let cfg = AssocConfig {
         max_count: 2,
@@ -132,7 +132,7 @@ fn quota_rolls_down_after_dedup_absorbs_hits() {
         &cfg,
         &[
             (AssocSource::History, &hist),
-            (AssocSource::Bigram, &bigram),
+            (AssocSource::Prefix, &prefix),
             (AssocSource::Punct, &punct),
         ],
     );
@@ -172,7 +172,7 @@ fn source_internal_order_is_by_score() {
 }
 
 impl AssocConfig {
-    /// 测试夹具：四个源全放行的智能联想。
+    /// 测试夹具：三个源全放行的智能联想。
     ///
     /// 必须显式开 `punct`（桌面 `Default` 里是关的）：这批测的是合并算法，不该受
     /// 「桌面默认出不出标点」这个产品决策牵连；后者由 `desktop_smart_yields_no_punct_by_default` 钉。
@@ -425,14 +425,10 @@ fn smart_caps_prefix_and_leaves_room_for_punct() {
 /// 词语联想不受影响（它本就只有前缀词）。
 #[test]
 fn smart_particle_tail_yields_punct_first() {
-    let bigram = Fixed(AssocSource::Bigram, vec![("的", 9)]);
     let prefix = Fixed(AssocSource::Prefix, vec![("吗啡", 9)]);
     let punct = crate::punct::PunctRules;
-    let providers: [(AssocSource, &dyn AssocProvider); 3] = [
-        (AssocSource::Bigram, &bigram),
-        (AssocSource::Prefix, &prefix),
-        (AssocSource::Punct, &punct),
-    ];
+    let providers: [(AssocSource, &dyn AssocProvider); 2] =
+        [(AssocSource::Prefix, &prefix), (AssocSource::Punct, &punct)];
     let cfg = AssocConfig {
         kind: AssocKind::Smart,
         max_count: 9,
@@ -456,8 +452,9 @@ fn smart_particle_tail_yields_punct_first() {
     };
     let got = run("好吗");
     assert_eq!(got[0], "？", "{got:?}");
-    assert!(!got.iter().any(|t| t == "的" || t == "吗啡"), "{got:?}");
-    assert_eq!(run("你好")[0], "的", "非语气词照常出下一词");
+    assert!(!got.iter().any(|t| t == "吗啡"), "{got:?}");
+    let plain = run("你好");
+    assert!(plain.iter().any(|t| t == "吗啡"), "{plain:?}");
 }
 
 /// 智能联想按上屏的那一截去重：前缀延伸「中国」（补「国」）与下一词「国」只留先到的，
@@ -532,7 +529,6 @@ fn mobile_section_does_not_touch_other_fields() {
         max_count: 5,
         hide_after_ms: 1234,
         history: false,
-        bigram: false,
         prefix: false,
         ..Default::default()
     };
@@ -541,7 +537,6 @@ fn mobile_section_does_not_touch_other_fields() {
     assert_eq!(got.max_count, 5);
     assert_eq!(got.hide_after_ms, 1234);
     assert!(!got.history);
-    assert!(!got.bigram);
     assert!(!got.prefix);
 }
 
@@ -602,7 +597,6 @@ fn config_defaults_agree_with_runtime_defaults() {
     assert_eq!(from_cfg.space_commits, rt.space_commits);
     assert_eq!(from_cfg.hide_after_ms, rt.hide_after_ms);
     assert_eq!(from_cfg.history, rt.history);
-    assert_eq!(from_cfg.bigram, rt.bigram);
     assert_eq!(from_cfg.prefix, rt.prefix);
     assert_eq!(from_cfg.punct, rt.punct);
 }

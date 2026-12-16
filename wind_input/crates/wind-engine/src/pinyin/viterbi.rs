@@ -1,26 +1,13 @@
-// Portions derived from librime / librime-octagram, Copyright (c) 2014 RIME Developers, BSD-3-Clause (see NOTICE.md).
+// Portions derived from librime, Copyright (c) 2014 RIME Developers, BSD-3-Clause (see NOTICE.md).
 //! Viterbi 解码：用动态规划在词图上找最优词序列。
-
-use crate::pinyin::grammar::Grammar;
-use std::sync::Arc;
-use std::sync::atomic::{AtomicU64, Ordering};
-use tracing::{Level, debug, enabled, info};
-
-/// 开启语法模型后，每多少次解码汇总一条 INFO 性能日志。
-///
-/// 一次按键即一次解码，50 次约是打几句话，既够快感知又不刷屏。关闭语法模型时一条都不出。
-const PERF_LOG_EVERY: u64 = 50;
 
 /// Viterbi 解码结果
 #[derive(Debug, Clone)]
 pub struct ViterbiResult {
     pub words: Vec<String>,
     pub log_prob: f64,
-    /// 同一条路径上只算节点自身的分（各节点 `log_prob` 之和），不含语法模型的转移分；
-    /// 无语法模型时与 `log_prob` 相等。
-    ///
-    /// 给「这条路径像不像话」类的闸门用：那些阈值按词频标定，混入转移分会把正解闸掉。
-    /// 模型只该重排，不该决定出不出。
+    /// 路径上只算节点自身的分（各节点 `log_prob` 之和）。保留字段以兼容调用方，恒等于
+    /// [`Self::log_prob`]。
     pub lexical_log_prob: f64,
     /// 最优路径实际采用的音节边界（全输入空间的起始位 bitmask）。
     ///
@@ -102,16 +89,13 @@ pub struct WordNode {
     pub aux: u8,
 }
 
-/// 单状态 DP 的状态（无 grammar 时用）。
-///
-/// 与 [`BeamEntry`] 相比没有 `prev_word`：回溯靠 `prev_pos` + `prev_idx`，多带一个 `String`
-/// 就是每条胜出边多一次分配。这是语法模型关闭时零开销的前提。
+/// 单状态 DP 的状态：回溯靠 `prev_pos` + `prev_idx`，不携带前驱词串。
 #[derive(Clone)]
 struct DpEntry {
     log_prob: f64,
     prev_pos: usize,
     /// 前驱在 `dp[prev_pos]` 里的下标。K=1 时恒 0；多解时同一起点并存 K 条前驱，
-    /// 光靠 `prev_pos` 定位不到是哪一条（beam 那侧按末词分组，故用 `prev_word`）。
+    /// 光靠 `prev_pos` 定位不到是哪一条。
     prev_idx: usize,
     word: String,
     syl_mask: u64,
@@ -158,50 +142,11 @@ fn push_topk(list: &mut Vec<DpEntry>, entry: DpEntry, k: usize) {
     list.truncate(k);
 }
 
-/// beam 的一条线（有 grammar 时用）。
-#[derive(Clone)]
-struct BeamEntry {
-    log_prob: f64,
-    prev_pos: usize,
-    /// 前驱线的末词。beam 下同一位置并存多条按末词区分的线，回溯键必须是
-    /// `(prev_pos, prev_word)`；正确性依赖 [`ViterbiDecoder::decode_beam`] 里的
-    /// 「`dp[start]` 定稿后不再变」（librime 用裸指针 `Line* predecessor` 绕开此事）。
-    prev_word: String,
-    word: String,
-    syl_mask: u64,
-    /// 见 `WordNode::canon`（精确节点为 `None`，克隆不分配）。
-    canon: Option<(String, u64)>,
-    aux: u8,
-}
-
-/// 每个位置最多保留几条线，对齐 librime `BeamSearch::kMaxLineCandidates`。
-/// 状态键是末词而非整条前缀，活跃状态数恒 ≤ 7、与词表大小无关，故不会状态爆炸。
-const BEAM_WIDTH: usize = 7;
-
 /// Viterbi 解码器
 ///
 /// 节点权重（含单字惩罚/虚词加成/实体词加成）在 lattice 构建阶段由 `score_node`
 /// 计算并写入 `WordNode.log_prob`，解码器只做最优路径 DP。
-///
-/// 可选挂载一个 [`Grammar`] 给转移打上下文分（见 `grammar.rs` 与
-/// `docs/design/language-model-integration.md`）。`None` 时走单状态 DP、不构造 context 串，
-/// 对应 librime `DynamicProgramming` / `BeamSearch` 两种策略的分派。
-pub struct ViterbiDecoder {
-    grammar: Option<Arc<dyn Grammar>>,
-    /// 性能汇总累加器。仅语法模型开启时写入，关闭时一次原子操作都不做。
-    perf: PerfStats,
-}
-
-/// 解码性能的滚动累加，每 [`PERF_LOG_EVERY`] 次汇总一条 INFO 后清零。
-///
-/// 用原子量而非 `Mutex`：`decode` 收 `&self`，各字段不需要互相一致，汇总差一两次采样无所谓。
-#[derive(Default)]
-struct PerfStats {
-    count: AtomicU64,
-    total_us: AtomicU64,
-    max_us: AtomicU64,
-    queries: AtomicU64,
-}
+pub struct ViterbiDecoder;
 
 impl Default for ViterbiDecoder {
     fn default() -> Self {
@@ -211,104 +156,11 @@ impl Default for ViterbiDecoder {
 
 impl ViterbiDecoder {
     pub fn new() -> Self {
-        Self {
-            grammar: None,
-            perf: PerfStats::default(),
-        }
-    }
-
-    /// 挂载上下文模型。
-    pub fn with_grammar(grammar: Arc<dyn Grammar>) -> Self {
-        Self {
-            grammar: Some(grammar),
-            perf: PerfStats::default(),
-        }
-    }
-
-    /// 是否挂了上下文模型。
-    pub fn has_grammar(&self) -> bool {
-        self.grammar.is_some()
-    }
-
-    /// 挂着的上下文模型的尺度系数（[`Grammar::weight`]）；没挂 = `None`，挂了但不报系数 =
-    /// `Some(None)`。
-    pub fn grammar_weight(&self) -> Option<Option<f64>> {
-        self.grammar.as_ref().map(|g| g.weight())
-    }
-
-    /// 构造某条线的上下文串：回看两个词，对齐 librime `Line::context()`。句首为空串，
-    /// 只有一个词时就是那个词，否则是「前一个词 + 当前词」。取多少由 `Grammar` 实现决定
-    /// （octagram 只取尾部 ≤3 个字）。
-    fn context_of(entry: &BeamEntry) -> String {
-        if entry.word.is_empty() {
-            return String::new();
-        }
-        if entry.prev_word.is_empty() {
-            return entry.word.clone();
-        }
-        let mut s = String::with_capacity(entry.prev_word.len() + entry.word.len());
-        s.push_str(&entry.prev_word);
-        s.push_str(&entry.word);
-        s
-    }
-
-    /// 把一条新线并入某位置的候选集，维持「按末词去重 + 分数降序 + 至多 `width` 条」。
-    ///
-    /// tie-break 必须与单状态 DP 一致（相等分数保留先到的），三处复刻：同末词严格大于才替换；
-    /// 已满时严格优于最差一条才挤进去；不同末词靠 `sort_by` 的稳定性保持插入顺序。
-    ///
-    /// 参数取 `&WordNode` 而非造好的 entry：字符串 clone 推迟到确定要留下之后，否则长输入下
-    /// 白白分配大量 String。
-    fn push_state(
-        states: &mut Vec<BeamEntry>,
-        log_prob: f64,
-        prev_pos: usize,
-        prev_word: &str,
-        node: &WordNode,
-    ) {
-        if let Some(slot) = states.iter_mut().find(|e| e.word == node.word) {
-            if log_prob <= slot.log_prob {
-                return;
-            }
-            slot.log_prob = log_prob;
-            slot.prev_pos = prev_pos;
-            slot.prev_word.clear();
-            slot.prev_word.push_str(prev_word);
-            slot.syl_mask = node.syl_mask;
-            slot.canon.clone_from(&node.canon);
-            slot.aux = node.aux;
-        } else {
-            // 已满且不严格优于最差的一条：直接丢弃，不付 clone 的代价。
-            if states.len() >= BEAM_WIDTH
-                && states
-                    .last()
-                    .is_some_and(|worst| log_prob <= worst.log_prob)
-            {
-                return;
-            }
-            states.push(BeamEntry {
-                log_prob,
-                prev_pos,
-                prev_word: prev_word.to_string(),
-                word: node.word.clone(),
-                syl_mask: node.syl_mask,
-                canon: node.canon.clone(),
-                aux: node.aux,
-            });
-        }
-        states.sort_by(|a, b| {
-            b.log_prob
-                .partial_cmp(&a.log_prob)
-                .unwrap_or(std::cmp::Ordering::Equal)
-        });
-        states.truncate(BEAM_WIDTH);
+        Self
     }
 
     /// Viterbi 解码：找到最优词序列。`nodes[end]` = 所有在字节位置 `end` 结束的词，
     /// `input_len` 为输入字节长度。
-    ///
-    /// 按有无语言模型分派到两套实现（对齐 librime `Poet::MakeSentence`），让功能关闭时零开销。
-    /// 两份实现的一致性见 `null_grammar_does_not_change_result`。
     pub fn decode(&self, nodes: &[Vec<WordNode>], input_len: usize) -> ViterbiResult {
         if input_len == 0 {
             return ViterbiResult {
@@ -319,31 +171,13 @@ impl ViterbiDecoder {
                 pieces: None,
             };
         }
-
-        // 计时也守「关闭时零开销」：关闭语法模型且未开 DEBUG 时不取 `Instant::now`。
-        // 开启时无条件计时，INFO 汇总需要它。
-        let on = self.grammar.is_some();
-        let started = (on || enabled!(Level::DEBUG)).then(std::time::Instant::now);
-
-        let mut queries = 0u64;
-        let result = match self.grammar.as_deref() {
-            None => Self::decode_dp(nodes, input_len),
-            Some(g) => Self::decode_beam(nodes, input_len, g, &mut queries),
-        };
-
-        if let Some(t0) = started {
-            let us = t0.elapsed().as_micros() as u64;
-            self.log_perf(on, input_len, nodes, &result, queries, us);
-        }
-        result
+        Self::decode_dp(nodes, input_len)
     }
 
     /// 同 [`Self::decode`]，但返回至多 `k` 条解（按分数降序、文本互不相同，见 [`push_topk`]）。
     ///
     /// `k <= 1` 时与单路径 DP 逐位相同，默认配置走的就是这条（见 `k_of_one_matches_single_path_dp`）。
     ///
-    /// 有语法模型时只返回一条：beam 的 `dp[i]` 按末词分组，前 k 条往往只差最后一个词，
-    /// 不是另一种解读，拿来当整句备选是误导。
     pub fn decode_nbest(
         &self,
         nodes: &[Vec<WordNode>],
@@ -353,7 +187,7 @@ impl ViterbiDecoder {
         if input_len == 0 {
             return Vec::new();
         }
-        if k <= 1 || self.grammar.is_some() {
+        if k <= 1 {
             let one = self.decode(nodes, input_len);
             return if one.words.is_empty() {
                 Vec::new()
@@ -364,9 +198,7 @@ impl ViterbiDecoder {
         Self::decode_dp_nbest(nodes, input_len, k)
     }
 
-    /// 不看语法模型的 N-best（单状态 DP 的前 k 条，文本互不相同）。给「首选整句被屏蔽、要找替补」
-    /// 用：[`Self::decode_nbest`] 挂了语法模型时只回 1 条，没有替补可取。无语法模型且 `k > 1` 时
-    /// 与 `decode_nbest` 相同。
+    /// 单状态 DP 的前 k 条（文本互不相同）。给「首选整句被屏蔽、要找替补」用。
     pub fn decode_nbest_lexical(
         &self,
         nodes: &[Vec<WordNode>],
@@ -379,57 +211,7 @@ impl ViterbiDecoder {
         Self::decode_dp_nbest(nodes, input_len, k)
     }
 
-    /// 记一次解码的性能。只记数量与耗时，绝不记输入串或候选文本（日志隐私）。
-    ///
-    /// `DEBUG` 每次一条明细；`INFO` 每 [`PERF_LOG_EVERY`] 次汇总一条，仅语法模型开启时。
-    fn log_perf(
-        &self,
-        on: bool,
-        input_len: usize,
-        nodes: &[Vec<WordNode>],
-        result: &ViterbiResult,
-        queries: u64,
-        us: u64,
-    ) {
-        if enabled!(Level::DEBUG) {
-            debug!(
-                grammar = on,
-                input_len,
-                nodes = nodes.iter().map(Vec::len).sum::<usize>(),
-                queries,
-                words = result.words.len(),
-                us,
-                "viterbi 解码"
-            );
-        }
-        if !on {
-            return;
-        }
-        self.perf.total_us.fetch_add(us, Ordering::Relaxed);
-        self.perf.queries.fetch_add(queries, Ordering::Relaxed);
-        self.perf.max_us.fetch_max(us, Ordering::Relaxed);
-        // fetch_add 返回旧值，故 `+1` 后才是本次序号。
-        let n = self.perf.count.fetch_add(1, Ordering::Relaxed) + 1;
-        if !n.is_multiple_of(PERF_LOG_EVERY) {
-            return;
-        }
-        // 取完即清零，让每条汇总覆盖独立的一段窗口（累计均值会把变化抹平）。
-        let total = self.perf.total_us.swap(0, Ordering::Relaxed);
-        let qs = self.perf.queries.swap(0, Ordering::Relaxed);
-        let max = self.perf.max_us.swap(0, Ordering::Relaxed);
-        self.perf.count.store(0, Ordering::Relaxed);
-        info!(
-            decodes = PERF_LOG_EVERY,
-            avg_us = total / PERF_LOG_EVERY,
-            max_us = max,
-            avg_queries = qs / PERF_LOG_EVERY,
-            "语法模型解码性能（近 {PERF_LOG_EVERY} 次）"
-        );
-    }
-
     /// 单状态 DP：每个位置只保留一条最优路径。
-    ///
-    /// 语法模型关闭时走这里，必须零额外开销：状态不含 `prev_word`、不构造 context 串。
     fn decode_dp(nodes: &[Vec<WordNode>], input_len: usize) -> ViterbiResult {
         Self::decode_dp_nbest(nodes, input_len, 1)
             .into_iter()
@@ -562,146 +344,12 @@ impl ViterbiDecoder {
                 ViterbiResult {
                     words,
                     log_prob,
-                    // 无模型：路径分就只有节点分
                     lexical_log_prob: log_prob,
                     boundary: if expressible { boundary } else { 0 },
                     pieces,
                 }
             })
             .collect()
-    }
-
-    /// beam search：每个位置按末词保留至多 [`BEAM_WIDTH`] 条线，转移时叠加上下文分。
-    fn decode_beam(
-        nodes: &[Vec<WordNode>],
-        input_len: usize,
-        grammar: &dyn Grammar,
-        queries: &mut u64,
-    ) -> ViterbiResult {
-        // dp[i] = 到达位置 i 的候选线集合（按末词区分，至多 BEAM_WIDTH 条，分数降序）。
-        // 空集合 = 该位置不可达。
-        let mut dp: Vec<Vec<BeamEntry>> = vec![Vec::new(); input_len + 1];
-        // 起点是一条「空线」，对齐 librime `BeamSearch::Initiate`。
-        dp[0].push(BeamEntry {
-            log_prob: 0.0,
-            prev_pos: 0,
-            prev_word: String::new(),
-            word: String::new(),
-            syl_mask: 0,
-            canon: None,
-            aux: 0,
-        });
-
-        // 前向 DP（nodes 索引约定同 `decode_dp_nbest`）。
-        //
-        // 按 end_pos 升序遍历是 beam 正确性的前提：扩展 end_pos 时所有 `start_pos < end_pos`
-        // 的 dp 都已定稿、之后只读。回溯按 `(prev_pos, prev_word)` 查前驱靠的正是这条：
-        // 被扩展出的线，其前驱必然还在那个位置的保留集里。
-        for end_pos in 1..=input_len {
-            if end_pos >= nodes.len() {
-                continue;
-            }
-            let is_rear = end_pos == input_len;
-            for node in &nodes[end_pos] {
-                let start_pos = node.start;
-                // 防御：零长/逆向节点会让 split_at_mut 的前提失效
-                if start_pos >= end_pos {
-                    continue;
-                }
-                // 源与目标是同一个 Vec 的两段，用 split_at_mut 分开借用。
-                let (left, right) = dp.split_at_mut(end_pos);
-                let src_states = &left[start_pos];
-                if src_states.is_empty() {
-                    continue;
-                }
-                let target = &mut right[0];
-
-                // 从该位置保留的每条线各扩展一次（beam 宽度即为线数上限）。
-                *queries += src_states.len() as u64;
-                for src in src_states.iter() {
-                    // 对齐 librime `Grammar::Evaluate` 的加法形态。
-                    let ctx_score = grammar.query(&Self::context_of(src), &node.word, is_rear);
-                    let total_prob = src.log_prob + node.log_prob + ctx_score;
-                    Self::push_state(target, total_prob, start_pos, &src.word, node);
-                }
-            }
-        }
-
-        // 整句分取终点的最优线；终点不可达时为 NEG_INFINITY，但仍从更早的可达位置回溯，
-        // words 可以非空（同 DP 侧的部分解压制）。
-        let final_log_prob = dp[input_len]
-            .first()
-            .map_or(f64::NEG_INFINITY, |e| e.log_prob);
-
-        // 回溯
-        let mut words = Vec::new();
-        let mut pos = input_len;
-
-        // 从最远可达位置回溯
-        while pos > 0 && dp[pos].is_empty() {
-            pos -= 1;
-        }
-
-        // 回溯的同时把各节点的音节 mask 平移到全输入空间累加，得到整句的真实边界。
-        // 输入超 64 字节时 bitmask 表达不下，一律给 0（= 无信息，下游降级放行）。
-        // 先取该位置的最优线，其后每步按前驱的末词在前一位置里定位。
-        let mut boundary = 0u64;
-        let expressible = input_len <= 64;
-        let mut cursor: Option<&BeamEntry> = dp[pos].first();
-        // beam 本就只回溯一条，片段随路收集（语法模型默认关闭，这里不追零分配）；
-        // 全精确时丢弃，结果与 DP 一侧同形。
-        let mut pieces = Vec::new();
-        let mut lexical = 0.0;
-        while pos > 0 {
-            let Some(entry) = cursor else {
-                break;
-            };
-            if entry.word.is_empty() {
-                break;
-            }
-            // 线上不存节点分，回到词图里按（跨度，词）取；同跨度同词有多个节点（模糊变体等）
-            // 时前向 DP 选的必是分最高那个——转移分与节点无关，同一前驱下高分节点恒胜。
-            lexical += nodes
-                .get(pos)
-                .into_iter()
-                .flatten()
-                .filter(|n| n.start == entry.prev_pos && n.word == entry.word)
-                .map(|n| n.log_prob)
-                .fold(f64::NEG_INFINITY, f64::max);
-            words.push(entry.word.clone());
-            if expressible {
-                boundary |= entry.syl_mask << entry.prev_pos;
-            }
-            pieces.push(SentencePiece {
-                start: entry.prev_pos,
-                end: pos,
-                syl_mask: entry.syl_mask,
-                canon: entry.canon.clone(),
-                aux: entry.aux,
-            });
-            let prev_pos = entry.prev_pos;
-            let prev_word = entry.prev_word.as_str();
-            // 前驱必然还在（见前向 DP 处关于「定稿」的论证）；找不到只可能是
-            // 该不变量被破坏，此时宁可截断也不要给出错乱的路径。
-            cursor = dp[prev_pos].iter().find(|e| e.word == prev_word);
-            pos = prev_pos;
-        }
-
-        words.reverse();
-        pieces.reverse();
-        let pieces = pieces.iter().any(|p| p.canon.is_some()).then_some(pieces);
-
-        ViterbiResult {
-            words,
-            log_prob: final_log_prob,
-            lexical_log_prob: if final_log_prob.is_finite() {
-                lexical
-            } else {
-                f64::NEG_INFINITY
-            },
-            boundary: if expressible { boundary } else { 0 },
-            pieces,
-        }
     }
 }
 

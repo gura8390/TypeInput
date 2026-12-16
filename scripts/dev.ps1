@@ -1549,7 +1549,7 @@ function Deploy-Full ([string]$profile = "release") {
         $exe = Join-Path $targetDir "wind_input$suffix.exe"
         Start-Process -FilePath $exe; Gray "  - 已启动 wind_input$suffix.exe"
         Say "`n系统安装完成 ($profile) → $targetDir"
-        Say "提示: 按 Win+Space 切换到清风输入法$(if($suffix){' (Dev)'})。"
+        Say "提示: 按 Win+Space 切换到TypeInput$(if($suffix){' (Dev)'})。"
         return $true
     }
     finally {
@@ -1949,8 +1949,8 @@ function Set-TomlKeysInSection ([string]$text, [string]$section, [hashtable]$kv)
 # 不会被 packer 递归打进包)。GUID 必须与 wind_tsf\src\Globals.cpp 一致 (dev=DEB0/DEB1, release=EE30/EE31)。
 function New-InstallerConfig ([string]$profile, [string]$outdir, [string]$cfgPath, [string]$assetsDir) {
     if ($profile -eq "dev") {
-        $id = "WindInputDev"; $disp = "清风输入法 (开发版)"; $mainExe = "wind_input_dev.exe"
-        $menu = "清风输入法 (开发版)"; $title = "清风输入法 (开发版) 安装向导"; $proto = "windinputdev"
+        $id = "WindInputDev"; $disp = "TypeInput (开发版)"; $mainExe = "wind_input_dev.exe"
+        $menu = "TypeInput (开发版)"; $title = "TypeInput (开发版) 安装向导"; $proto = "windinputdev"
         $settingExe = "wind_setting_dev.exe"
         $procs = '["wind_setting_dev", "wind_portable", "wind_input_dev", "wind_input_ext_dev", "wind_input_sync_dev"]'
         $acl   = '["wind_tsf_dev.dll", "wind_tsf_x86_dev.dll"]'
@@ -1958,8 +1958,8 @@ function New-InstallerConfig ([string]$profile, [string]$outdir, [string]$cfgPat
         $clsid = "{99C2DEB0-5C57-45A2-9C63-FB54B34FD90A}"; $prof = "{99C2DEB1-5C57-45A2-9C63-FB54B34FD90A}"
         $dllX64 = "wind_tsf_dev.dll"; $dllX86 = "wind_tsf_x86_dev.dll"; $outName = "WindInputDev-Setup"
     } else {
-        $id = "WindInput"; $disp = "清风输入法"; $mainExe = "wind_input.exe"
-        $menu = "清风输入法"; $title = "清风输入法 安装向导"; $proto = "windinput"
+        $id = "WindInput"; $disp = "TypeInput"; $mainExe = "wind_input.exe"
+        $menu = "TypeInput"; $title = "TypeInput 安装向导"; $proto = "windinput"
         $settingExe = "wind_setting.exe"
         $procs = '["wind_setting", "wind_portable", "wind_input", "wind_input_ext", "wind_input_sync"]'
         $acl   = '["wind_tsf.dll", "wind_tsf_x86.dll"]'
@@ -2003,7 +2003,7 @@ function New-InstallerConfig ([string]$profile, [string]$outdir, [string]$cfgPat
 id                = "$id"
 display_name      = "$disp"
 version           = "$Version"
-publisher         = "清风输入法 项目"
+publisher         = "TypeInput 项目"
 description       = "轻量开源输入法"
 main_exe          = "$mainExe"
 setting_exe       = "$settingExe"

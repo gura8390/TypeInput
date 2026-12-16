@@ -12,7 +12,9 @@ use std::path::{Path, PathBuf};
 use wind_userdata::text::{banner, fold};
 
 /// 说明行的统一开头（见 `banner.rs` 的格式测试）。
-const BANNER_PREFIX: &str = "# 清风输入法 · ";
+const BANNER_PREFIX: &str = "# TypeInput · ";
+/// 上游旧品牌写下的说明行前缀；升级后的首次启动同样按程序说明行替换成当前文案。
+const LEGACY_BANNER_PREFIX: &str = "# 清风输入法 · ";
 
 /// 补说明行之前的格式检查（解析不了的文件原样留给用户修，§2.5 坏文件不被改动）。
 #[derive(Clone, Copy)]
@@ -93,7 +95,8 @@ fn backfill_one(path: &Path, line: &str, check: Check) -> anyhow::Result<bool> {
     };
     // 已有说明行；词库 / 表格文本第一行是别的注释 ⇒ 用户自己写的，同按行补丁的规则不动（小表的
     // 旧文件第一行是程序写的格式说明，照补）
-    let has_banner = first.starts_with(BANNER_PREFIX.as_bytes());
+    let has_banner = first.starts_with(BANNER_PREFIX.as_bytes())
+        || first.starts_with(LEGACY_BANNER_PREFIX.as_bytes());
     let user_comment =
         !has_banner && first.starts_with(b"#") && matches!(check, Check::Words | Check::Table);
     let current = first.strip_suffix(b"\n").unwrap_or(&first);

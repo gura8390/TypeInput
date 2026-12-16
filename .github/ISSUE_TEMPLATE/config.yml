@@ -1,11 +1,8 @@
-blank_issues_enabled: false
+blank_issues_enabled: true
 contact_links:
-  - name: 使用文档
-    url: https://windinput.com/docs
-    about: 安装、配置、快捷键与常见问题，请先查阅在线文档
-  - name: 使用问题
-    url: https://github.com/huanfeng/WindInput/discussions
-    about: 文档未覆盖的使用问题或疑问请到 Discussions 讨论
-  - name: 反馈问题时如何提交日志
-    url: https://windinput.com/docs/reference/report-logs
-    about: 输入相关的问题请附日志：怎么开、怎么清理、怎么一键打包、要提供什么
+  - name: 使用说明
+    url: https://github.com/gura8390/TypeInput/blob/main/README.md
+    about: 安装、便携版、MCP 接入、性能数据与常见问题
+  - name: 开发与构建
+    url: https://github.com/gura8390/TypeInput/blob/main/AGENTS.md
+    about: 仓库结构、构建测试、提交约定与品牌说明

@@ -9,7 +9,6 @@
 //! 码表词库的 `weight` 是按码长发的层级带而不是词频，直接当整句分会让任何输入都被切成一串
 //! 简码字。故整句词频优先取拼音词库（[`SentenceFreq`]），退路是 [`ShortCodeIndex`]。
 
-use crate::pinyin::grammar::Grammar;
 use crate::pinyin::viterbi::{ViterbiDecoder, ViterbiResult, WordNode};
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -91,11 +90,6 @@ const COMPOSE_MAX_CHARS: usize = 6;
 /// 组词时每个跨度只拿分最高的几条参与拼接——同一跨度上排在后面的同码字几乎不可能
 /// 组出正解，全拿会让组合数按 `MAX_HOMOGRAPHS^单元数` 膨胀。
 const COMPOSE_PER_SPAN: usize = 3;
-
-/// 码表整句用的语法模型文件（`<schemas>/pinyin/grammar/` 下，随安装包分发）。
-///
-/// 与拼音的 `schema.pinyin.grammar.model` 不共用配置：拼音桌面端默认不挂，码表整句挂上收益大得多。
-pub const GRAMMAR_MODEL: &str = "wanxiang-mini.gram";
 
 /// 整句候选的权重基数。只需高于码表任何词条权重（上限 9999），且远低于拼音侧
 /// `SENTENCE_WEIGHT_BASE`(3e7)，两者不在同一列表里比较。
@@ -440,10 +434,6 @@ pub struct CodeSentenceDecoder {
 /// 同一份；预热未完成时按键线程仍会等，与不预热持平。实测见设计文档 §11.14。
 struct LazyTables {
     index: std::sync::OnceLock<ShortCodeIndex>,
-    /// 语法模型来源。`None` = 不挂（权重为 0 或未配）。
-    grammar_source: Option<GrammarSource>,
-    /// 挂了语法模型的解码器。内层 `None` 表示「试过了但没成」（模型文件缺失等），同 `freq`。
-    grammar: std::sync::OnceLock<Option<ViterbiDecoder>>,
     /// 整句词频的来源。`None` = 没配 ⇒ 退回码表自身权重那套
     /// （见 [`CodeSentenceDecoder::weight_of`]），功能仍可用、只是没那么准。
     freq_source: Option<FreqSource>,
@@ -456,38 +446,9 @@ impl LazyTables {
     fn new() -> Self {
         Self {
             index: std::sync::OnceLock::new(),
-            grammar_source: None,
-            grammar: std::sync::OnceLock::new(),
             freq_source: None,
             freq: std::sync::OnceLock::new(),
         }
-    }
-
-    /// 取（必要时打开）挂语法模型的解码器。没配、或模型打不开时返回 `None`。
-    fn grammar_viterbi(&self) -> Option<&ViterbiDecoder> {
-        let src = self.grammar_source.as_ref()?;
-        self.grammar
-            .get_or_init(|| match src {
-                GrammarSource::Ready(g) => Some(ViterbiDecoder::with_grammar(Arc::clone(g))),
-                GrammarSource::File { path, weight } => {
-                    let cfg = crate::pinyin::octagram::OctagramConfig {
-                        weight: *weight,
-                        ..Default::default()
-                    };
-                    match crate::pinyin::octagram::OctagramGrammar::open(path, cfg) {
-                        Ok(g) => Some(ViterbiDecoder::with_grammar(Arc::new(g))),
-                        Err(e) => {
-                            // 模型不随所有发行形态分发（定制版可能删掉），缺了就退回无模型。
-                            tracing::warn!(
-                                "码表整句：语法模型不可用（{}），按无模型解码：{e:#}",
-                                path.display()
-                            );
-                            None
-                        }
-                    }
-                }
-            })
-            .as_ref()
     }
 
     /// 取（必要时构建）整句词频表。没有来源、或来源加载失败时返回 `None`。
@@ -519,15 +480,6 @@ impl LazyTables {
 enum FreqSource {
     SchemasDir(std::path::PathBuf),
     Dict(std::sync::Arc<CachedDict>),
-}
-
-/// 语法模型的来源：生产路径给文件（预热线程里打开），测试直接给实例。
-enum GrammarSource {
-    File {
-        path: std::path::PathBuf,
-        weight: f64,
-    },
-    Ready(Arc<dyn Grammar>),
 }
 
 /// 词库词条在整句 / 逆切分里的文本。`None` = 不进（特殊语法）；`Some(None)` = 原文；
@@ -599,19 +551,6 @@ impl CodeSentenceDecoder {
         self
     }
 
-    /// 挂语法模型文件（预热线程里打开）。`weight <= 0` 等于不挂。生产路径走这个。
-    pub fn with_grammar_file(mut self, path: std::path::PathBuf, weight: f64) -> Self {
-        self.tables_mut().grammar_source =
-            (weight > 0.0).then_some(GrammarSource::File { path, weight });
-        self
-    }
-
-    /// 挂已就绪的语法模型。测试与探针走这个。
-    pub fn with_grammar(mut self, grammar: Arc<dyn Grammar>) -> Self {
-        self.tables_mut().grammar_source = Some(GrammarSource::Ready(grammar));
-        self
-    }
-
     /// 把两张懒表推给后台线程去填，使按键线程不必为首次整句解码等上数百毫秒。
     /// 由 `CodeTableEngine::prewarm_sentence` 在构建完成时调用，只搬运、不改变取值。
     pub fn prewarm(&self, dm: std::sync::Arc<DictManager>) {
@@ -622,11 +561,9 @@ impl CodeSentenceDecoder {
                 let t0 = std::time::Instant::now();
                 tables.index(&dm);
                 let with_freq = tables.freq_table(&dm).is_some();
-                let with_grammar = tables.grammar_viterbi().is_some();
                 tracing::info!(
                     ms = t0.elapsed().as_millis(),
                     with_freq,
-                    with_grammar,
                     "码表整句：后台预热完成"
                 );
             });
@@ -749,9 +686,7 @@ impl CodeSentenceDecoder {
 
     /// 至多 `k` 条整句解，按名次排好、已按文本去重。`k <= 1` 等价于 [`Self::decode`]。
     ///
-    /// 挂语法模型时 [`ViterbiDecoder::decode_nbest`] 只给一条，故名次 1 取挂模型的解，名次 2 起由
-    /// 不挂模型的 N-best 补位（与名次 1 同文的跳过）。输入含分隔符时只出一条：段间组合是乘积级的，
-    /// 且用户敲分隔符本就是在消歧。
+    /// 输入含分隔符时只出一条：段间组合是乘积级的，且用户敲分隔符本就是在消歧。
     pub fn decode_nbest(&self, input: &str, dm: &DictManager, k: usize) -> Vec<SentenceResult> {
         if input.is_empty() || !input.is_ascii() {
             return Vec::new();
@@ -782,31 +717,18 @@ impl CodeSentenceDecoder {
         let whole_word = |r: &ViterbiResult| {
             r.log_prob.is_finite() && r.words.len() == 1 && len <= self.max_code_length
         };
-        if let Some(g) = self.tables.grammar_viterbi() {
-            let r = g.decode(&nodes, len);
-            if whole_word(&r) {
+        for (i, r) in self
+            .viterbi
+            .decode_nbest(&nodes, len, k)
+            .into_iter()
+            .enumerate()
+        {
+            if i == 0 && whole_word(&r) {
                 return Vec::new();
             }
             take(r, &mut out);
-        }
-        if out.len() < k {
-            // 语法解已占了名次 1 时多要一条：它可能与无模型的某条同文（解码器已按文本去重，
-            // 但管不到语法解）。没有语法解时恰好要 k 条——k = 1 就走 Viterbi 的单路径 DP，
-            // 与改动前逐位相同的那条零回归路径。
-            let want = if out.is_empty() { k } else { k + 1 };
-            for (i, r) in self
-                .viterbi
-                .decode_nbest(&nodes, len, want)
-                .into_iter()
-                .enumerate()
-            {
-                if i == 0 && out.is_empty() && whole_word(&r) {
-                    return Vec::new();
-                }
-                take(r, &mut out);
-                if out.len() >= k {
-                    break;
-                }
+            if out.len() >= k {
+                break;
             }
         }
         out.truncate(k);
@@ -871,8 +793,7 @@ impl CodeSentenceDecoder {
     /// 不可达时会从最远可达位置回溯出一条部分路径，`log_prob` 此时为 `-inf`。
     fn decode_segment(&self, seg: &str, dm: &DictManager) -> Option<ViterbiResult> {
         let nodes = self.build_nodes(seg, dm);
-        let viterbi = self.tables.grammar_viterbi().unwrap_or(&self.viterbi);
-        let r = viterbi.decode(&nodes, seg.len());
+        let r = self.viterbi.decode(&nodes, seg.len());
         r.log_prob.is_finite().then_some(r)
     }
 }

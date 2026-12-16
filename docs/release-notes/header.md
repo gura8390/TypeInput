@@ -16,6 +16,6 @@
 >
 > ⚠️ **Windows**：安装时若 Windows 安全中心（SmartScreen）拦截，点「更多信息」→「仍要运行」即可继续。SmartScreen 要看下载量积累起来的信誉，新版本发布初期仍可能被拦。**升级安装后请重启电脑**，否则已启动的程序里仍是旧版组件，可能出现不生效或候选窗异常。
 >
-> ⚠️ **macOS**：本版本未经 Apple 公证，双击安装包会提示「无法验证开发者」。请改用 **右键 →「打开」→「打开」**，或在终端执行 `sudo installer -pkg <安装包路径> -target /`；安装包、设置程序、后台服务各会被拦一次，到「系统设置 → 隐私与安全性」逐个放行。装完后到「系统设置 → 键盘 → 文本输入 → 输入法 → 编辑 → +」里添加「清风输入法」，并在「隐私与安全性 → 辅助功能」授权，否则标点配对、按键合成等功能不生效。详见 [macOS 版文档](https://windinput.com/docs/reference/macos)。
+> ⚠️ **macOS**：本版本未经 Apple 公证，双击安装包会提示「无法验证开发者」。请改用 **右键 →「打开」→「打开」**，或在终端执行 `sudo installer -pkg <安装包路径> -target /`；安装包、设置程序、后台服务各会被拦一次，到「系统设置 → 隐私与安全性」逐个放行。装完后到「系统设置 → 键盘 → 文本输入 → 输入法 → 编辑 → +」里添加「TypeInput」，并在「隐私与安全性 → 辅助功能」授权，否则标点配对、按键合成等功能不生效。详见 [macOS 版文档](https://windinput.com/docs/reference/macos)。
 >
-> ⚠️ **Linux**：先 `sudo apt install ./<下载的 .deb 文件>`（rpm 用 `sudo dnf install ./<文件>`），**注销并重新登录**后，在 Fcitx5 配置的输入法列表里添加「清风输入法」（系统输入法框架须为 Fcitx5；升级只需 `fcitx5 -rd`）。支持 **X11** 与 **Wayland** 会话；GNOME 的 Wayland 会话要启用随包的 GNOME 扩展、KDE 的 Wayland 会话要在「虚拟键盘」里选 Fcitx 5，详见 [Linux 版文档](https://windinput.com/docs/reference/linux)。Arch 系可用社区维护的 AUR 包 `fcitx5-windinput-bin`（第三方维护，非官方发布）。
+> ⚠️ **Linux**：先 `sudo apt install ./<下载的 .deb 文件>`（rpm 用 `sudo dnf install ./<文件>`），**注销并重新登录**后，在 Fcitx5 配置的输入法列表里添加「TypeInput」（系统输入法框架须为 Fcitx5；升级只需 `fcitx5 -rd`）。支持 **X11** 与 **Wayland** 会话；GNOME 的 Wayland 会话要启用随包的 GNOME 扩展、KDE 的 Wayland 会话要在「虚拟键盘」里选 Fcitx 5，详见 [Linux 版文档](https://windinput.com/docs/reference/linux)。Arch 系可用社区维护的 AUR 包 `fcitx5-windinput-bin`（第三方维护，非官方发布）。

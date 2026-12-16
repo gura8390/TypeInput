@@ -3,7 +3,7 @@
 ## 1 要解决什么
 
 默认五笔 86 码表是构建时下载 rime-wubi86-jidian 再加工出来的。上游不再适合我们的需要，例如单字缺口、我们自己的补词无处落地。
-因此改为自维护：从 jidian 提取内容，按清风的需要分库、补数据。
+因此改为自维护：从 jidian 提取内容，按TypeInput的需要分库、补数据。
 
 **目标**
 
@@ -32,7 +32,7 @@
 |---|---|---|
 | rime-wubi86-jidian | **MIT**（上游 2026-10-29 由 Apache-2.0 改为 MIT） | 新仓。LICENSE 保留 `Copyright (c) Kyle Bing` 与许可原文 |
 | 社区拆字库补全（论坛 t222，用户整理与 AI 处理） | 维护者确认按 MIT 处理 | 新仓单字分级的缺字编码 |
-| 清风自补词条 | MIT | 新仓 |
+| TypeInput自补词条 | MIT | 新仓 |
 | rime-frost 等 GPL 数据 | GPL-3.0 | **不进新仓**。`wubi86_frost` 补充库照旧在 WindInput 构建时生成 |
 
 - **权重**：新仓只存人工档位，即 jidian 原始的 10/20 优先级和我们自己定的档。按白霜 unigram（GPL）重排仍在 WindInput 构建时进行，
@@ -55,11 +55,11 @@
 ## 4 新仓结构
 
 ```
-LICENSE                 MIT（清风贡献者 + Kyle Bing 原声明）
+LICENSE                 MIT（TypeInput贡献者 + Kyle Bing 原声明）
 NOTICE.md               来源与加工说明
 words/                  方案无关：text<TAB>weight（weight 可空）
   base.dict.yaml          主词组（jidian 主表的词组部分）
-  extra.dict.yaml         新词 / 网络用语（jidian extra 的 CJK 部分 + 清风自补，按 ## 分组）
+  extra.dict.yaml         新词 / 网络用语（jidian extra 的 CJK 部分 + TypeInput自补，按 ## 分组）
   district.dict.yaml      行政区域（保留原行序与行政代码注释列）
 schemes/wubi86/         方案专属：text<TAB>code<TAB>weight[<TAB>stem]
   chars/
@@ -75,7 +75,7 @@ schemes/wubi86/         方案专属：text<TAB>code<TAB>weight[<TAB>stem]
 - **单字分级是维护单位，不是用户看到的开关**：每个字只落在一个级别文件里，按集合差依次切开（一级 → 二级 → 三级 → GBK → GB18030）。
   维护时按级别查缺补漏、出覆盖报告。
 - `words/` 的格式与通用词库的 `kind: universal` 文件对齐（文字 + 可选权重；拼音列以后再补），将来可以直接作为通用词库发布。
-- 文件头沿用 rime `dict.yaml` 外形，首行写清风自述行。
+- 文件头沿用 rime `dict.yaml` 外形，首行写TypeInput自述行。
 
 ## 5 产物（WindInput 构建期）
 

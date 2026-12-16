@@ -80,7 +80,7 @@ STDAPI CDisplayAttributeInfoInput::GetDescription(BSTR* pbstrDesc)
     if (pbstrDesc == nullptr)
         return E_INVALIDARG;
 
-    *pbstrDesc = SysAllocString(L"WindInput Input Attribute");
+    *pbstrDesc = SysAllocString(L"TypeInput Input Attribute");
     return (*pbstrDesc != nullptr) ? S_OK : E_OUTOFMEMORY;
 }
 

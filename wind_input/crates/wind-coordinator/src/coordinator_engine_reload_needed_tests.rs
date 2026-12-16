@@ -22,17 +22,6 @@ fn temp_english_change_requires_engine_reload() {
     );
 }
 
-/// 移动档下只改 `[mobile.grammar]` 也必须重建；桌面档不看该段，不得重建。
-#[test]
-fn mobile_grammar_change_follows_overlay() {
-    use wind_config::ConfigOverlay::{Base, Mobile};
-    let old = Config::default();
-    let mut new = old.clone();
-    new.mobile.grammar.weight = old.mobile.grammar.weight + 0.1;
-    assert!(engine_reload_needed(&old, &new, Mobile));
-    assert!(!engine_reload_needed(&old, &new, Base));
-}
-
 /// 临拼段同理（既有行为，一并钉住）。
 #[test]
 fn temp_pinyin_change_requires_engine_reload() {

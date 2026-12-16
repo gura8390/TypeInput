@@ -164,18 +164,3 @@ fn assoc_config_follows_overlay() {
         "移动端取 [mobile.association]"
     );
 }
-
-#[test]
-fn engine_grammar_follows_overlay() {
-    let mut cfg = Config::default();
-    cfg.schema.pinyin.grammar.weight = 0.0;
-    cfg.mobile.grammar.weight = 0.7;
-    let base = Coordinator::new_headless(cfg.clone(), None);
-    assert_eq!(base.debug_pinyin_grammar_weight(), 0.0, "桌面看基线");
-    let mobile = Coordinator::new_headless_with_profile(cfg, None, None, InputProfile::mobile()).0;
-    assert_eq!(
-        mobile.debug_pinyin_grammar_weight(),
-        0.7,
-        "[mobile.grammar] 只在 Mobile 下生效"
-    );
-}

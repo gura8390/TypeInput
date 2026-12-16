@@ -119,7 +119,7 @@ Linux 上显式关掉这两样的地方：
 
 - `toolbar.rs` 的 Win32 依赖（`SetCapture`、`GetWindowRect`、`SetWindowPos`、光标形状）都集中在拖动和
   落位上。拖动在 Linux 由宿主做，这部分代码在 `linux-host` 下不走；绘制、命中、点击、右键都留在原处。
-- 显隐：Windows 由 `toolbar_gate.rs` 按「清风是否处于激活」驱动。Linux 用 Fcitx5 的焦点进出和输入法
+- 显隐：Windows 由 `toolbar_gate.rs` 按「TypeInput是否处于激活」驱动。Linux 用 Fcitx5 的焦点进出和输入法
   切换事件（已有 `CMD_FOCUS_GAINED` / `CMD_FOCUS_LOST` / `CMD_IME_ACTIVATED` / `CMD_IME_DEACTIVATED`）
   喂同一个 gate，迟滞参数不变。
 - 全屏隐藏（`hide_in_fullscreen`，维护者定）：

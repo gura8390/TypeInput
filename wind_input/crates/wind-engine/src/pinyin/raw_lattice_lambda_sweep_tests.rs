@@ -44,28 +44,18 @@ fn load_table(dir: &Path) -> Option<Table> {
     Some(Table(m))
 }
 
-/// `grammar_sentence_eval.rs` 的 `("拼音", "汉字")` 行。
+/// `tests/pinyin_sentence_corpus.tsv` 的 `拼音<TAB>汉字` 行（`#` 起头为注释）。
 fn sentences() -> Vec<(String, String)> {
     let src = std::fs::read_to_string(
-        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/grammar_sentence_eval.rs"),
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/pinyin_sentence_corpus.tsv"),
     )
     .expect("读语料");
-    let mut v = Vec::new();
-    for line in src.lines() {
-        let Some(rest) = line.trim_start().strip_prefix("(\"") else {
-            continue;
-        };
-        let Some((py, rest)) = rest.split_once("\", \"") else {
-            continue;
-        };
-        let Some((hz, _)) = rest.split_once('"') else {
-            continue;
-        };
-        if py.bytes().all(|b| b.is_ascii_lowercase()) {
-            v.push((py.to_string(), hz.to_string()));
-        }
-    }
-    v
+    src.lines()
+        .filter(|l| !l.starts_with('#'))
+        .filter_map(|l| l.split_once('\t'))
+        .map(|(py, hz)| (py.trim().to_string(), hz.trim().to_string()))
+        .filter(|(py, _)| py.bytes().all(|b| b.is_ascii_lowercase()))
+        .collect()
 }
 
 struct Rng(u64);
@@ -454,12 +444,10 @@ fn env_list(name: &str, default: &str) -> Vec<String> {
         .collect()
 }
 
-/// 内置 `shuangpin` 方案经 override 换布局；`grammar` 为模型权重时挂 mini 模型。
-fn sweep_manager(dir: &Path, layout: &str, grammar: Option<f64>) -> EngineManager {
-    let ov = std::env::temp_dir().join(format!(
-        "wind_aux_sweep_{}/ov_{layout}_{grammar:?}",
-        std::process::id()
-    ));
+/// 内置 `shuangpin` 方案经 override 换布局。
+fn sweep_manager(dir: &Path, layout: &str) -> EngineManager {
+    let ov =
+        std::env::temp_dir().join(format!("wind_aux_sweep_{}/ov_{layout}", std::process::id()));
     let _ = std::fs::remove_dir_all(&ov);
     std::fs::create_dir_all(&ov).unwrap();
     std::fs::write(
@@ -470,34 +458,28 @@ fn sweep_manager(dir: &Path, layout: &str, grammar: Option<f64>) -> EngineManage
     let mut cfg = wind_config::Config::default();
     cfg.schema.available = vec!["shuangpin".to_string()];
     cfg.schema.active = "shuangpin".to_string();
-    if let Some(w) = grammar {
-        cfg.schema.pinyin.grammar.enabled = true;
-        cfg.schema.pinyin.grammar.weight = w;
-        cfg.schema.pinyin.grammar.model = "wanxiang-mini.gram".to_string();
-    }
     let mgr = EngineManager::with_store_override(&cfg, Some(dir), None, Some(ov));
     assert_eq!(mgr.shuangpin_layout_of("shuangpin"), layout);
     mgr
 }
 
-/// P2 扫参：语料 × 布局 × 模型开 / 关 × λ × 裕度 × 落单放行裕度。每格报 k=0 逐键前缀差异
+/// P2 扫参：语料 × 布局 × λ × 裕度 × 落单放行裕度。每格报 k=0 逐键前缀差异
 /// （按来源句归类）、k=1/2/3 引擎首选命中，与闸门分差：k=0 前缀上过了落单判据的辅码整句
 /// （全是假读法）的最大分差，k≥1 整串上拼对目标句的辅码整句的最小分差。
 ///
 /// ```text
-/// WIND_AUX_SWEEP_CORPUS=a|b WIND_AUX_SWEEP_LAYOUTS=xiaohe,ziranma,mspy WIND_AUX_SWEEP_GRAMMAR=off,on \
+/// WIND_AUX_SWEEP_CORPUS=a|b WIND_AUX_SWEEP_LAYOUTS=xiaohe,ziranma,mspy \
 /// WIND_AUX_SWEEP_LAMBDAS=1,2,3 WIND_AUX_SWEEP_MARGINS=none,5 WIND_AUX_SWEEP_DANGLING=none,5 \
 /// cargo test -p wind-engine --release --lib p2_sweep -- --ignored --nocapture --test-threads=1
 /// ```
 ///
-/// `WIND_AUX_SWEEP_MARGINS`：`none` = 默认两档（模型关 / 开各用各的，默认），数字 = 两档同取该值。
+/// `WIND_AUX_SWEEP_MARGINS`：`none` = 默认，数字 = 按该值覆写。
 /// `WIND_AUX_SWEEP_DANGLING`：`default` = 默认，`none` = 落单一律不放行，数字 = 落单时按该裕度比分。
 /// `WIND_AUX_SWEEP_UI=1`：首选按界面序（协调器同款排序）取。
 /// `WIND_AUX_SWEEP_SE`：末槽辅码整句的闸门裕度（`none` = 不设闸）；
-/// `WIND_AUX_SWEEP_GAPS=<文件>`：逐条写出闸门比分（两侧都写）；
-/// `WIND_AUX_SWEEP_WEIGHTS`：模型开时的 `grammar.weight`（默认 `0.5`，可列多个）。
+/// `WIND_AUX_SWEEP_GAPS=<文件>`：逐条写出闸门比分（两侧都写）。
 #[test]
-#[ignore = "P2 扫参：慢，依赖 build_dev 真实词库、辅码表与语法模型"]
+#[ignore = "P2 扫参：慢，依赖 build_dev 真实词库与辅码表"]
 fn p2_sweep() {
     let dir = root().join("build_dev/data");
     if !dir.join("schemas/pinyin/cn_dicts/base.dict.yaml").exists() {
@@ -573,22 +555,9 @@ fn p2_sweep() {
             })
             .filter(|(p, _, _)| seen.insert(p.clone()))
             .collect();
-        let weights = nums("WIND_AUX_SWEEP_WEIGHTS", "0.5");
-        let grams: Vec<(String, Option<f64>)> = env_list("WIND_AUX_SWEEP_GRAMMAR", "off")
-            .into_iter()
-            .flat_map(|g| {
-                if g == "on" {
-                    weights
-                        .iter()
-                        .map(|&w| (format!("on{w}"), Some(w)))
-                        .collect()
-                } else {
-                    vec![(g, None)]
-                }
-            })
-            .collect();
-        for (gram, weight) in grams {
-            let mgr = sweep_manager(&dir, &layout, weight);
+        let grams = ["off"];
+        for gram in grams {
+            let mgr = sweep_manager(&dir, &layout);
             let top = |keys: &str, aux: bool| {
                 let opts = ConvertOptions {
                     sp_raw_lattice: true,

@@ -131,22 +131,11 @@ fn factory_needs() {
             s2t: false,
             t2s: false,
             correct_pinyin: false,
-            assoc_bigram: false,
         },
         "默认：悬停[编码]开着 ⇒ 反查与用户层要；详细态模板引用拆字 ⇒ 启动即装；\
-             简繁两向都关；模板不含 ${{correct_pinyin}}；桌面联想不是智能档 ⇒ 不读下一词表"
+             简繁两向都关；模板不含 ${{correct_pinyin}}"
     );
     assert_eq!(derive(&Config::default()), n, "L1 与 L2 在这几项上应一致");
-}
-
-/// 智能联想档才要下一词表（它是唯一的 Bigram 源消费者）。
-#[test]
-fn smart_association_needs_bigram() {
-    let mut c = factory();
-    c.input.association.kind = "smart".to_string();
-    assert!(derive(&c).assoc_bigram);
-    c.input.association.kind = "word".to_string();
-    assert!(!derive(&c).assoc_bigram);
 }
 
 /// 关掉悬停[编码]后反查仍然要：临拼 / 快捷输入默认分到的模板含 `${code_rev}`。

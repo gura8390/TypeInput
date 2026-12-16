@@ -1,0 +1,368 @@
+{
+  "environment": {
+    "os": "Microsoft Windows 11 家庭版 中文版 10.0.26300",
+    "cpu": "Intel(R) Core(TM) i9-14900HX",
+    "physical_cores": 24,
+    "logical_processors": 32,
+    "total_memory_gb": 15.7,
+    "product": "TypeInput",
+    "version": "0.137.0-beta.1-p1",
+    "active_schema": "shuangpin",
+    "shuangpin_layout": "xiaohe",
+    "mcp_url": "http://127.0.0.1:17325/mcp",
+    "tool_count": 14,
+    "started_at": "2026-12-17 02:55:08",
+    "finished_at": "2026-12-17 02:59:16",
+    "total_wall_seconds": 247.4
+  },
+  "phases": {
+    "idle": {
+      "seconds": 30.0,
+      "service_memory": {
+        "name": "wind_input",
+        "pid": 26368,
+        "working_set_mb": 31.7,
+        "private_mb": 14.15,
+        "ws_private_mb": 12.32,
+        "cpu_seconds": 0.609375,
+        "sampled_at": "2026-12-17T02:55:41"
+      },
+      "worker_process_present": false,
+      "worker_alive": false,
+      "service_cpu_seconds": 0.0,
+      "service_cpu_percent_one_core": 0.0,
+      "service_cpu_percent_total": 0.0
+    },
+    "short_word": {
+      "input": "nihc ",
+      "expected": "你好",
+      "correct_count": 2000,
+      "iterations": 2000,
+      "server_elapsed_ms": {
+        "count": 2000,
+        "mean": 8.491,
+        "min": 2.119,
+        "p50": 9.087,
+        "p90": 12.202,
+        "p95": 13.328,
+        "p99": 16.066,
+        "max": 26.98
+      },
+      "client_roundtrip_ms": {
+        "count": 2000,
+        "mean": 16.211,
+        "min": 3.184,
+        "p50": 13.578,
+        "p90": 28.515,
+        "p95": 33.925,
+        "p99": 47.741,
+        "max": 125.713
+      },
+      "wall_seconds": 32.89,
+      "service_cpu_seconds": 11.0,
+      "service_cpu_percent_one_core": 33.441,
+      "service_cpu_percent_total": 1.045,
+      "service_memory": {
+        "name": "wind_input",
+        "pid": 26368,
+        "working_set_mb": 39.09,
+        "private_mb": 18.82,
+        "ws_private_mb": 16.34,
+        "cpu_seconds": 11.984375,
+        "sampled_at": "2026-12-17T02:56:16"
+      },
+      "rerank_requests_delta": 0,
+      "worker_alive": false
+    },
+    "rerank_direct": {
+      "cold_trials": 3,
+      "cold_elapsed_ms": {
+        "count": 3,
+        "mean": 374.732,
+        "min": 347.464,
+        "p50": 373.976,
+        "p90": 402.757,
+        "p95": 402.757,
+        "p99": 402.757,
+        "max": 402.757
+      },
+      "cold_rows": [
+        {
+          "trial": 1,
+          "server_ms": "402.757",
+          "client_ms": "457.134",
+          "chosen": "我准备魔改一个",
+          "model_warm": false
+        },
+        {
+          "trial": 2,
+          "server_ms": "347.464",
+          "client_ms": "371.827",
+          "chosen": "我准备魔改一个",
+          "model_warm": false
+        },
+        {
+          "trial": 3,
+          "server_ms": "373.976",
+          "client_ms": "401.798",
+          "chosen": "我准备魔改一个",
+          "model_warm": false
+        }
+      ],
+      "warm_iterations": 300,
+      "warm_correct_count": 300,
+      "warm_expected": "今天天气真好",
+      "warm_elapsed_ms": {
+        "count": 300,
+        "mean": 99.852,
+        "min": 86.7,
+        "p50": 96.528,
+        "p90": 116.582,
+        "p95": 122.434,
+        "p99": 131.636,
+        "max": 137.564
+      },
+      "wall_seconds": 30.75,
+      "service_cpu_seconds": 0.2344,
+      "service_cpu_percent_one_core": 0.762,
+      "worker_memory": {
+        "name": "wind_rerank_worker",
+        "pid": 21996,
+        "working_set_mb": 471.59,
+        "private_mb": 174.16,
+        "ws_private_mb": 90.78,
+        "cpu_seconds": 249.109375,
+        "sampled_at": "2026-12-17T02:57:10"
+      },
+      "worker_alive": true,
+      "model_loaded": true
+    },
+    "long_commit": {
+      "input": "jbtmtmqivfhc ",
+      "expected": "今天天气真好",
+      "correct_count": 500,
+      "iterations": 500,
+      "elapsed_ms": {
+        "count": 500,
+        "mean": 183.599,
+        "min": 151.852,
+        "p50": 176.267,
+        "p90": 219.464,
+        "p95": 226.723,
+        "p99": 233.883,
+        "max": 259.981
+      },
+      "wall_seconds": 109.76,
+      "service_cpu_seconds": 14.25,
+      "service_cpu_percent_one_core": 12.983,
+      "service_cpu_percent_total": 0.406,
+      "service_memory": {
+        "name": "wind_input",
+        "pid": 26368,
+        "working_set_mb": 45.32,
+        "private_mb": 20.07,
+        "ws_private_mb": 17.33,
+        "cpu_seconds": 26.875,
+        "sampled_at": "2026-12-17T02:59:02"
+      },
+      "worker_memory": {
+        "name": "wind_rerank_worker",
+        "pid": 21996,
+        "working_set_mb": 472.07,
+        "private_mb": 174.16,
+        "ws_private_mb": 91.23,
+        "cpu_seconds": 1002.9375,
+        "sampled_at": "2026-12-17T02:59:03"
+      },
+      "peak_service_ws_private_mb": 17.62,
+      "peak_worker_ws_private_mb": 91.23,
+      "memory_samples": [
+        {
+          "iteration": 25,
+          "service_ws_private_mb": 16.03,
+          "service_private_mb": 18.36,
+          "worker_ws_private_mb": 91.21,
+          "worker_private_mb": 174.16
+        },
+        {
+          "iteration": 50,
+          "service_ws_private_mb": 17.55,
+          "service_private_mb": 20.02,
+          "worker_ws_private_mb": 91.21,
+          "worker_private_mb": 174.16
+        },
+        {
+          "iteration": 75,
+          "service_ws_private_mb": 17.57,
+          "service_private_mb": 20.0,
+          "worker_ws_private_mb": 91.23,
+          "worker_private_mb": 174.16
+        },
+        {
+          "iteration": 100,
+          "service_ws_private_mb": 17.21,
+          "service_private_mb": 19.39,
+          "worker_ws_private_mb": 91.23,
+          "worker_private_mb": 174.16
+        },
+        {
+          "iteration": 125,
+          "service_ws_private_mb": 17.22,
+          "service_private_mb": 19.81,
+          "worker_ws_private_mb": 91.23,
+          "worker_private_mb": 174.16
+        },
+        {
+          "iteration": 150,
+          "service_ws_private_mb": 15.05,
+          "service_private_mb": 17.32,
+          "worker_ws_private_mb": 91.23,
+          "worker_private_mb": 174.16
+        },
+        {
+          "iteration": 175,
+          "service_ws_private_mb": 17.21,
+          "service_private_mb": 19.73,
+          "worker_ws_private_mb": 91.23,
+          "worker_private_mb": 174.16
+        },
+        {
+          "iteration": 200,
+          "service_ws_private_mb": 17.16,
+          "service_private_mb": 19.73,
+          "worker_ws_private_mb": 91.23,
+          "worker_private_mb": 174.16
+        },
+        {
+          "iteration": 225,
+          "service_ws_private_mb": 16.78,
+          "service_private_mb": 19.12,
+          "worker_ws_private_mb": 91.23,
+          "worker_private_mb": 174.16
+        },
+        {
+          "iteration": 250,
+          "service_ws_private_mb": 17.38,
+          "service_private_mb": 19.9,
+          "worker_ws_private_mb": 91.23,
+          "worker_private_mb": 174.16
+        },
+        {
+          "iteration": 275,
+          "service_ws_private_mb": 16.73,
+          "service_private_mb": 19.48,
+          "worker_ws_private_mb": 91.23,
+          "worker_private_mb": 174.16
+        },
+        {
+          "iteration": 300,
+          "service_ws_private_mb": 16.99,
+          "service_private_mb": 19.23,
+          "worker_ws_private_mb": 91.23,
+          "worker_private_mb": 174.16
+        },
+        {
+          "iteration": 325,
+          "service_ws_private_mb": 17.54,
+          "service_private_mb": 20.26,
+          "worker_ws_private_mb": 91.23,
+          "worker_private_mb": 174.16
+        },
+        {
+          "iteration": 350,
+          "service_ws_private_mb": 15.18,
+          "service_private_mb": 17.45,
+          "worker_ws_private_mb": 91.23,
+          "worker_private_mb": 174.16
+        },
+        {
+          "iteration": 375,
+          "service_ws_private_mb": 17.44,
+          "service_private_mb": 20.25,
+          "worker_ws_private_mb": 91.23,
+          "worker_private_mb": 174.16
+        },
+        {
+          "iteration": 400,
+          "service_ws_private_mb": 16.94,
+          "service_private_mb": 19.72,
+          "worker_ws_private_mb": 91.23,
+          "worker_private_mb": 174.16
+        },
+        {
+          "iteration": 425,
+          "service_ws_private_mb": 17.57,
+          "service_private_mb": 20.27,
+          "worker_ws_private_mb": 91.23,
+          "worker_private_mb": 174.16
+        },
+        {
+          "iteration": 450,
+          "service_ws_private_mb": 17.62,
+          "service_private_mb": 20.08,
+          "worker_ws_private_mb": 91.23,
+          "worker_private_mb": 174.16
+        },
+        {
+          "iteration": 475,
+          "service_ws_private_mb": 17.59,
+          "service_private_mb": 20.11,
+          "worker_ws_private_mb": 91.23,
+          "worker_private_mb": 174.16
+        },
+        {
+          "iteration": 500,
+          "service_ws_private_mb": 17.33,
+          "service_private_mb": 20.07,
+          "worker_ws_private_mb": 91.23,
+          "worker_private_mb": 174.16
+        }
+      ],
+      "rerank_total_requests": 818,
+      "rerank_changed_count": 308,
+      "rerank_timeout_count": 0,
+      "left_context_len_chars": 20
+    },
+    "idle_unload": {
+      "configured_idle_unload_secs": 5,
+      "seconds_until_status_dead": 8.94,
+      "wall_seconds_since_poll": 8.95,
+      "worker_process_present": false,
+      "worker_alive": false,
+      "model_loaded": false,
+      "service_memory": {
+        "name": "wind_input",
+        "pid": 26368,
+        "working_set_mb": 43.5,
+        "private_mb": 17.8,
+        "ws_private_mb": 15.52,
+        "cpu_seconds": 26.96875,
+        "sampled_at": "2026-12-17T02:59:12"
+      }
+    },
+    "panel": {
+      "exe": "wind_panel.exe",
+      "tab": "settings",
+      "memory": {
+        "name": "wind_panel",
+        "pid": 20188,
+        "working_set_mb": 106.21,
+        "private_mb": 135.24,
+        "ws_private_mb": 74.79,
+        "cpu_seconds": 0.4375,
+        "sampled_at": "2026-12-17T02:59:16"
+      },
+      "alive_after_launch": true
+    }
+  },
+  "restore": {
+    "ok": true,
+    "config": {
+      "enabled": true,
+      "min_syllables": 6,
+      "warmup_syllables": 4,
+      "timeout_ms": 300,
+      "idle_unload_secs": 120
+    }
+  }
+}

@@ -1,6 +1,6 @@
 [schema]
 id = "english"
-name = "清风英文"
+name = "TypeInput 英文"
 icon_label = "英"
 version = "1.0"
 author = "内置"

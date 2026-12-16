@@ -3,7 +3,9 @@
 use anyhow::{Context, Result};
 use std::path::{Path, PathBuf};
 
-const SHORTCUT_NAME: &str = "清风输入法.lnk";
+const SHORTCUT_NAME: &str = "TypeInput.lnk";
+/// 上游旧版本的自启动快捷方式名；升级/关闭时清掉，避免两个名称并存。
+const LEGACY_SHORTCUT_NAME: &str = "清风输入法.lnk";
 
 /// 返回当前用户的 Windows 启动文件夹路径：`%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup`。
 pub fn startup_dir() -> Result<PathBuf> {
@@ -21,15 +23,26 @@ pub fn shortcut_path() -> Result<PathBuf> {
     Ok(startup_dir()?.join(SHORTCUT_NAME))
 }
 
+/// 旧版本快捷方式路径（升级清理用）。
+pub fn legacy_shortcut_path() -> Result<PathBuf> {
+    Ok(startup_dir()?.join(LEGACY_SHORTCUT_NAME))
+}
+
 /// 查询当前是否已启用开机自启动（检查启动文件夹快捷方式是否存在）。
 pub fn is_enabled() -> bool {
     shortcut_path().map(|p| p.exists()).unwrap_or(false)
+        || legacy_shortcut_path().map(|p| p.exists()).unwrap_or(false)
 }
 
 /// 开启或关闭开机自启动（幂等，重复开启不会产生重复项）。
 #[cfg(windows)]
 pub fn set_enabled(enabled: bool) -> Result<bool> {
     let link_path = shortcut_path()?;
+    if let Ok(legacy) = legacy_shortcut_path()
+        && legacy.exists()
+    {
+        let _ = std::fs::remove_file(&legacy);
+    }
     if !enabled {
         if link_path.exists() {
             std::fs::remove_file(&link_path)
@@ -49,7 +62,7 @@ pub fn set_enabled(enabled: bool) -> Result<bool> {
             .with_context(|| format!("创建启动目录失败: {}", parent.display()))?;
     }
 
-    create_shortcut_com(&link_path, &exe, &work_dir, "清风输入法后台服务")?;
+    create_shortcut_com(&link_path, &exe, &work_dir, "TypeInput 后台服务")?;
     Ok(true)
 }
 

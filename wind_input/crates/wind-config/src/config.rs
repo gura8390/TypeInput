@@ -1112,9 +1112,6 @@ pub struct PinyinGlobalConfig {
     /// 辅助码字形二次筛选（`[schema.pinyin.aux_code]`）。默认关闭。
     #[serde(default)]
     pub aux_code: AuxCodeGlobal,
-    /// 上下文语言模型（n-gram 语法模型）。
-    #[serde(default)]
-    pub grammar: PinyinGrammar,
 }
 
 impl AutoPhraseConfig {
@@ -1232,60 +1229,6 @@ impl AuxCodeGlobal {
     }
 }
 
-/// 上下文语言模型（`[schema.pinyin.grammar]`）。
-///
-/// 整句解码原本只有 unigram（词频），分不出「是想 / 思想」这类需要上下文才能定夺的解读。
-/// 本段挂上一个 n-gram 搭配模型给词与词之间的转移打分。
-/// 设计与实测见 `docs/design/language-model-integration.md`。
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct PinyinGrammar {
-    /// 总开关，设置页的那个勾。结构体缺省 true 且只做否决：真正生效仍要 `weight` 与 `model` 都配了
-    /// （见 [`PinyinGrammar::active`]）。桌面默认写成 false、同时备好 weight / model，设置页一勾即用。
-    /// 分层合并后 L2 的 false 会盖住用户层没写的这一项，手写过 weight + model 的老配置靠
-    /// [`Config::migrate_grammar_enabled_value`] 补 true。
-    #[serde(default = "default_grammar_enabled")]
-    pub enabled: bool,
-    /// 影响力权重。0 = 关闭：不加载模型文件、不占内存，整句结果与没有这个功能时逐位相同。
-    /// 默认关：接上模型会大幅重排整句结果，相关常数需整套重新标定（见 `language-model-integration.md`）。
-    #[serde(default = "default_grammar_weight")]
-    pub weight: f64,
-    /// 模型文件名，相对 `data/schemas/pinyin/grammar/`。默认空串 = 不启用。
-    ///
-    /// 格式是 librime-octagram 的 `.gram`（darts-clone double-array）。随包带 `wanxiang-mini.gram`
-    /// （设计文档 §11）：桌面默认不启用，移动端经 [`MobileGrammarConfig`] 默认启用。
-    ///
-    /// 默认必须是空串：填任何文件名，用户只把 `weight` 调成非 0 就会静默启用那个模型，而实测过的
-    /// 模型里有质量为负的（评测见 `docs/design/language-model-integration.md`）。必须同时显式给出
-    /// weight 与 model 才生效。
-    #[serde(default)]
-    pub model: String,
-}
-
-fn default_grammar_weight() -> f64 {
-    0.0
-}
-
-fn default_grammar_enabled() -> bool {
-    true
-}
-
-impl PinyinGrammar {
-    /// 引擎该不该加载模型：开关开着，且 `weight` 与 `model` 都显式配了。
-    pub fn active(&self) -> bool {
-        self.enabled && self.weight != 0.0 && !self.model.trim().is_empty()
-    }
-}
-
-impl Default for PinyinGrammar {
-    fn default() -> Self {
-        Self {
-            enabled: default_grammar_enabled(),
-            weight: default_grammar_weight(),
-            model: String::new(),
-        }
-    }
-}
-
 /// 双拼相关的全局行为（`[schema.pinyin.shuangpin]`）。
 ///
 /// 方案级 `engine.pinyin.shuangpin` 放 `layout`（编码规则，属方案）；本段放「这台机器怎么用双拼」，
@@ -1380,7 +1323,6 @@ impl Default for PinyinGlobalConfig {
             abbrev: PinyinAbbrev::default(),
             shuangpin: PinyinShuangpin::default(),
             aux_code: AuxCodeGlobal::default(),
-            grammar: PinyinGrammar::default(),
         }
     }
 }
@@ -2112,13 +2054,6 @@ pub struct CodetableGlobal {
     /// `schema.pinyin.sentence_cycle_key`。
     #[serde(default)]
     pub sentence_cycle_key: String,
-    /// 码表整句挂语法模型的权重。0 = 不挂。默认 0.5。
-    ///
-    /// 模型固定用随包的 `wanxiang-mini.gram`，不跟 `schema.pinyin.grammar`（拼音桌面端默认不挂）：
-    /// 码表整句挂上收益大得多；权重取 0.5 是因为 1.0 在逐字全码打法上反而掉分。数据见
-    /// `docs/design/codetable-sentence-input.md` §12。
-    #[serde(default = "default_codetable_sentence_grammar_weight")]
-    pub sentence_grammar_weight: f64,
     /// 出简让全：有简码的字，在更长的码位上把首选让给词语（「路」的三简是 `kht`，那么 `khtk` 的首选
     /// 就该给「路上」之类）。值 = 参与让位的简码级别上限：
     ///
@@ -2201,7 +2136,6 @@ impl Default for CodetableGlobal {
             sentence_count: default_sentence_count(),
             sentence_max_count: default_sentence_count(),
             sentence_cycle_key: String::new(),
-            sentence_grammar_weight: default_codetable_sentence_grammar_weight(),
             frequency: CodetableFrequency::default(),
             auto_phrase: AutoPhraseConfig::default(),
         }
@@ -3307,9 +3241,6 @@ pub struct AssociationConfig {
     /// 个人上屏历史学到的搭配。
     #[serde(default = "default_true")]
     pub history: bool,
-    /// 词→后继表（离线从 n-gram 模型蒸馏）。
-    #[serde(default = "default_true")]
-    pub bigram: bool,
     /// 码表词的文本前缀延伸（「北京」→「大学」）。
     #[serde(default = "default_true")]
     pub prefix: bool,
@@ -3334,7 +3265,6 @@ impl Default for AssociationConfig {
             hide_after_ms: default_assoc_hide_after_ms(),
             hint: default_assoc_hint(),
             history: true,
-            bigram: true,
             prefix: true,
             punct: false,
         }
@@ -3370,42 +3300,6 @@ pub enum ConfigOverlay {
 pub struct MobileConfig {
     #[serde(default)]
     pub association: MobileAssociationConfig,
-    #[serde(default)]
-    pub grammar: MobileGrammarConfig,
-}
-
-/// `[mobile.grammar]`：拼音整句语法模型的移动端取值。字段语义见 [`PinyinGrammar`]。
-///
-/// 移动端默认开随包的 `wanxiang-mini.gram`（挑法见 `language-model-integration.md` §10–§11）：
-/// 软键盘上整句打错要逐字改，代价比桌面高。桌面基线仍关。覆盖同样不在 `Config::load` 里合并，
-/// 由引擎按平台挑（[`Config::pinyin_effective`]）。
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct MobileGrammarConfig {
-    /// 总开关，语义见 [`PinyinGrammar::enabled`]。
-    #[serde(default = "default_grammar_enabled")]
-    pub enabled: bool,
-    #[serde(default = "default_mobile_grammar_weight")]
-    pub weight: f64,
-    #[serde(default = "default_mobile_grammar_model")]
-    pub model: String,
-}
-
-impl Default for MobileGrammarConfig {
-    fn default() -> Self {
-        Self {
-            enabled: default_grammar_enabled(),
-            weight: default_mobile_grammar_weight(),
-            model: default_mobile_grammar_model(),
-        }
-    }
-}
-
-fn default_mobile_grammar_weight() -> f64 {
-    0.5
-}
-
-fn default_mobile_grammar_model() -> String {
-    "wanxiang-mini.gram".to_string()
 }
 
 /// `[mobile.association]`：联想的移动端取值。字段语义见 [`AssociationConfig`] 同名字段。
@@ -4473,20 +4367,12 @@ impl Config {
         out
     }
 
-    /// 拼音全局配置的生效取值：`Mobile` 时语法模型换成 `[mobile.grammar]`，其余照基线。
+    /// 拼音全局配置的生效取值：模糊音取 `input.fuzzy`，其余照基线。
     ///
-    /// 由引擎在取拼音配置的那一刻按构造时传入的 [`ConfigOverlay`] 调用，不进 `Config::load`
-    /// ——理由见 [`MobileConfig`]：合并后移动端设置页一保存，就把移动端的值写进了桌面基线。
-    pub fn pinyin_effective(&self, overlay: ConfigOverlay) -> PinyinGlobalConfig {
+    /// 由引擎在取拼音配置的那一刻按构造时传入的 [`ConfigOverlay`] 调用。
+    pub fn pinyin_effective(&self, _overlay: ConfigOverlay) -> PinyinGlobalConfig {
         let mut p = self.schema.pinyin.clone();
         p.fuzzy = self.input.fuzzy.clone();
-        if overlay == ConfigOverlay::Mobile {
-            p.grammar = PinyinGrammar {
-                enabled: self.mobile.grammar.enabled,
-                weight: self.mobile.grammar.weight,
-                model: self.mobile.grammar.model.clone(),
-            };
-        }
         p
     }
 
@@ -5672,7 +5558,7 @@ fn default_toolbar_items() -> Vec<String> {
 impl Default for ToolbarConfig {
     fn default() -> Self {
         Self {
-            visible: true,
+            visible: false,
             hide_in_fullscreen: true,
             fullscreen_watch: true,
             hide_in_english: false,
@@ -7051,10 +6937,6 @@ fn default_sentence_count() -> u8 {
     1
 }
 
-fn default_codetable_sentence_grammar_weight() -> f64 {
-    0.5
-}
-
 fn default_true() -> bool {
     true
 }
@@ -7787,7 +7669,6 @@ impl Config {
         Self::migrate_langbar_badge_colors_value(layer);
         Self::migrate_tooltip_sections_value(layer);
         Self::migrate_stale_factory_tooltip_sections_value(layer);
-        Self::migrate_grammar_enabled_value(layer);
         Self::migrate_fuzzy_value(layer);
     }
 
@@ -7816,39 +7697,6 @@ impl Config {
             for (k, v) in old {
                 new.entry(k).or_insert(v);
             }
-        }
-    }
-
-    /// 存量迁移（层内）：本层手写了 `[schema.pinyin.grammar]` 的 `weight`（非 0）与 `model`（非空）、
-    /// 却没写 `enabled` → 补 `enabled = true`。
-    ///
-    /// `enabled` 单层缺省为 true，但 L2 显式写了 `false`，分层合并后会把这类老配置的模型悄悄关掉。
-    /// 已知边界：这些用户在设置页关掉开关时，`false` 等于默认值会被剪枝，下次又被补回 true；
-    /// 要关只能删掉 weight / model 两行。
-    fn migrate_grammar_enabled_value(layer: &mut toml::Value) {
-        let Some(g) = layer
-            .get_mut("schema")
-            .and_then(|s| s.get_mut("pinyin"))
-            .and_then(|p| p.get_mut("grammar"))
-            .and_then(toml::Value::as_table_mut)
-        else {
-            return;
-        };
-        if g.contains_key("enabled") {
-            return;
-        }
-        let weight_set = g.get("weight").is_some_and(|v| {
-            v.as_float()
-                .or_else(|| v.as_integer().map(|i| i as f64))
-                .is_some_and(|w| w != 0.0)
-        });
-        let model_set = g
-            .get("model")
-            .and_then(toml::Value::as_str)
-            .is_some_and(|m| !m.trim().is_empty());
-        if weight_set && model_set {
-            g.insert("enabled".to_string(), toml::Value::Boolean(true));
-            info!("schema.pinyin.grammar has weight+model but no enabled → enabled = true");
         }
     }
 
@@ -8155,7 +8003,6 @@ impl Config {
         Self::migrate_tooltip_sections_value(&mut root);
         Self::migrate_stale_factory_tooltip_sections_value(&mut root);
         Self::migrate_comment_max_chars_value(&mut root);
-        Self::migrate_grammar_enabled_value(&mut root);
         Self::migrate_fuzzy_value(&mut root);
         let migrated = usize::from(root != before);
         // 退役键（[`RETIRED_KEYS`]）先清：它们与默认无关，不能被 preset 取不到时的
@@ -9109,9 +8956,6 @@ impl Config {
         Self::migrate_tooltip_sections_value(&mut root);
         // 注释字数旧键同理：竖排改回 0（默认值 ⇒ 被剪掉）后，残留的旧键会在下次 load 补回原值。
         Self::migrate_comment_max_chars_value(&mut root);
-        // 语法模型总开关：老用户只写了 weight + model 时，要在写新值之前补上 enabled = true，
-        // 否则别的键的保存会把与默认相同的 weight / model 剪掉，补 true 的依据就丢了。
-        Self::migrate_grammar_enabled_value(&mut root);
         Self::migrate_fuzzy_value(&mut root);
         // 供落盘后通知钩子用：下方 set_nested 会 move 掉 value。
         let value_for_hook = value.clone();

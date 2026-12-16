@@ -7445,35 +7445,6 @@ impl EngineManager {
                 allow_full_pinyin: pg.shuangpin.allow_full_pinyin && mix_secondary.is_none(),
             };
             let mut engine = PinyinEngine::new(pcfg, dict).with_fuzzy(fuzzy.clone());
-            // 上下文语言模型：开关开着，且 weight 与 model 都显式配置才启用（见
-            // `PinyinGrammar::active`），否则根本不读文件。模型名默认空串，免得只改 weight 就
-            // 静默启用一个评测上是负收益的模型（docs/design/language-model-integration.md §8）。
-            // 模型数据不随安装包分发，缺失时降级为关闭而非报错（同文档 §5）。
-            if pg.grammar.active() {
-                let gram_path = schemas
-                    .join("pinyin")
-                    .join("grammar")
-                    .join(&pg.grammar.model);
-                let gcfg = crate::pinyin::octagram::OctagramConfig {
-                    weight: pg.grammar.weight,
-                    ..Default::default()
-                };
-                match crate::pinyin::octagram::OctagramGrammar::open(&gram_path, gcfg) {
-                    Ok(g) => {
-                        info!(
-                            "Loaded grammar model {} ({} units, weight={})",
-                            gram_path.display(),
-                            g.unit_count(),
-                            pg.grammar.weight
-                        );
-                        engine = engine.with_grammar(Arc::new(g));
-                    }
-                    Err(e) => warn!(
-                        "Grammar model unavailable ({}), context scoring disabled: {e:#}",
-                        gram_path.display()
-                    ),
-                }
-            }
             // 双拼方案：按 layout 加载布局并注入 ShuangpinConverter
             if shuangpin {
                 let layout_id = if schema.engine.pinyin.shuangpin.layout.is_empty() {
@@ -7653,7 +7624,6 @@ impl EngineManager {
             Some(Box::new(Self::attach_sentence_freq(
                 engine,
                 commit_opts.sentence_input,
-                eff.sentence_grammar_weight,
                 &schemas,
             )))
         }
@@ -8672,27 +8642,16 @@ impl EngineManager {
     /// 词库走约定路径 `pinyin/rime_frost.dict.yaml`，不读拼音方案的 schema，免得码表行为随
     /// 另一个方案的配置漂移。只交路径、不在构建期同步加载（可能现场建 `merged.wdat`，切方案
     /// 会卡）；也不能懒到按键线程（首次解码数百毫秒），故交完路径立刻 `prewarm_sentence()`
-    /// 推给后台线程。语法模型同理（权重 0 时根本不打开）。
+    /// 推给后台线程。
     fn attach_sentence_freq(
         engine: CodeTableEngine,
         sentence_on: bool,
-        grammar_weight: f64,
         schemas_dir: &Path,
     ) -> CodeTableEngine {
         if !sentence_on {
             return engine;
         }
-        // 走 resolve_dict_file：同整句词频，模型同样可能被 custom / user 层替换。
-        let gram = Self::resolve_dict_file(
-            &format!(
-                "pinyin/grammar/{}",
-                crate::codetable::sentence::GRAMMAR_MODEL
-            ),
-            schemas_dir,
-        );
-        let engine = engine
-            .with_sentence_schemas_dir(schemas_dir.to_path_buf())
-            .with_sentence_grammar(gram, grammar_weight);
+        let engine = engine.with_sentence_schemas_dir(schemas_dir.to_path_buf());
         engine.prewarm_sentence();
         engine
     }

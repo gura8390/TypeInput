@@ -186,7 +186,7 @@
   整档白白豁免门槛，w=18 的「中华人民」因此在 `zhonghuar` 时登顶、压过整句「中华」——
   这正是用户报的「候选长度来回跳动」：有残码时冷僻长词靠豁免登顶、无残码时整句 3e7 登顶，
   两套依据逐键切换。⚠️ 该常量**不是** `COMPLETION_NEAR_SYLLABLES`（后者只管用户词长词上浮，
-  两者一度共用一个 2，改动时连带打断 `qingfengshu`→「清风输入法」）。
+  两者一度共用一个 2，改动时连带打断 `qingfengshu`→「TypeInput」）。
 - **截断保底**（`truncate_with_quotas`）：简拼候选（`is_abbrev`，`cmp_match_layers` 第二键、几乎沉底）
   与换位纠错候选各留保底席位，只补不挤空；补进来的追加在尾部、不保证有序，依赖调用方重排
   （主输入与临拼走 `candidate_display_order`；不重排的特殊模式 / overlay 用

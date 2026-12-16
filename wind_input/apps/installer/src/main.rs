@@ -1,4 +1,4 @@
-//! 清风输入法（TypeInput）原生 Windows 安装与卸载向导。
+//! TypeInput 原生 Windows 安装与卸载向导。
 //!
 //! 特性：
 //! - 零外部运行时依赖，纯 Win32 简体中文原生向导，支持 PerMonitorV2 DPI；
@@ -48,13 +48,17 @@ use windows::Win32::UI::WindowsAndMessaging::{
 };
 use windows::core::{Interface, PCWSTR, PWSTR};
 
-const APP_DISPLAY_NAME: &str = "清风输入法（TypeInput）";
-const APP_VERSION: &str = "0.1.0";
+const APP_DISPLAY_NAME: &str = "TypeInput";
+const APP_VERSION: &str = env!("WIND_APP_VERSION");
 const APP_PUBLISHER: &str = "TypeInput (基于 huanfeng/WindInput)";
 const DEFAULT_INSTALL_DIR: &str = r"C:\Program Files\TypeInput";
 const TIP_ID: &str =
     "0804:{99C2EE30-5C57-45A2-9C63-FB54B34FD90A}{99C2EE31-5C57-45A2-9C63-FB54B34FD90A}";
-const STARTUP_LNK_NAME: &str = "清风输入法.lnk";
+const STARTUP_LNK_NAME: &str = "TypeInput.lnk";
+/// 上游旧版本使用的自启动快捷方式名；升级/卸载时清理，避免与新名称并存。
+const LEGACY_STARTUP_LNK_NAME: &str = "清风输入法.lnk";
+/// 旧版本开始菜单文件夹名；升级/卸载时清理。
+const LEGACY_START_MENU_FOLDER: &str = "清风输入法";
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
 const ID_EDIT_DIR: isize = 101;
@@ -140,9 +144,7 @@ fn main() {
 }
 
 fn find_arg(args: &[String], flag: &str) -> Option<String> {
-    args.windows(2)
-        .find(|w| w[0] == flag)
-        .map(|w| w[1].clone())
+    args.windows(2).find(|w| w[0] == flag).map(|w| w[1].clone())
 }
 
 fn run_gui(is_uninstall: bool) -> Result<()> {
@@ -331,7 +333,11 @@ fn run_gui(is_uninstall: bool) -> Result<()> {
         let btn_y = if is_uninstall { 216 } else { 276 };
         let btn_action = make_ctrl(
             "BUTTON",
-            if is_uninstall { "确认卸载" } else { "开始安装" },
+            if is_uninstall {
+                "确认卸载"
+            } else {
+                "开始安装"
+            },
             (BS_DEFPUSHBUTTON as u32) | WS_TABSTOP.0,
             274,
             btn_y,
@@ -442,9 +448,21 @@ fn on_action_clicked() {
             u.btn_action,
             u.lbl_status,
             dir_str,
-            if u.is_uninstall { false } else { is_checked(u.chk_autostart) },
-            if u.is_uninstall { false } else { is_checked(u.chk_launch) },
-            if u.is_uninstall { is_checked(u.chk_keep_user) } else { true },
+            if u.is_uninstall {
+                false
+            } else {
+                is_checked(u.chk_autostart)
+            },
+            if u.is_uninstall {
+                false
+            } else {
+                is_checked(u.chk_launch)
+            },
+            if u.is_uninstall {
+                is_checked(u.chk_keep_user)
+            } else {
+                true
+            },
         )
     };
 
@@ -469,22 +487,22 @@ fn on_action_clicked() {
     match res {
         Ok(()) => {
             if is_uninstall {
-                set_status_text(lbl_status, "卸载完成！清风输入法已从系统移除。");
+                set_status_text(lbl_status, "卸载完成！TypeInput 已从系统移除。");
                 show_msg(
                     HWND(hwnd as *mut _),
                     "卸载完成",
-                    "清风输入法（TypeInput）已成功卸载。",
+                    "TypeInput 已成功卸载。",
                     false,
                 );
             } else {
                 set_status_text(
                     lbl_status,
-                    "安装完成！按 Win + Space 切换到「清风输入法」即可使用。",
+                    "安装完成！按 Win + Space 切换到「TypeInput」即可使用。",
                 );
                 show_msg(
                     HWND(hwnd as *mut _),
                     "安装完成",
-                    "清风输入法（TypeInput）已安装成功！\n\n请按 Win + Space 切换到「清风输入法」体验。",
+                    "TypeInput 已安装成功！\n\n请按 Win + Space 切换到「TypeInput」体验。",
                     false,
                 );
             }
@@ -538,7 +556,8 @@ fn locate_payload_dir() -> Result<PathBuf> {
 }
 
 fn detect_installed_dir() -> Option<PathBuf> {
-    let ps = r#"(Get-ItemProperty 'HKLM:\SOFTWARE\WindInput' -ErrorAction SilentlyContinue).InstallDir"#;
+    let ps =
+        r#"(Get-ItemProperty 'HKLM:\SOFTWARE\WindInput' -ErrorAction SilentlyContinue).InstallDir"#;
     let out = Command::new("powershell.exe")
         .args(["-NoProfile", "-Command", ps])
         .creation_flags(CREATE_NO_WINDOW)
@@ -599,7 +618,10 @@ fn copy_dir_recursive(src: &Path, dst: &Path, skip_names: &[&str]) -> Result<()>
         let entry = entry?;
         let name = entry.file_name();
         let name_str = name.to_string_lossy();
-        if skip_names.iter().any(|&s| s.eq_ignore_ascii_case(&name_str)) {
+        if skip_names
+            .iter()
+            .any(|&s| s.eq_ignore_ascii_case(&name_str))
+        {
             continue;
         }
         let from = entry.path();
@@ -616,7 +638,11 @@ fn copy_dir_recursive(src: &Path, dst: &Path, skip_names: &[&str]) -> Result<()>
 fn schedule_delete_on_reboot(path: &Path) {
     let w = wide_os(path.as_os_str());
     unsafe {
-        let _ = MoveFileExW(PCWSTR(w.as_ptr()), PCWSTR::null(), MOVEFILE_DELAY_UNTIL_REBOOT);
+        let _ = MoveFileExW(
+            PCWSTR(w.as_ptr()),
+            PCWSTR::null(),
+            MOVEFILE_DELAY_UNTIL_REBOOT,
+        );
     }
 }
 
@@ -651,8 +677,14 @@ fn reg_delete_value(subkey: &str, name: &str) {
     let vn = wide(name);
     unsafe {
         let mut hkey = windows::Win32::System::Registry::HKEY::default();
-        if RegOpenKeyExW(HKEY_LOCAL_MACHINE, PCWSTR(sk.as_ptr()), 0, KEY_WRITE, &mut hkey)
-            .is_ok()
+        if RegOpenKeyExW(
+            HKEY_LOCAL_MACHINE,
+            PCWSTR(sk.as_ptr()),
+            0,
+            KEY_WRITE,
+            &mut hkey,
+        )
+        .is_ok()
         {
             let _ = RegDeleteValueW(hkey, PCWSTR(vn.as_ptr()));
             let _ = RegCloseKey(hkey);
@@ -712,6 +744,14 @@ fn create_shortcut(
 }
 
 fn startup_shortcut_path() -> Option<PathBuf> {
+    startup_shortcut_path_named(STARTUP_LNK_NAME)
+}
+
+fn legacy_startup_shortcut_path() -> Option<PathBuf> {
+    startup_shortcut_path_named(LEGACY_STARTUP_LNK_NAME)
+}
+
+fn startup_shortcut_path_named(name: &str) -> Option<PathBuf> {
     std::env::var_os("APPDATA").map(|a| {
         PathBuf::from(a)
             .join("Microsoft")
@@ -719,11 +759,19 @@ fn startup_shortcut_path() -> Option<PathBuf> {
             .join("Start Menu")
             .join("Programs")
             .join("Startup")
-            .join(STARTUP_LNK_NAME)
+            .join(name)
     })
 }
 
 fn start_menu_dir() -> PathBuf {
+    start_menu_dir_named("TypeInput")
+}
+
+fn legacy_start_menu_dir() -> PathBuf {
+    start_menu_dir_named(LEGACY_START_MENU_FOLDER)
+}
+
+fn start_menu_dir_named(name: &str) -> PathBuf {
     let base = std::env::var_os("ProgramData")
         .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from(r"C:\ProgramData"));
@@ -731,12 +779,18 @@ fn start_menu_dir() -> PathBuf {
         .join("Windows")
         .join("Start Menu")
         .join("Programs")
-        .join("清风输入法")
+        .join(name)
 }
 
 fn run_ps(script: &str) -> Result<()> {
     let status = Command::new("powershell.exe")
-        .args(["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", script])
+        .args([
+            "-NoProfile",
+            "-ExecutionPolicy",
+            "Bypass",
+            "-Command",
+            script,
+        ])
         .creation_flags(CREATE_NO_WINDOW)
         .status()
         .context("调用 PowerShell 失败")?;
@@ -808,34 +862,44 @@ fn perform_install<F: Fn(&str)>(
         .context("执行 regsvr32 失败")?;
     ensure!(reg_st.success(), "regsvr32 注册 wind_tsf.dll 失败");
 
-    progress("步骤 4/6：添加到系统中文输入法列表...");
+    progress("步骤 4/6：添加到系统中文输入法列表并设为第一优先级...");
     let add_tip_ps = format!(
-        "$tip='{TIP_ID}'; $list=Get-WinUserLanguageList; \
+        "$ErrorActionPreference='Stop'; $tip='{TIP_ID}'; $list=Get-WinUserLanguageList; \
          $zh=$list|Where-Object{{$_.LanguageTag -like 'zh-Hans*' -or $_.LanguageTag -like 'zh-CN*'}}|Select-Object -First 1; \
          if(-not $zh){{$list.Add('zh-Hans-CN'); $zh=$list|Where-Object{{$_.LanguageTag -like 'zh-Hans*'}}|Select-Object -First 1}}; \
-         if($zh -and ($zh.InputMethodTips -notcontains $tip)){{$zh.InputMethodTips.Add($tip); Set-WinUserLanguageList -LanguageList $list -Force}}"
+         if($zh){{while($zh.InputMethodTips.Remove($tip)){{}}; $zh.InputMethodTips.Insert(0,$tip); Set-WinUserLanguageList -LanguageList $list -Force}}; \
+         try{{Set-WinDefaultInputMethodOverride -InputTip $tip -ErrorAction Stop}}catch{{Write-Output ('默认输入法覆盖设置未生效: ' + $_.Exception.Message)}}"
     );
     let _ = run_ps(&add_tip_ps);
 
     progress("步骤 5/6：创建开始菜单快捷方式与控制面板卸载项...");
     let main_exe = install_dir.join("wind_input.exe");
     let sm = start_menu_dir();
+    let legacy_sm = legacy_start_menu_dir();
+    if legacy_sm.exists() {
+        let _ = std::fs::remove_dir_all(&legacy_sm);
+    }
     let _ = create_shortcut(
-        &sm.join("启动清风输入法.lnk"),
+        &sm.join("启动 TypeInput.lnk"),
         &main_exe,
         "",
         install_dir,
-        "启动清风输入法（TypeInput）后台服务",
+        "启动 TypeInput 后台服务",
     );
     let _ = create_shortcut(
-        &sm.join("卸载清风输入法.lnk"),
+        &sm.join("卸载 TypeInput.lnk"),
         &uninstall_exe,
         "--uninstall",
         install_dir,
-        "卸载清风输入法（TypeInput）",
+        "卸载 TypeInput",
     );
 
     // 开机自启动：严格使用 Windows 启动文件夹快捷方式，不写注册表
+    if let Some(legacy_lnk) = legacy_startup_shortcut_path()
+        && legacy_lnk.exists()
+    {
+        let _ = std::fs::remove_file(&legacy_lnk);
+    }
     if let Some(lnk) = startup_shortcut_path() {
         if autostart {
             let _ = create_shortcut(
@@ -843,7 +907,7 @@ fn perform_install<F: Fn(&str)>(
                 &main_exe,
                 "",
                 install_dir,
-                "清风输入法（TypeInput）后台服务",
+                "TypeInput 后台服务",
             );
         } else if lnk.exists() {
             let _ = std::fs::remove_file(&lnk);
@@ -900,9 +964,10 @@ fn perform_uninstall<F: Fn(&str)>(
     let _ = std::fs::write(install_dir.join(".ime_disabled"), b"");
 
     let rm_tip_ps = format!(
-        "$tip='{TIP_ID}'; $list=Get-WinUserLanguageList; \
+        "$ErrorActionPreference='Stop'; $tip='{TIP_ID}'; $list=Get-WinUserLanguageList; \
          $zh=$list|Where-Object{{$_.LanguageTag -like 'zh-Hans*' -or $_.LanguageTag -like 'zh-CN*'}}|Select-Object -First 1; \
-         if($zh -and ($zh.InputMethodTips -contains $tip)){{$null=$zh.InputMethodTips.Remove($tip); Set-WinUserLanguageList -LanguageList $list -Force}}"
+         if($zh -and ($zh.InputMethodTips -contains $tip)){{while($zh.InputMethodTips.Remove($tip)){{}}; Set-WinUserLanguageList -LanguageList $list -Force}}; \
+         try{{$ov=Get-WinDefaultInputMethodOverride -ErrorAction Stop; if($ov -eq $tip){{Set-WinDefaultInputMethodOverride -InputTip '' -ErrorAction Stop}}}}catch{{}}"
     );
     let _ = run_ps(&rm_tip_ps);
 
@@ -923,14 +988,18 @@ fn perform_uninstall<F: Fn(&str)>(
     stop_running_services(install_dir);
 
     progress("步骤 4/5：移除启动文件夹与开始菜单快捷方式...");
-    if let Some(lnk) = startup_shortcut_path()
-        && lnk.exists()
+    for lnk in [startup_shortcut_path(), legacy_startup_shortcut_path()]
+        .into_iter()
+        .flatten()
     {
-        let _ = std::fs::remove_file(&lnk);
+        if lnk.exists() {
+            let _ = std::fs::remove_file(&lnk);
+        }
     }
-    let sm = start_menu_dir();
-    if sm.exists() {
-        let _ = std::fs::remove_dir_all(&sm);
+    for sm in [start_menu_dir(), legacy_start_menu_dir()] {
+        if sm.exists() {
+            let _ = std::fs::remove_dir_all(&sm);
+        }
     }
 
     progress("步骤 5/5：清理安装目录与系统 DLL 副本...");
@@ -941,9 +1010,7 @@ fn perform_uninstall<F: Fn(&str)>(
         let _ = std::fs::remove_dir(p);
     }
 
-    if !keep_user_data
-        && let Some(appdata) = std::env::var_os("APPDATA")
-    {
+    if !keep_user_data && let Some(appdata) = std::env::var_os("APPDATA") {
         let user_dir = PathBuf::from(appdata).join("WindInput");
         if user_dir.exists() {
             let _ = std::fs::remove_dir_all(&user_dir);

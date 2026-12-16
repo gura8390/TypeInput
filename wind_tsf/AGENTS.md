@@ -9,7 +9,7 @@
 
 ## Purpose
 
-C++17 DLL implementing the Windows Text Services Framework (TSF) interface for the 清风输入法 (WindInput) Chinese input method. This component:
+C++17 DLL implementing the Windows Text Services Framework (TSF) interface for the TypeInput Chinese input method (based on upstream WindInput). This component:
 
 - Registers as a system-level input method with Windows TSF
 - Captures keyboard events and forwards them to the wind_input 服务（Rust）via Named Pipe IPC
@@ -304,7 +304,7 @@ When implementing features or fixes in wind_tsf:
 
 **Manual Testing:**
 - Register DLL: `regsvr32 wind_tsf.dll`
-- Switch input method in Windows Settings and select 清风输入法
+- Switch input method in Windows Settings and select TypeInput
 - Type in Chinese: keyboard input should trigger Go service
 - Language bar should show mode indicator
 - Right-click language bar menu should work

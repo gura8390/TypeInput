@@ -84,34 +84,16 @@ fn aux_cost(s: &Shape) -> f64 {
 }
 
 /// 比分闸门的裕度（对数概率轴）：终点为整串、用了辅码的整句要比同终点不用辅码的最优路径
-/// 高出这么多，才排到末槽整句之前。语法模型开时分数尺度整体放大，另用一档。
+/// 高出这么多，才排到末槽整句之前。
 ///
-/// 两份语料（189 + 164 句）× 三布局：模型关时逐键前缀假读法分差多在 4.1 以下（另有 3 条 5.8～7.9），
-/// 整串正当辅码除 2 例外最小 4.98（有 2 条恰好被 5 挡住）；两侧有重叠，5 是折中。模型开时假读法 ≤ 9.0，正当辅码除 2 例外
-/// 都 ≥ 10.8（另 1 条 8.7）。
+/// 两份语料（189 + 164 句）× 三布局：逐键前缀假读法分差多在 4.1 以下（另有 3 条 5.8～7.9），
+/// 整串正当辅码除 2 例外最小 4.98（有 2 条恰好被 5 挡住）；两侧有重叠，5 是折中。
 pub(crate) const AUX_GATE_MARGIN: f64 = 5.0;
-/// 语法模型开、权重为 [`AUX_GATE_REF_WEIGHT`] 时的 [`AUX_GATE_MARGIN`]。
-pub(crate) const AUX_GATE_MARGIN_GRAMMAR: f64 = 10.0;
-/// [`AUX_GATE_MARGIN_GRAMMAR`] 标定时的 `grammar.weight`（移动端默认值；桌面默认不挂模型，勾上后同值）。
-pub(crate) const AUX_GATE_REF_WEIGHT: f64 = 0.5;
-
-/// 默认裕度。`grammar`：没挂模型 = `None`；挂了 = 其权重（`Some(None)` = 不报权重，按 0.5）。
-/// 模型的转移分是 `weight × (…)`，分差尺度随权重放大，裕度按权重线性缩放：权重 0 退回模型关
-/// 的 5，0.5（移动端默认）时为 10。
-fn default_gate_margin(grammar: Option<Option<f64>>) -> f64 {
-    match grammar {
-        None => AUX_GATE_MARGIN,
-        Some(w) => {
-            let w = w.unwrap_or(AUX_GATE_REF_WEIGHT).max(0.0);
-            AUX_GATE_MARGIN + (AUX_GATE_MARGIN_GRAMMAR - AUX_GATE_MARGIN) * w / AUX_GATE_REF_WEIGHT
-        }
-    }
-}
 
 #[cfg(not(test))]
 #[inline(always)]
-pub(super) fn aux_gate_margin(grammar: Option<Option<f64>>) -> f64 {
-    default_gate_margin(grammar)
+pub(super) fn aux_gate_margin() -> f64 {
+    AUX_GATE_MARGIN
 }
 
 #[cfg(test)]
@@ -120,22 +102,21 @@ thread_local! {
 }
 
 #[cfg(test)]
-pub(super) fn aux_gate_margin(grammar: Option<Option<f64>>) -> f64 {
+pub(super) fn aux_gate_margin() -> f64 {
     GATE_MARGIN
         .with(std::cell::Cell::get)
-        .unwrap_or_else(|| default_gate_margin(grammar))
+        .unwrap_or(AUX_GATE_MARGIN)
 }
 
-/// 测试里覆写本线程的闸门裕度（模型开 / 关同值；`None` = 默认两档），返回旧值（用完须还原）。
+/// 测试里覆写本线程的闸门裕度（`None` = 默认），返回旧值（用完须还原）。
 #[cfg(test)]
 pub(crate) fn set_aux_gate_margin(v: Option<f64>) -> Option<f64> {
     GATE_MARGIN.with(|c| c.replace(v))
 }
 
 /// 落单（末键在 P1 读法里落单、被当成末字的 1 位辅码）时的裕度。落单读法常是「下一字的声母」
-/// 被借作辅码，假读法分差比非落单高。两份语料 × 三布局 × 模型关 / 开（权重 0.3～0.8）逐键前缀上，
-/// 排除文字仍是原句前缀的（文字对，只吞了下一字的声母；模型关最高 12.5），假读法分差 ≤ 8.1；
-/// 且不随权重放大，模型开关同取一值。
+/// 被借作辅码，假读法分差比非落单高。两份语料 × 三布局逐键前缀上，排除文字仍是原句前缀的
+/// （文字对，只吞了下一字的声母；最高 12.5），假读法分差 ≤ 8.1。
 pub(crate) const AUX_DANGLING_MARGIN: f64 = 12.0;
 
 /// 落单时的放行裕度：`None` = 一律不放行。

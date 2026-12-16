@@ -33,7 +33,7 @@ Noise 握手两条消息的载荷是 JSON：
 
 握手完成后双方用同一规则各自判定：对端 `min > 本机 proto`（对方要求更新的版本），或 本机 `min > 对端 proto`
 （本机不再兼容对方），即 `LanError::Incompatible { peer_proto, peer_min }`，文案固定为
-**「对方版本不兼容，请升级清风输入法」**。先握手完、再判定、再关闭，所以两端都能报出这个原因，而不是一方看到 I/O 或帧错误。
+**「对方版本不兼容，请升级TypeInput」**。先握手完、再判定、再关闭，所以两端都能报出这个原因，而不是一方看到 I/O 或帧错误。
 
 ## 不认识的消息
 
@@ -41,7 +41,7 @@ Noise 握手两条消息的载荷是 JSON：
   **通道不断**，同一通道上随后的已知消息照常。已知类型带多余字段同样照常解码。
 - 引擎收到 `Unknown`：有 `id` 回 `Reject { id, reason: "code:unsupported" }`，没有就忽略。
 - 发送方收到对自己所发消息 id 的 `code:unsupported`，得到 `LanError::Unsupported`，文案
-  **「对方版本不支持，请升级清风输入法」**（文件发送记为失败并带这句话）。
+  **「对方版本不支持，请升级TypeInput」**（文件发送记为失败并带这句话）。
 
 ## Reject 原因码
 
@@ -68,7 +68,7 @@ Noise 握手两条消息的载荷是 JSON：
 
 **发送前先查表，不发过去再被丢**：
 - 文字补发与图片预告只给 `takes_text` 的对端（兼容且含 `text`）；不含的跳过，不试连接、不记失败。窗口内的积压对它不丢，它重新开启后按上线补发。
-- 「发送到」（文字、图片、文件都走文件互传）：目标不含 `files` ⇒ `SendError::PeerNoFiles`（「对方未开启文件互传」）；硬不兼容 ⇒ `SendError::PeerIncompatible`（「对方版本不兼容，请升级清风输入法」）；找不到目标仍是 `Offline` / `NoPeer`。
+- 「发送到」（文字、图片、文件都走文件互传）：目标不含 `files` ⇒ `SendError::PeerNoFiles`（「对方未开启文件互传」）；硬不兼容 ⇒ `SendError::PeerIncompatible`（「对方版本不兼容，请升级TypeInput」）；找不到目标仍是 `Offline` / `NoPeer`。
 
 **拒收回执兜底**（mDNS 传播有延迟，表可能过时）：
 - 接收端关了 `text`：对 `Clip` / `ImageOffer` 回 `Reject code:text_off`；关了 `files`：对 `FileOffer` 回 `Reject code:files_off`。

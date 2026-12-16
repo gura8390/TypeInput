@@ -1,4 +1,4 @@
-//! 临时探针：按 Dev 实例的 pinyin 配置(模糊音/英文混入/语法模型)计时慢码。
+//! 临时探针：按 Dev 实例的 pinyin 配置(模糊音/英文混入)计时慢码。
 //! 运行：cargo test -p wind-engine --test it convert_slow_codes_probe:: -- --ignored --nocapture
 
 use std::path::PathBuf;
@@ -25,9 +25,6 @@ fn convert_latencies() {
     f.en_eng = true;
     f.in_ing = true;
     cfg.schema.pinyin.english_merge.enable = true;
-    cfg.schema.pinyin.grammar.enabled = true;
-    cfg.schema.pinyin.grammar.model = "wanxiang-mini.gram".into();
-    cfg.schema.pinyin.grammar.weight = 0.35;
     cfg.schema.mix.enable_english = true;
     cfg.schema.mix.enable_pinyin_abbrev = true;
     let mgr = EngineManager::new(&cfg, Some(&dir));

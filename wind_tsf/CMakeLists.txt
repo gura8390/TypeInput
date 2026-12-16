@@ -101,6 +101,10 @@ set(RESOURCE_FILES
     ${CMAKE_SOURCE_DIR}/res/resource.rc
     ${CMAKE_BINARY_DIR}/version.rc
 )
+# 资源脚本引用 wind_input.ico；把图标加入 RC 编译依赖，换图标后 Ninja 才会重编资源。
+set_source_files_properties(${CMAKE_SOURCE_DIR}/res/resource.rc PROPERTIES
+    OBJECT_DEPENDS "${CMAKE_SOURCE_DIR}/res/wind_input.ico"
+)
 
 # 创建 DLL
 add_library(${TSF_TARGET_NAME} SHARED ${SOURCES} ${RESOURCE_FILES})

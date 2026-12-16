@@ -48,8 +48,6 @@ pub(crate) struct DataNeeds {
     /// 任一被分配的注释模板或启用的悬停段引用 `${correct_pinyin}`：`hint` 关着也要让拼音引擎算模糊音
     /// 提示（`EngineManager::set_correct_pinyin_in_templates`）。
     pub(crate) correct_pinyin: bool,
-    /// 联想「下一词」表：联想档位与开关让 Bigram 源出场（智能联想档）。
-    pub(crate) assoc_bigram: bool,
 }
 
 /// 判定材料里要问 `EngineManager` 的那部分。
@@ -175,7 +173,6 @@ impl DataNeeds {
             s2t,
             t2s,
             correct_pinyin,
-            assoc_bigram: assoc.source_enabled(wind_assoc::AssocSource::Bigram),
         }
     }
 }

@@ -1,27 +1,3 @@
-/// 覆盖层在构造时就位：不走重载路径（`engines_gen` 仍为 0），生效配置已是 `[mobile.grammar]`。
-#[test]
-fn overlay_applied_at_construction_without_rebuild() {
-    let mut cfg = Config::default();
-    cfg.schema.pinyin.grammar.weight = 0.0;
-    cfg.mobile.grammar.weight = 0.7;
-    let m = EngineManager::with_store_override_overlay(
-        &cfg,
-        None,
-        None,
-        None,
-        wind_config::ConfigOverlay::Mobile,
-    );
-    assert_eq!(m.config_overlay(), wind_config::ConfigOverlay::Mobile);
-    assert_eq!(m.pinyin_global().grammar.weight, 0.7);
-    assert_eq!(
-        m.engines_gen.load(std::sync::atomic::Ordering::Acquire),
-        0,
-        "构造期不得走重载路径"
-    );
-    let base = EngineManager::new(&cfg, None);
-    assert_eq!(base.pinyin_global().grammar.weight, 0.0);
-}
-
 use super::*;
 
 #[test]

@@ -257,7 +257,7 @@ if (_circuitState == CircuitState::Open) {
 - No C5260 warnings about pragma pack mismatch
 
 **Key Event Testing:**
-1. Register DLL and switch to 清风输入法
+1. Register DLL and switch to TypeInput
 2. Press key in text editor
 3. Verify Go service receives KEY_EVENT in IPC logs
 4. Verify composition appears in TSF context

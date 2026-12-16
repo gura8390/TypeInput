@@ -1,7 +1,7 @@
 //! 连续辅助码的协调器级端到端（真实数据 `build_dev/data`，缺数据跳过并打印原因）。
 //!
 //! 逐键 `handle_key_event`，读界面候选（引擎位次 ≠ 界面位次）、消费数与编码栏。配置矩阵：
-//! 小鹤 / 自然码 / 微软双拼 × mini 语法模型开 / 关 × {`direct` 关（旧路径）、`direct` 开 + 逃生口
+//! 小鹤 / 自然码 / 微软双拼 × {`direct` 关（旧路径）、`direct` 开 + 逃生口
 //! `continuous = false`（串尾直接辅助）、`direct` 开（连续辅助码）}。击键按布局由音节反编码，
 //! 辅码取 `flypy_full.txt`（字形码与布局无关）：你 = rx、好 = nz、活 = dk。
 //!
@@ -30,12 +30,9 @@ fn has_data() -> bool {
     let ok = d.join("shuangpin.schema.toml").is_file()
         && d.join("pinyin.schema.toml").is_file()
         && d.join("aux_code/flypy_full.txt").is_file()
-        && d.join("pinyin/cn_dicts/base.dict.yaml").is_file()
-        && d.join("pinyin/grammar/wanxiang-mini.gram").is_file();
+        && d.join("pinyin/cn_dicts/base.dict.yaml").is_file();
     if !ok {
-        eprintln!(
-            "跳过：build_dev/data 缺双拼 / 全拼方案、flypy_full.txt、词库或语法模型（先跑 gen-data）"
-        );
+        eprintln!("跳过：build_dev/data 缺双拼 / 全拼方案、flypy_full.txt 或词库（先跑 gen-data）");
     }
     ok
 }
@@ -68,13 +65,10 @@ struct Env {
     _dir: TmpDir,
 }
 
-fn env(layout: &str, grammar: bool, mode: Mode, tweak: impl FnOnce(&mut Config)) -> Env {
+fn env(layout: &str, mode: Mode, tweak: impl FnOnce(&mut Config)) -> Env {
     static N: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
     let n = N.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-    let name = format!(
-        "{layout} 模型{} {mode:?}",
-        if grammar { "开" } else { "关" }
-    );
+    let name = format!("{layout} {mode:?}");
     let dir = std::env::temp_dir().join(format!("wind_aux_e2e_{}_{n}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     let ov = dir.join("ov");
@@ -91,11 +85,6 @@ fn env(layout: &str, grammar: bool, mode: Mode, tweak: impl FnOnce(&mut Config))
     cfg.schema.pinyin.aux_code.enabled = true;
     cfg.schema.pinyin.aux_code.direct = mode != Mode::Old;
     cfg.schema.pinyin.frequency.enabled = true;
-    if grammar {
-        cfg.schema.pinyin.grammar.enabled = true;
-        cfg.schema.pinyin.grammar.weight = 0.5;
-        cfg.schema.pinyin.grammar.model = "wanxiang-mini.gram".to_string();
-    }
     tweak(&mut cfg);
     let store = Arc::new(Store::open(dir.join("s.redb")).unwrap());
     let c = Coordinator::new_headless_with_store_override(
@@ -117,12 +106,10 @@ fn env(layout: &str, grammar: bool, mode: Mode, tweak: impl FnOnce(&mut Config))
     }
 }
 
-/// 三布局 × 模型开 / 关。
+/// 三布局。
 fn matrix(mode: Mode, mut each: impl FnMut(&Env)) {
     for layout in LAYOUTS {
-        for grammar in [false, true] {
-            each(&env(layout, grammar, mode, |_| {}));
-        }
+        each(&env(layout, mode, |_| {}));
     }
 }
 
@@ -414,24 +401,22 @@ fn odd_key_flash_recovers() {
         return;
     }
     for layout in LAYOUTS {
-        for grammar in [false, true] {
-            let cont = env(layout, grammar, Mode::Cont, |_| {});
-            let tail = env(layout, grammar, Mode::Tail, |_| {});
-            let input = cont.k(&["qi", "dai", "nin"]);
-            let v = cont.type_each(&input);
-            assert_eq!(v, tail.type_each(&input), "{}", cont.name);
-            assert_eq!(
-                v[5],
-                snap_of(
-                    "期待您/6",
-                    &format!("qi'{}'{}", &input[2..4], &input[4..]),
-                    &input
-                ),
-                "{}",
-                cont.name
-            );
-            assert!(v[4].top.starts_with("期待"), "{}: {:?}", cont.name, v[4]);
-        }
+        let cont = env(layout, Mode::Cont, |_| {});
+        let tail = env(layout, Mode::Tail, |_| {});
+        let input = cont.k(&["qi", "dai", "nin"]);
+        let v = cont.type_each(&input);
+        assert_eq!(v, tail.type_each(&input), "{}", cont.name);
+        assert_eq!(
+            v[5],
+            snap_of(
+                "期待您/6",
+                &format!("qi'{}'{}", &input[2..4], &input[4..]),
+                &input
+            ),
+            "{}",
+            cont.name
+        );
+        assert!(v[4].top.starts_with("期待"), "{}: {:?}", cont.name, v[4]);
     }
 }
 
@@ -443,32 +428,30 @@ fn quote_forces_syllable_split() {
         return;
     }
     for layout in LAYOUTS {
-        for grammar in [false, true] {
-            let e = env(layout, grammar, Mode::Cont, |c| {
-                c.schema.pinyin.separator = "quote".into();
-            });
-            let hao = e.k(&["hao"]);
-            let input = format!("ni'rx{hao}");
-            let v = e.type_each(&input);
-            assert_eq!(v[2], snap_of("你/2", "ni'", "ni'"), "{}", e.name);
-            for s in &v {
-                assert_plain(&e, s, &input);
-                assert_preedit_is_buffer(&e, s, &input);
-            }
-            assert!(
-                !e.cands().iter().any(|c| c.starts_with("你好/")),
-                "{}",
-                e.name
-            );
-            let input = format!("nirx'{hao}");
-            let v = e.type_each(&input);
-            assert_eq!(
-                v.last().unwrap(),
-                &snap_of("你好/7", &format!("ni rx'{hao}"), &input),
-                "{}",
-                e.name
-            );
+        let e = env(layout, Mode::Cont, |c| {
+            c.schema.pinyin.separator = "quote".into();
+        });
+        let hao = e.k(&["hao"]);
+        let input = format!("ni'rx{hao}");
+        let v = e.type_each(&input);
+        assert_eq!(v[2], snap_of("你/2", "ni'", "ni'"), "{}", e.name);
+        for s in &v {
+            assert_plain(&e, s, &input);
+            assert_preedit_is_buffer(&e, s, &input);
         }
+        assert!(
+            !e.cands().iter().any(|c| c.starts_with("你好/")),
+            "{}",
+            e.name
+        );
+        let input = format!("nirx'{hao}");
+        let v = e.type_each(&input);
+        assert_eq!(
+            v.last().unwrap(),
+            &snap_of("你好/7", &format!("ni rx'{hao}"), &input),
+            "{}",
+            e.name
+        );
     }
 }
 
@@ -480,49 +463,47 @@ fn commit_clears_buffer_and_learns_plain_code() {
         return;
     }
     for layout in LAYOUTS {
-        for grammar in [false, true] {
-            let e = env(layout, grammar, Mode::Cont, |c| {
-                c.schema.pinyin.auto_learn.enabled = true;
-            });
-            e.type_each(&format!("nirx{}", e.k(&["hao"])));
-            assert_eq!(committed(e.press(keymap::VK_SPACE)), "你好", "{}", e.name);
-            assert_eq!(e.c.debug_input_buffer(), "", "{}", e.name);
+        let e = env(layout, Mode::Cont, |c| {
+            c.schema.pinyin.auto_learn.enabled = true;
+        });
+        e.type_each(&format!("nirx{}", e.k(&["hao"])));
+        assert_eq!(committed(e.press(keymap::VK_SPACE)), "你好", "{}", e.name);
+        assert_eq!(e.c.debug_input_buffer(), "", "{}", e.name);
+        assert!(
+            e.store
+                .get_freq("pinyin", "nihao", "你好")
+                .unwrap()
+                .is_some(),
+            "{}",
+            e.name
+        );
+        for code in ["nirxhao", "niruanhao", "nirhao"] {
             assert!(
-                e.store
-                    .get_freq("pinyin", "nihao", "你好")
-                    .unwrap()
-                    .is_some(),
-                "{}",
+                e.store.get_freq("pinyin", code, "你好").unwrap().is_none(),
+                "{} {code}",
                 e.name
             );
-            for code in ["nirxhao", "niruanhao", "nirhao"] {
-                assert!(
-                    e.store.get_freq("pinyin", code, "你好").unwrap().is_none(),
-                    "{} {code}",
-                    e.name
-                );
-            }
-            let (head, tail) = (e.k(&["sheng", "huo"]), e.k(&["zhong", "de", "xiao", "shi"]));
-            e.type_each(&format!("{head}d{tail}"));
-            let text = committed(e.press(keymap::VK_SPACE));
-            assert_eq!(text.chars().count(), 6, "{}: {text}", e.name);
-            assert_eq!(e.c.debug_input_buffer(), "", "{}", e.name);
-            let learned = e
-                .store
-                .get_temp_words("pinyin", "shenghuozhongdexiaoshi")
-                .unwrap();
+        }
+        let (head, tail) = (e.k(&["sheng", "huo"]), e.k(&["zhong", "de", "xiao", "shi"]));
+        e.type_each(&format!("{head}d{tail}"));
+        let text = committed(e.press(keymap::VK_SPACE));
+        assert_eq!(text.chars().count(), 6, "{}: {text}", e.name);
+        assert_eq!(e.c.debug_input_buffer(), "", "{}", e.name);
+        let learned = e
+            .store
+            .get_temp_words("pinyin", "shenghuozhongdexiaoshi")
+            .unwrap();
+        assert!(
+            learned.iter().any(|w| w.text == text),
+            "{}: {learned:?}",
+            e.name
+        );
+        for code in ["shenghuodzhongdexiaoshi", "shenghuodezhongdexiaoshi"] {
             assert!(
-                learned.iter().any(|w| w.text == text),
-                "{}: {learned:?}",
+                e.store.get_temp_words("pinyin", code).unwrap().is_empty(),
+                "{} {code}",
                 e.name
             );
-            for code in ["shenghuodzhongdexiaoshi", "shenghuodezhongdexiaoshi"] {
-                assert!(
-                    e.store.get_temp_words("pinyin", code).unwrap().is_empty(),
-                    "{} {code}",
-                    e.name
-                );
-            }
         }
     }
 }
@@ -601,7 +582,7 @@ fn backspace_matches_typing() {
 
 /// 不过闸的整串整句不抢界面首选（6.5e）：`wo men yi qi qu` + `chi` 的首键，「我们一期 + 辅码 + 是」
 /// 与残码整句「我们一起去吃」同在消费整串一档、比分不过闸：界面首选仍是后者，编码栏不带辅码。
-/// 模型关时「我们一期是」留在候选里（模型开时它不出）。
+/// 「我们一期是」留在候选里。
 #[test]
 fn failed_sn_not_ui_top() {
     if !has_data() {
@@ -615,14 +596,12 @@ fn failed_sn_not_ui_top() {
         );
         let s = e.last(&input);
         let n = input.len();
-        if !e.name.contains("模型开") {
-            assert!(
-                e.cands().contains(&format!("我们一期是/{n}")),
-                "前提：不过闸的整句在候选里 {}：{:?}",
-                e.name,
-                e.cands()
-            );
-        }
+        assert!(
+            e.cands().contains(&format!("我们一期是/{n}")),
+            "前提：不过闸的整句在候选里 {}：{:?}",
+            e.name,
+            e.cands()
+        );
         assert_eq!(s.top, format!("我们一起去吃/{n}"), "{}", e.name);
         assert_plain(e, &s, &input);
         assert_preedit_is_buffer(e, &s, &input);
@@ -655,11 +634,11 @@ fn direct_toggle_by_reload() {
         c.normalize();
         c
     };
-    let e = env("xiaohe", false, Mode::Cont, |c| *c = cfg(true));
+    let e = env("xiaohe", Mode::Cont, |c| *c = cfg(true));
     assert!(e.c.set_config_overlay(toggle_overlay));
     let (old, cont) = (
-        env("xiaohe", false, Mode::Old, |_| {}),
-        env("xiaohe", false, Mode::Cont, |_| {}),
+        env("xiaohe", Mode::Old, |_| {}),
+        env("xiaohe", Mode::Cont, |_| {}),
     );
     let input = format!("nirx{}", e.k(&["hao"]));
     let want_cont = cont.type_each(&input);
@@ -682,8 +661,8 @@ fn schema_switch_round_trip() {
         return;
     }
     for layout in LAYOUTS {
-        let fresh = env(layout, false, Mode::Cont, |_| {});
-        let e = env(layout, false, Mode::Cont, |c| {
+        let fresh = env(layout, Mode::Cont, |_| {});
+        let e = env(layout, Mode::Cont, |c| {
             c.keys
                 .key_actions
                 .insert("ctrl+shift+p".into(), "switch_schema:pinyin".into());

@@ -15,13 +15,11 @@ pub mod correction;
 pub mod dag;
 pub mod fuzzy;
 pub mod generate;
-pub mod grammar;
 pub(crate) mod hint_align;
 pub mod interp;
 pub mod lattice;
 pub mod misread;
 pub mod mixed_abbrev;
-pub mod octagram;
 pub mod parser;
 mod raw_lattice;
 pub mod scorer;
@@ -379,9 +377,9 @@ const SENTENCE_YIELD_WEIGHT_FLOOR: i32 = COMPLETION_FAR_WEIGHT_FLOOR / 2;
 /// 不让位（配合 [`SENTENCE_KEEP_MAX_COMPLETED_SYLS`] 使用）。
 ///
 /// 补全侧越弱，越说明该码上的正解在词库里缺频（如 w=0 的「在吗」，补全路径给不出），此时
-/// 整句解码更可信。判据用补全侧的绝对词频，因为它单轴且不受语法模型影响；拿整句分数比倍数
-/// 会被 grammar 平移而失效。被否决的判据与 2500 的标定见 docs/architecture/candidate-sorting-rules.md §4.2
-/// 「拼音常量的取值依据」，标定探针 `grammar_ratio_calibration`。
+/// 整句解码更可信。判据用补全侧的绝对词频，因为它是单轴的；拿整句分数比倍数会受
+/// 整句打分尺度影响。被否决的判据与 2500 的标定见 docs/architecture/candidate-sorting-rules.md §4.2
+/// 「拼音常量的取值依据」。
 const COMPLETION_WEAK_CEILING: i32 = 2500;
 
 /// [`COMPLETION_WEAK_CEILING`] 的适用范围：只在已完成音节数 ≤ 此值时允许整句反压补全。
@@ -466,9 +464,8 @@ fn abbrev_index_limit(key: &str) -> usize {
 ///
 /// 混合整句的简拼段歧义极大，靠 unigram 常常选错；没有闸门时错误整句会占据首选。
 /// -8.0 是零代价点：整句命中与不设闸门相同，只挡掉最离谱的那批；正误分布在 -5 ~ -6.5
-/// 大幅重叠，收紧会砍掉大量正确整句。语法模型开启后仍成立（平移双向，被扣分的整句本就远在
-/// 阈值以下）。依据见 docs/architecture/candidate-sorting-rules.md §4.2「拼音常量的取值依据」；改本值须重跑
-/// `pinyin_eval` D 类受控对比与 `tests/grammar_axis_shift.rs`。
+/// 大幅重叠，收紧会砍掉大量正确整句。依据见 docs/architecture/candidate-sorting-rules.md §4.2
+/// 「拼音常量的取值依据」；改本值须重跑 `pinyin_eval` D 类受控对比。
 const MIXED_SENTENCE_MIN_LOGP_PER_CHAR: f64 = -8.0;
 
 /// 混合整句解码（step 2b）的最短击键串。
@@ -824,8 +821,7 @@ fn sentence_blocked(blocked: &HashSet<String>, words: &[String]) -> bool {
 }
 
 impl PinyinEngine {
-    /// 词图打分用词条自身的词典权重（见 `lattice::score_node_inner`）；词间搭配另由
-    /// [`Self::with_grammar`] 挂的上下文模型提供。
+    /// 词图打分用词条自身的词典权重（见 `lattice::score_node_inner`）。
     pub fn new(config: Config, dict: CachedDict) -> Self {
         Self {
             config,
@@ -864,7 +860,6 @@ impl PinyinEngine {
 
     /// 单路解码；整句文字恰为被屏蔽的文字（由更小的块拼成）时用 N-best 多取几条、取第一条
     /// 不是的，全被屏蔽则按解码失败返回。无屏蔽或没撞上时就是 `decode`，不多解一次。
-    /// 替补不看语法模型（挂了模型时 `decode_nbest` 只回 1 条）。
     fn decode_unblocked(&self, lattice: &[Vec<WordNode>], len: usize) -> viterbi::ViterbiResult {
         let result = self.viterbi.decode(lattice, len);
         let blocked = self.blocked_words();
@@ -922,15 +917,6 @@ impl PinyinEngine {
             fuzzy.shared_key = std::mem::take(&mut self.fuzzy_config.shared_key);
         }
         self.fuzzy_config = fuzzy;
-        self
-    }
-
-    /// 注入上下文语言模型（链式 builder）。
-    ///
-    /// 挂上之后 Viterbi 会从单状态 DP 切到 beam（见 [`ViterbiDecoder`]），
-    /// 每个转移额外拿一份上下文分。不挂则**逐位**维持原行为。
-    pub fn with_grammar(mut self, grammar: Arc<dyn grammar::Grammar>) -> Self {
-        self.viterbi = ViterbiDecoder::with_grammar(grammar);
         self
     }
 
@@ -2949,7 +2935,6 @@ impl PinyinEngine {
             // 没撞上屏蔽词时不多解一次，循环与原来逐条相同。
             let blocked = self.blocked_words();
             if results.iter().any(|r| sentence_blocked(&blocked, &r.words)) {
-                // 不看语法模型：挂了模型时 `decode_nbest` 只回 1 条，没有替补可取。
                 results = self.viterbi.decode_nbest_lexical(
                     &lattice,
                     input_len,
@@ -3174,7 +3159,7 @@ impl PinyinEngine {
                     let margin = if dangling {
                         raw_lattice::aux_dangling_margin()
                     } else {
-                        Some(raw_lattice::aux_gate_margin(self.viterbi.grammar_weight()))
+                        Some(raw_lattice::aux_gate_margin())
                     };
                     #[cfg(test)]
                     let gap = |score: Option<f64>, rival: Option<f64>| raw_lattice::GateGap {
@@ -3543,7 +3528,7 @@ impl PinyinEngine {
             if !result.words.is_empty() && result.log_prob.is_finite() {
                 let sentence: String = result.words.join("");
                 // 质量闸门（见 MIXED_SENTENCE_MIN_LOGP_PER_CHAR）。只看节点分：阈值按词频标定，
-                // 挂上语法模型后 `log_prob` 里多了转移分（见 `ViterbiResult::lexical_log_prob`）。
+                // `lexical_log_prob` 即节点分之和。
                 let logp_per_char =
                     result.lexical_log_prob / sentence.chars().count().max(1) as f64;
                 // 至少两个节点才算组句：单节点路径本质是一条简拼候选，包装成整句会让 code 变成

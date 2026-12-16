@@ -339,8 +339,8 @@ pub(crate) fn settings_url() -> Option<String> {
     SETTINGS_URL_PROVIDER.get().and_then(|f| f())
 }
 
-/// 取同目录下 wind_setting 设置应用的可执行路径（None=不存在）。
-/// 由当前 exe 名推导变体：wind_input[_dev].exe → wind_setting[_dev].exe，
+/// 取同目录下 wind_panel 控制面板的可执行路径（None=不存在）。
+/// 由当前 exe 名推导变体：wind_input[_dev].exe → wind_panel[_dev].exe，
 /// 故无需感知编译期变体，正式/dev 版自动对应。
 /// macOS 经 CmdOpenSettings(0x0507) 由 .app 按 bundleID 启动设置应用，不需可执行路径，故仅非 macOS。
 #[cfg(not(ext_presenter))]
@@ -348,7 +348,7 @@ pub(crate) fn settings_app_path() -> Option<String> {
     let exe = std::env::current_exe().ok()?;
     let dir = exe.parent()?;
     let stem = exe.file_stem()?.to_str()?; // wind_input 或 wind_input_dev
-    let setting = stem.replacen("wind_input", "wind_setting", 1);
+    let setting = stem.replacen("wind_input", "wind_panel", 1);
     let path = dir.join(format!("{setting}.exe"));
     path.exists().then(|| path.display().to_string())
 }
@@ -802,8 +802,6 @@ pub(crate) fn engine_reload_needed(
         || old.input.temp_english != new.input.temp_english
         || old.input.reverse.lookup_disabled_dicts != new.input.reverse.lookup_disabled_dicts
         // 引擎的拼音全局配置是 `pinyin_effective(overlay)` 的快照，只在重建时重算。
-        // 移动档下语法取 `[mobile.grammar]`，它不在 `schema` 里——只改它时上面几项都不变，
-        // 引擎就停在旧值。Base 档的有效值就是 `schema.pinyin`，已被 schema_changed 覆盖。
         || old.pinyin_effective(overlay) != new.pinyin_effective(overlay)
 }
 
@@ -1310,16 +1308,6 @@ pub struct Coordinator {
     /// 最近一次解析的系统短语条目（启动时填充；"恢复默认"重读文件成功后刷新）。
     /// 作为重读失败（文件缺失/TOML 语法错误）时的回退，避免把库里系统短语清空。
     pub(crate) system_phrase_entries: std::sync::RwLock<Vec<wind_phrase::SystemPhraseEntry>>,
-    /// 智能联想「下一词」表的路径（`assoc/assoc_bigram.txt`，用户目录同名文件整体替代）；
-    /// None = 数据缺失，Bigram 源不出、配额顺延。
-    pub(crate) assoc_bigram_path: Option<std::path::PathBuf>,
-    /// 「下一词」表本体：用得上才读，且只在后台线程读（见 `ensure_assoc_bigram_async`）。
-    /// 读失败记一条警告、之后一直是 None，不反复重试。`Arc` 让加载线程不必持有协调器。
-    pub(crate) assoc_bigram: std::sync::Arc<
-        std::sync::OnceLock<Option<std::sync::Arc<wind_assoc::bigram::AssocBigram>>>,
-    >,
-    /// 下一词表的后台加载已派出（只派一次）。
-    pub(crate) assoc_bigram_loading: std::sync::atomic::AtomicBool,
     /// system.phrases.toml 路径（None=无 data_dir，如 headless 测试）。
     /// "恢复默认"据此重读文件，使手工编辑无需重启服务即可生效。
     pub(crate) system_phrase_path: Option<std::path::PathBuf>,
@@ -2455,7 +2443,6 @@ impl Coordinator {
         let mut system_phrase_entries: Vec<wind_phrase::SystemPhraseEntry> = Vec::new();
         // 用户目录同名文件整体替代安装目录那份（覆盖替换，非合并）。
         // 解析在此一次定死，后续重读走同一路径：运行时新放的覆盖文件要下次启动才生效。
-        let assoc_bigram_path = Config::resolve_data_file(data_dir, "assoc/assoc_bigram.txt");
         let system_phrase_path = Config::resolve_data_file(data_dir, "system.phrases.toml");
         if system_phrase_path.is_none() && data_dir.is_some() {
             warn!("system.phrases.toml 缺失（用户/安装目录均未找到），系统短语将为空");
@@ -2678,8 +2665,8 @@ impl Coordinator {
                 scope_relaxed: false,
                 // 启动时没有临时态：字词范围走配置层（方案级 → 全局）。热键切过才置 Some。
                 single_char_override: None,
-                toolbar_visible: config.ui.toolbar.visible, // 启动初值来自配置(运行时可菜单切换)
-                ime_active: false, // 启动未激活：工具栏待 IME_ACTIVATED/FocusGained 才显示
+                toolbar_visible: false, // 精简版移除常驻悬浮工具栏，始终不显示
+                ime_active: false,      // 启动未激活：工具栏待 IME_ACTIVATED/FocusGained 才显示
                 has_edit_context: false, // 同上：焦点尚未落到任何可编辑控件
                 focus_no_edit_ctx: false, // 尚无权威判定，不表态
                 caps_lock: false,
@@ -2793,9 +2780,6 @@ impl Coordinator {
             phrases,
             system_phrase_entries: std::sync::RwLock::new(system_phrase_entries),
             system_phrase_path,
-            assoc_bigram_path,
-            assoc_bigram: std::sync::Arc::new(std::sync::OnceLock::new()),
-            assoc_bigram_loading: std::sync::atomic::AtomicBool::new(false),
             system_comments,
             comment_lib: std::sync::RwLock::new(Arc::new(comment_lib)),
             s2t: Mutex::new(s2t),
@@ -4920,7 +4904,7 @@ impl Coordinator {
                 self.normalize_conversion_exclusivity(&new_cfg);
                 let filter_changed = {
                     let mut s = self.state.lock().unwrap_or_else(|e| e.into_inner());
-                    s.toolbar_visible = new_cfg.ui.toolbar.visible;
+                    s.toolbar_visible = false; // 精简版移除常驻悬浮工具栏，热重载也不重新显示
                     s.s2t_enabled = s2t_on;
                     s.t2s_enabled = t2s_on;
                     self.sync_conv_dir_mirror(s.s2t_enabled, s.t2s_enabled);
@@ -5105,13 +5089,6 @@ impl Coordinator {
             if self.engine_mgr.prewarm_reverse_index(&id) {
                 debug!("预热辅助码来源反查索引 {} 用时 {:?}", id, t0.elapsed());
             }
-        }
-        // 智能联想档的下一词表：派后台加载，不在这里等（约 2 MB 文本）。
-        if self
-            .assoc_config()
-            .source_enabled(wind_assoc::AssocSource::Bigram)
-        {
-            self.ensure_assoc_bigram_async();
         }
         // 词语联想的用户词 / 临时词文本索引：联想开着才建（要扫整张用户词表）。没预热也不致命：
         // 首次联想会起后台重建，那一次只出系统词。
@@ -6905,6 +6882,9 @@ impl Coordinator {
         on: bool,
         notify_unchanged: bool,
     ) -> anyhow::Result<bool> {
+        if target == "toolbar" {
+            anyhow::bail!("精简版已移除悬浮工具栏，无法切换");
+        }
         let current = self.ime_state_get(target)?;
         let caps_lock = {
             let s = self.state.lock().unwrap_or_else(|e| e.into_inner());
@@ -6936,6 +6916,9 @@ impl Coordinator {
 
     /// 取反输入状态开关，返回切换后的值（RPC `ime.toggle`）。目标须是上述五个之一。
     pub fn ime_state_toggle(&self, target: &str) -> anyhow::Result<bool> {
+        if target == "toolbar" {
+            anyhow::bail!("精简版已移除悬浮工具栏，无法切换");
+        }
         let cur = self.ime_state_get(target)?;
         self.cmd_ime_toggle(target);
         Ok(!cur)
@@ -7961,9 +7944,6 @@ impl Coordinator {
         }
         if needs.t2s {
             self.ensure_converter(false);
-        }
-        if needs.assoc_bigram {
-            self.ensure_assoc_bigram_async();
         }
         self.engine_mgr.warm_hot_schema_fields();
     }

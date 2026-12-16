@@ -12,7 +12,7 @@ body:
     attributes:
       label: 提交前确认
       options:
-        - label: 我已搜索过现有 issue（含已关闭的）和[使用文档](https://windinput.com/docs)，没有找到相同的建议，现有设置也无法满足
+        - label: 我已搜索过现有 issue（含已关闭的）和[使用说明](https://github.com/gura8390/TypeInput/blob/main/README.md)，没有找到相同的建议，现有设置也无法满足
           required: true
 
   - type: textarea

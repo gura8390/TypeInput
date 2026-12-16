@@ -1,5 +1,5 @@
 {
-  description = "清风输入法 (WindInput) — Linux Fcitx5 打包";
+  description = "TypeInput (WindInput) — Linux Fcitx5 打包";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";

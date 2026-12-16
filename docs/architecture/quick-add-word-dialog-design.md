@@ -2,7 +2,7 @@
 
 ## 背景与目标
 
-清风输入法核心（Rust core）已实现「快捷加词模式」：`Ctrl+=` 从最近上屏字符中取末尾 N 字组词，
+TypeInput核心（Rust core）已实现「快捷加词模式」：`Ctrl+=` 从最近上屏字符中取末尾 N 字组词，
 在候选窗内以 `↑↓` 调整词长、`Enter` 直接写库、`Esc` 取消。核心里也已有 `open_add_word_dialog`
 （加词模式内按 `Ctrl+Enter`）会构造 `add-word --text=… --code=… --schema=…` 并调用 `open_settings`
 拉起设置端——**但设置端（wind-setting）没有对应的 `add-word` 界面，也不解析这些参数**，属于断头路。

@@ -1,5 +1,5 @@
 //! 动态加载 VoiceInput 兼容的 llama.dll (b9090 ABI)，纯 CPU 计算候选句条件对数概率（Logprobs）。
-//! 零自回归生成、零幻觉、不占用显存。
+//! 不做自回归生成，只对已有候选做 Logprobs 打分；仅使用 CPU。
 
 use anyhow::{Context, Result, bail, ensure};
 use libloading::Library;

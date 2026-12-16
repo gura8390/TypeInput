@@ -49,7 +49,7 @@ data/schemas/aux_code/*
 # 转换 —— 随发行版原样分发, 归一在用户本机进行 (见 docs/design/emoji-suggestion.md §3.5)
 data/emoji/
 
-# scripts/lm/ 的分析脚本跑一次就会留字节码缓存
+# Python 脚本运行会留下字节码缓存
 __pycache__/
 *.pyc
 

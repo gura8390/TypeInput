@@ -2388,7 +2388,7 @@ static constexpr DWORD kUiElementAllFlags =
 STDAPI CTextService::GetDescription(BSTR* pbstrDescription)
 {
     if (pbstrDescription == nullptr) return E_INVALIDARG;
-    *pbstrDescription = SysAllocString(L"WindInput Candidate List");
+    *pbstrDescription = SysAllocString(L"TypeInput 候选列表");
     return *pbstrDescription ? S_OK : E_OUTOFMEMORY;
 }
 

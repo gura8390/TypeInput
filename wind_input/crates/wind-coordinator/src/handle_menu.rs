@@ -63,6 +63,7 @@ pub(crate) struct MenuOpenRequest {
 /// 显隐的是菜单栏里的中/英状态图标，压根没有悬浮工具栏。
 ///
 /// 常量而非各处字面量：三处菜单（IMK 输入源 / 候选框右键 / 状态指示器下拉）必须字字一致。
+#[allow(dead_code)]
 pub(crate) const TOOLBAR_MENU_LABEL: &str = if cfg!(target_os = "macos") {
     "显示状态图标"
 } else {
@@ -133,6 +134,7 @@ pub(crate) fn settings_argv(page: Option<&str>, extra: &str) -> Vec<String> {
 /// 附加参数不依附于页（`--dark` / `--soft` 没有页也有意义），`page=None` 时仍原样带上。
 /// ext_presenter 走 IPC argv、无命令行概念，故仅其余平台使用。
 #[cfg(not(ext_presenter))]
+#[cfg_attr(not(test), allow(dead_code))]
 pub(crate) fn settings_cmdline(page: Option<&str>, extra: &str) -> String {
     let mut out = String::new();
     if let Some(p) = page {
@@ -216,6 +218,14 @@ impl Coordinator {
                 self.notify_ui_hide();
             }
             MenuCmd::SchemaSelect(i) => self.select_schema(i),
+            MenuCmd::ToggleMode => {
+                self.handle_menu_command("toggle_mode");
+                self.notify_toolbar();
+            }
+            MenuCmd::ToggleT2s => {
+                self.handle_menu_command("toggle_t2s");
+                self.notify_toolbar();
+            }
             MenuCmd::TogglePunct => {
                 self.handle_menu_command("toggle_punct");
                 self.notify_toolbar();
@@ -1349,9 +1359,9 @@ impl Coordinator {
             .send(UiCommand::OpenPath(d.display().to_string()));
     }
 
-    /// 统一的「打开设置」入口：优先启动同目录的 wind_setting 桌面应用并跳转到指定页
-    /// （`--page <name>`，name 为 wind_setting cli 的规范页 id：schema/input/keys/ui/dict/advanced/about）；
-    /// 找不到桌面应用再回退到内嵌 web 配置（page 以 `#<name>` 片段附加）。page=None 打开默认页。
+    /// 统一的「打开设置」入口：启动同目录的 wind_panel 控制面板并跳转到指定页签
+    /// （`--tab settings|dict|about`）：`None` → 常用设置，`dict` → 词库管理，`about` → 关于。
+    /// 找不到控制面板时记录警告。
     ///
     /// 有 TSF 连接时经 IPC 让宿主进程执行 ShellExecuteW（有前台权限，能把窗口拉到前面）；
     /// 无 TSF 连接时由服务进程直接启动。
@@ -1367,14 +1377,19 @@ impl Coordinator {
             .unwrap_or(false)
     }
 
-    /// 带附加参数的「打开设置」。`extra` 是原样直通给设置程序的命令行参数串
-    /// （如 `--schema=wubi86 --type=shadow`），空串=无附加参数。
-    ///
-    /// 刻意不解析 `extra`：取值合法性由设置端自己判断（会降级并提示）。内部调用方请用
-    /// [`build_settings_args`] 构造，含空白的值会被正确加引号。
+    /// 带附加参数的「打开设置」。`extra` 仅旧设置程序使用；内置控制面板按 `page` 定位页签：
+    /// `None` → 常用设置，`dict` → 词库管理，`about` → 关于。
     pub(crate) fn open_settings_with(&self, page: Option<&str>, extra: &str) {
+        let _ = extra;
         #[cfg(not(ext_presenter))]
-        let args = settings_cmdline(page, extra);
+        let args = {
+            let tab = match page {
+                Some("dict") => "dict",
+                Some("about") => "about",
+                _ => "settings",
+            };
+            format!("--tab {tab}")
+        };
 
         // ext_presenter：经扩展信封 `SETTINGS_OPEN` 传结构化 argv，由宿主侧启动/激活设置应用，
         // 不必知道引号约定。`settings_app_path` 在这里恒为 None，不能落到下面的分支。
@@ -1410,7 +1425,7 @@ impl Coordinator {
                 let _ = self.ui_tx.send(UiCommand::OpenPath(url));
             }
         } else {
-            tracing::warn!("打开设置失败：未找到 wind_setting 程序，web 服务也未就绪");
+            tracing::warn!("打开设置失败：未找到 wind_panel 控制面板，web 服务也未就绪");
         }
     }
 
@@ -1429,7 +1444,7 @@ impl Coordinator {
                     args: extra,
                 });
             }
-            None => tracing::warn!("打开互传确认窗失败：未找到 wind_setting 程序"),
+            None => tracing::warn!("打开互传确认窗失败：未找到 wind_panel 控制面板"),
         }
     }
 
@@ -1440,17 +1455,14 @@ impl Coordinator {
         self.open_settings_with(Some("dict"), &build_settings_args(&[("schema", &schema)]));
     }
 
-    /// 用户开关常驻工具栏（菜单）。仅翻转 toolbar_visible，显隐交 notify_toolbar 单点决策。
+    /// 精简版已移除常驻悬浮工具栏：保持关闭，不再响应切换。
     pub(crate) fn toggle_toolbar(&self) {
-        let vis = {
+        {
             let mut s = self.state.lock().unwrap_or_else(|e| e.into_inner());
-            s.toolbar_visible = !s.toolbar_visible;
-            s.toolbar_visible
-        };
-        // 持久化到 config.ui.toolbar.visible（单一源：与设置页统一，reload 不会覆盖菜单选择）。
-        let _ = Config::set_user_bool(&["ui", "toolbar", "visible"], vis);
-        // 内存 config 同步跟上，否则下一次未经重载的读取拿到陈旧值。
-        self.refresh_config_in_memory(|c| c.ui.toolbar.visible = vis);
+            s.toolbar_visible = false;
+        }
+        let _ = Config::set_user_bool(&["ui", "toolbar", "visible"], false);
+        self.refresh_config_in_memory(|c| c.ui.toolbar.visible = false);
         self.notify_toolbar();
     }
 
@@ -1533,15 +1545,15 @@ impl Coordinator {
     /// Windows 经 `show_main_menu` 进程内渲染；macOS 经 `query_main_menu_encoded` 序列化下发给 `.app` 原生 NSMenu。
     pub(crate) fn build_main_menu_items(&self) -> Vec<wind_ui_types::MenuItemSpec> {
         use wind_ui_types::MenuItemSpec as M;
-        let (chinese, punct, full, s2t, filter_mode, toolbar_vis) = {
+        let (chinese, punct, full, s2t, t2s, filter_mode) = {
             let s = self.state.lock().unwrap_or_else(|e| e.into_inner());
             (
                 s.chinese_mode,
                 s.chinese_punct,
                 s.full_width,
                 s.s2t_enabled,
+                s.t2s_enabled,
                 s.filter_mode,
-                s.toolbar_visible,
             )
         };
         let cmd = |c: MenuCmd| MenuKind::Command(c);
@@ -1962,26 +1974,24 @@ impl Coordinator {
         };
 
         let mut items = vec![
-            M::submenu("输入方案", schema_children),
+            M::leaf("中/英切换", cmd(MenuCmd::ToggleMode), true, false),
+            M::separator(),
             M::leaf("全角", cmd(MenuCmd::ToggleWidth), true, full),
             M::leaf("中文标点", cmd(MenuCmd::TogglePunct), true, punct),
             M::leaf("简入繁出", cmd(MenuCmd::ToggleS2t), true, s2t),
-            M::submenu("检索范围", filter_children),
-            M::separator(),
+            M::leaf("繁入简出", cmd(MenuCmd::ToggleT2s), true, t2s),
         ];
-        // 宿主贴不了面板（Linux 旧 addon）时两项都是点了没反应的死开关，不给。
+        // 精简版已移除常驻悬浮工具栏，原工具栏功能全部收进本菜单；软键盘入口保留。
         if self.host_has_panels() {
-            items.extend([
-                M::leaf(
-                    TOOLBAR_MENU_LABEL,
-                    cmd(MenuCmd::ToggleToolbar),
-                    true,
-                    toolbar_vis,
-                ),
-                self.soft_keyboard_menu_item(),
-            ]);
+            items.push(self.soft_keyboard_menu_item());
         }
-        items.extend([M::submenu("主题", theme_children), M::separator()]);
+        items.extend([
+            M::separator(),
+            M::submenu("输入方案", schema_children),
+            M::submenu("检索范围", filter_children),
+            M::submenu("主题", theme_children),
+            M::separator(),
+        ]);
         // 立即同步单独一组，放在重载配置 / 重启服务之上
         if self.sync_enabled() {
             items.push(M::leaf(

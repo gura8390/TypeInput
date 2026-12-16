@@ -477,3 +477,42 @@ fn sync_now_menu_cmd_calls_hook_once() {
     c.run_menu_cmd(MenuCmd::SyncNow);
     assert_eq!(n.load(Ordering::SeqCst), 1);
 }
+
+/// 悬浮工具栏已移除：原工具栏各项必须全部出现在右键主菜单，且不再有「显示工具栏」项。
+#[test]
+fn main_menu_takes_over_toolbar_items_without_toolbar_toggle() {
+    use crate::coordinator::Coordinator;
+    use wind_config::Config;
+
+    let c = Coordinator::new_headless(Config::default(), None);
+    let items = c.build_main_menu_items();
+    let labels: Vec<&str> = items.iter().map(|i| i.label.as_str()).collect();
+    for want in [
+        "中/英切换",
+        "全角",
+        "中文标点",
+        "简入繁出",
+        "繁入简出",
+        "软键盘",
+        "输入方案",
+        "词库管理...",
+        "设置...",
+    ] {
+        assert!(labels.contains(&want), "右键主菜单缺少：{want}");
+    }
+    assert!(
+        labels.iter().any(|l| l.starts_with("关于 v")),
+        "右键主菜单缺少关于版本号入口"
+    );
+    assert!(
+        !labels.iter().any(|l| *l == super::TOOLBAR_MENU_LABEL),
+        "精简版不应再出现显示工具栏入口"
+    );
+    assert!(
+        c.build_main_menu_items()
+            .iter()
+            .filter(|i| i.label == "中/英切换")
+            .count()
+            == 1
+    );
+}

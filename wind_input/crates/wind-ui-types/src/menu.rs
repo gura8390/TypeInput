@@ -78,12 +78,16 @@ pub enum MenuCmd {
     SchemaEnglish,
     /// 选择第 N 个输入方案
     SchemaSelect(usize),
+    /// 中/英文切换
+    ToggleMode,
     /// 中/英标点切换
     TogglePunct,
     /// 全/半角切换
     ToggleWidth,
     /// 简繁转换开关
     ToggleS2t,
+    /// 繁入简出切换
+    ToggleT2s,
     /// 检索范围过滤（0 智能/1 常用字/2 全部字符）
     FilterMode(usize),
     /// 选择第 N 个主题
@@ -307,6 +311,8 @@ impl MenuKind {
                 MenuCmd::TooltipCopyLine => 135,
                 MenuCmd::TooltipCommitLine => 136,
                 MenuCmd::SyncNow => 137,
+                MenuCmd::ToggleMode => 138,
+                MenuCmd::ToggleT2s => 139,
                 MenuCmd::IconBadgeStyle(i) => 10000 + i as i32,
                 MenuCmd::SoftKeyboardPage(i) => 11000 + i as i32,
                 MenuCmd::InputDiagToggleSection(i) => 8000 + i as i32,
@@ -383,6 +389,8 @@ impl MenuKind {
             135 => MenuCmd::TooltipCopyLine,
             136 => MenuCmd::TooltipCommitLine,
             137 => MenuCmd::SyncNow,
+            138 => MenuCmd::ToggleMode,
+            139 => MenuCmd::ToggleT2s,
             10000..=10099 => MenuCmd::IconBadgeStyle((id - 10000) as u8),
             11000..=11999 => MenuCmd::SoftKeyboardPage((id - 11000) as usize),
             8000..=8999 => MenuCmd::InputDiagToggleSection((id - 8000) as u8),

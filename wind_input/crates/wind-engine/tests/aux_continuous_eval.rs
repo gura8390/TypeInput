@@ -1,10 +1,10 @@
 //! 连续辅助码（`ConvertOptions::aux_continuous`）评测。不是门禁，是测量工具；设计见
 //! `docs/design/aux-code-continuous.md` §6、§9 与附录「P2 评测」。
 //!
-//! 语料两份：A = `grammar_sentence_eval.rs` 的整句（筛法同 `shuangpin_raw_parity`），B =
+//! 语料两份：A = `pinyin_sentence_corpus.tsv` 的整句（筛法同 `shuangpin_raw_parity`），B =
 //! `tests/aux_continuous_corpus_b.txt`（与 A 不重叠，用来独立验证裕度与 λ）。每句按布局转成击键，
 //! 再按 `spike/aux-joint` 的 `build_samples`（同种子、同顺序）在随机 k 个字后插该字首个辅码的
-//! 1～2 位，k=0..3。每个（语料 × 布局 × 语法模型开 / 关）报：
+//! 1～2 位，k=0..3。每个（语料 × 布局）报：
 //!
 //! - k=0..3 引擎首选、前三与界面首选命中；
 //! - 难例（辅码表 `None` 时干净串首选错的句子）在 k≥1 上的首选 / 前三修复率；
@@ -21,8 +21,7 @@
 //! - `WIND_AUX_EVAL_OUT`：输出目录（默认 `$TMPDIR/aux_continuous_eval`）。目录里已有同名文件时
 //!   不覆写，除非 `WIND_AUX_EVAL_OVERWRITE=1`。逐条表 `p2_<语料>_<布局>_<模型>_{k0,samples}.tsv`，
 //!   汇总 `p2_summary.txt`，耗时 `p2_timing.txt`（只放输出目录，不入库）。
-//! - `WIND_AUX_EVAL_LAYOUTS`（默认 `xiaohe,ziranma,mspy`）、`WIND_AUX_EVAL_GRAMMAR`（默认 `off,on`）、
-//!   `WIND_AUX_EVAL_CORPUS`（默认 `a,b`）。
+//! - `WIND_AUX_EVAL_LAYOUTS`（默认 `xiaohe,ziranma,mspy`）、`WIND_AUX_EVAL_CORPUS`（默认 `a,b`）。
 //! - `WIND_AUX_EVAL_RUNS`：计时遍数（默认 3，`0` 不计时）。
 //! - `WIND_AUX_EVAL_SKIP_QUALITY=1`：只计时，跳过命中与差异统计（不写逐条表与汇总）。
 //! - 带 `--features aux-prof`（或 `aux-prof-fine`）时另跑一组分阶段计时（`wind_engine::prof`），
@@ -31,8 +30,7 @@
 //! - `WIND_AUX_EVAL_DUMP=<目录>`：另把每条输入开辅码表时的引擎原始候选与整句池（`Debug` 全字段）
 //!   写成 `<目录>/<语料>_<布局>_<模型>.txt`，供纯性能改动逐字节对拍。
 //!
-//! 辅码表恒为 `build_dev` 的 `flypy_full.txt`（辅码与布局无关）。模型开 = `wanxiang-mini.gram`、
-//! 权重 0.5（同桌面默认备好的那组）。
+//! 辅码表恒为 `build_dev` 的 `flypy_full.txt`（辅码与布局无关）。
 
 use std::collections::HashSet;
 use std::fmt::Write as _;
@@ -79,28 +77,18 @@ fn loadavg() -> String {
 
 // ---------------------------------------------------------------- 语料
 
-/// `grammar_sentence_eval.rs` 里的 `("拼音", "汉字")` 行。
+/// `pinyin_sentence_corpus.tsv` 的 `拼音<TAB>汉字` 行（`#` 起头为注释）。
 fn corpus_a() -> Vec<(String, String)> {
     let src = std::fs::read_to_string(
-        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/grammar_sentence_eval.rs"),
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/pinyin_sentence_corpus.tsv"),
     )
     .expect("读语料 A");
-    let mut v = Vec::new();
-    for line in src.lines() {
-        let Some(rest) = line.trim_start().strip_prefix("(\"") else {
-            continue;
-        };
-        let Some((py, rest)) = rest.split_once("\", \"") else {
-            continue;
-        };
-        let Some((hz, _)) = rest.split_once('"') else {
-            continue;
-        };
-        if py.bytes().all(|b| b.is_ascii_lowercase()) {
-            v.push((py.to_string(), hz.to_string()));
-        }
-    }
-    v
+    src.lines()
+        .filter(|l| !l.starts_with('#'))
+        .filter_map(|l| l.split_once('\t'))
+        .map(|(py, hz)| (py.trim().to_string(), hz.trim().to_string()))
+        .filter(|(py, _)| py.bytes().all(|b| b.is_ascii_lowercase()))
+        .collect()
 }
 
 /// `aux_continuous_corpus_b.txt`：`拼音<TAB>汉字`，`#` 起头为注释。
@@ -250,8 +238,8 @@ fn load_table(dir: &Path) -> Option<Table> {
 
 // ---------------------------------------------------------------- 引擎
 
-/// 内置 `shuangpin` 方案经 override 换布局，`grammar` 时挂随包 mini 模型（权重 0.5）。
-fn manager(dir: &Path, layout: &str, grammar: bool) -> EngineManager {
+/// 内置 `shuangpin` 方案经 override 换布局。
+fn manager(dir: &Path, layout: &str) -> EngineManager {
     let ov = std::env::temp_dir().join(format!("wind_aux_eval_ov_{layout}"));
     let _ = std::fs::remove_dir_all(&ov);
     std::fs::create_dir_all(&ov).expect("建 override 目录");
@@ -263,11 +251,6 @@ fn manager(dir: &Path, layout: &str, grammar: bool) -> EngineManager {
     let mut cfg = Config::default();
     cfg.schema.available = vec!["shuangpin".to_string()];
     cfg.schema.active = "shuangpin".to_string();
-    if grammar {
-        cfg.schema.pinyin.grammar.enabled = true;
-        cfg.schema.pinyin.grammar.weight = 0.5;
-        cfg.schema.pinyin.grammar.model = "wanxiang-mini.gram".to_string();
-    }
     let mgr = EngineManager::with_store_override(&cfg, Some(dir), None, Some(ov));
     assert_eq!(
         mgr.shuangpin_layout_of("shuangpin"),
@@ -501,7 +484,7 @@ impl Writer {
 }
 
 #[test]
-#[ignore = "评测：慢，依赖 build_dev 真实词库、辅码表与语法模型"]
+#[ignore = "评测：慢，依赖 build_dev 真实词库与辅码表"]
 fn aux_continuous_eval() {
     let Some(dir) = data_dir() else {
         eprintln!("跳过：拼音词库不存在");
@@ -528,10 +511,6 @@ fn aux_continuous_eval() {
         .and_then(|v| v.parse().ok())
         .unwrap_or(3);
     let skip_quality = std::env::var("WIND_AUX_EVAL_SKIP_QUALITY").is_ok_and(|v| v == "1");
-    let has_gram = dir
-        .join("schemas/pinyin/grammar/wanxiang-mini.gram")
-        .exists();
-
     let mut summary = String::new();
     let mut timing = String::new();
     let _ = writeln!(summary, "# out={} seed={SEED}", out_dir.display());
@@ -567,14 +546,9 @@ fn aux_continuous_eval() {
                 })
                 .filter(|(p, _, _)| seen.insert(p.clone()))
                 .collect();
-            for gram in env_list("WIND_AUX_EVAL_GRAMMAR", "off,on") {
-                let g = gram == "on";
-                if g && !has_gram {
-                    eprintln!("跳过模型开：缺 wanxiang-mini.gram");
-                    continue;
-                }
+            for gram in ["off"] {
                 let tag = format!("{corpus_id}_{layout}_gram{gram}");
-                let mgr = manager(&dir, &layout, g);
+                let mgr = manager(&dir, &layout);
                 if !skip_quality {
                     let mut dump = String::new();
 

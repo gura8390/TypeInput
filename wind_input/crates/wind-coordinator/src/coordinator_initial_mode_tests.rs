@@ -690,16 +690,16 @@ fn langbar_tooltip_covers_every_branch() {
     };
 
     set(true, false);
-    assert_eq!(c.langbar_tooltip(), "清风输入法 - 中文模式");
+    assert_eq!(c.langbar_tooltip(), "TypeInput - 中文模式");
     set(true, true);
     assert_eq!(
         c.langbar_tooltip(),
-        "清风输入法 - 英文大写 (中文模式, Caps Lock)"
+        "TypeInput - 英文大写 (中文模式, Caps Lock)"
     );
     set(false, true);
-    assert_eq!(c.langbar_tooltip(), "清风输入法 - 英文模式 (Caps Lock 开)");
+    assert_eq!(c.langbar_tooltip(), "TypeInput - 英文模式 (Caps Lock 开)");
     set(false, false);
-    assert_eq!(c.langbar_tooltip(), "清风输入法 - 英文模式 (Caps Lock 关)");
+    assert_eq!(c.langbar_tooltip(), "TypeInput - 英文模式 (Caps Lock 关)");
 
     // tooltip 与图标读同一个 effective_input_block，文案也跟着迟滞，二者才不会错位。
     // 第一次调用起计时，等到期后再断言。
@@ -708,27 +708,27 @@ fn langbar_tooltip_covers_every_branch() {
     set(true, false);
     assert_eq!(
         c.langbar_tooltip(),
-        "清风输入法 - 中文模式",
+        "TypeInput - 中文模式",
         "迟滞期内仍说旧文案，与图标同步"
     );
     std::thread::sleep(INPUT_BLOCK_DELAY + std::time::Duration::from_millis(30));
-    assert_eq!(c.langbar_tooltip(), "清风输入法 - 密码框，已切英文");
+    assert_eq!(c.langbar_tooltip(), "TypeInput - 密码框，已切英文");
     c.password_suppress
         .store(false, std::sync::atomic::Ordering::Relaxed);
     assert_eq!(
         c.langbar_tooltip(),
-        "清风输入法 - 中文模式",
+        "TypeInput - 中文模式",
         "恢复方向不迟滞，立即回到常态文案"
     );
 
     c.last_input_diag.lock().unwrap().disabled = true;
     let _ = c.langbar_tooltip(); // 起计时
     std::thread::sleep(INPUT_BLOCK_DELAY + std::time::Duration::from_millis(30));
-    assert_eq!(c.langbar_tooltip(), "清风输入法 - 已禁用");
+    assert_eq!(c.langbar_tooltip(), "TypeInput - 已禁用");
     c.last_input_diag.lock().unwrap().disabled = false;
     // 先让闸门回到 None 再测下一档：从「已禁用」直接转向另一个非 None 档走的是
     // 进入方向，仍会呈现旧值——那是闸门的正确行为，不是本条要测的东西。
-    assert_eq!(c.langbar_tooltip(), "清风输入法 - 中文模式");
+    assert_eq!(c.langbar_tooltip(), "TypeInput - 中文模式");
 
     // NoEditContext 刻意不单独成档（图标不显「英」，tooltip 也不提）。必须等稳够再断言，
     // 迟滞期内不变证明不了这一档没被单独处理。
@@ -742,7 +742,7 @@ fn langbar_tooltip_covers_every_branch() {
     );
     assert_eq!(
         c.langbar_tooltip(),
-        "清风输入法 - 中文模式",
+        "TypeInput - 中文模式",
         "无可编辑上下文不该改变文案——图标此时也没变"
     );
 }
@@ -760,7 +760,7 @@ fn langbar_tooltip_push_is_deduped_but_handshake_is_forced() {
     // 首次广播：缓存为空 ⇒ 必发
     c.push_langbar_tooltip(0);
     let first = c.last_langbar_tooltip.lock().unwrap().clone();
-    assert_eq!(first, "清风输入法 - 中文模式");
+    assert_eq!(first, "TypeInput - 中文模式");
 
     // 文案没变 ⇒ 缓存不动（下游是否真的发送由 push_server 决定，这里钉的是判据）
     c.push_langbar_tooltip(0);
@@ -771,7 +771,7 @@ fn langbar_tooltip_push_is_deduped_but_handshake_is_forced() {
     c.push_langbar_tooltip(0);
     assert_eq!(
         *c.last_langbar_tooltip.lock().unwrap(),
-        "清风输入法 - 英文模式 (Caps Lock 关)"
+        "TypeInput - 英文模式 (Caps Lock 关)"
     );
 
     // 握手（token != 0）绕过去重、也不写缓存：新连接手里没有任何文本，被全局去重

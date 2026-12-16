@@ -27,60 +27,6 @@ fn coord_with(tweak: impl FnOnce(&mut Config)) -> Arc<Coordinator> {
     Coordinator::new_headless(cfg, None)
 }
 
-/// 表里统计出的标点（与旧表的 `$`）不占头名：头名留给词，标点最早排第二。
-#[test]
-fn bigram_punct_successor_never_leads() {
-    let table = wind_assoc::bigram::AssocBigram::parse("吗\t？ ！ 的 呢\n好的\t$ 我 谢谢\n".into())
-        .unwrap();
-    let src = BigramWords { table: &table };
-    let shown = |text: &str| -> Vec<String> {
-        let ctx = AssocContext {
-            text,
-            preceding: "",
-            char_wise: false,
-            boundary_broken: false,
-        };
-        src.suggest(&ctx, 9).into_iter().map(|h| h.text).collect()
-    };
-    assert_eq!(shown("吗"), ["的", "？", "！", "呢"]);
-    assert_eq!(shown("好的"), ["我", "，", "谢谢"]);
-}
-
-/// 下一词表只在用得上的档位读进内存：词语联想档（PC 常开的那档）不碰它。
-/// 看的是 `OnceLock` 有没有被初始化过——无数据文件时初始化成 `None` 也算碰过。
-#[test]
-fn bigram_table_loads_only_when_smart() {
-    let word = coord_with(|c| c.input.association.kind = "word".to_string());
-    word.assoc_hits(&word.assoc_config(), "", "中", false);
-    assert!(word.assoc_bigram.get().is_none(), "词语联想档读了下一词表");
-
-    let smart = coord_smart();
-    smart.assoc_hits(&smart.assoc_config(), "", "中", false);
-    assert!(smart.assoc_bigram.get().is_some());
-}
-
-/// 下一词表不在按键线程上读：没预热时第一次取一定是暂缺（同时派出后台加载），
-/// 之后由后台线程装好。
-#[test]
-fn bigram_table_loads_off_key_thread() {
-    let dir = std::env::temp_dir().join(format!("wind_assoc_bigram_bg_{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&dir);
-    std::fs::create_dir_all(dir.join("assoc")).unwrap();
-    std::fs::write(dir.join("assoc/assoc_bigram.txt"), "中\t国 文\n").unwrap();
-    let mut cfg = Config::default();
-    cfg.input.association.kind = "smart".to_string();
-    let c = Coordinator::new_headless(cfg, Some(&dir));
-    assert!(c.assoc_bigram_path.is_some(), "夹具的下一词表没被解析到");
-
-    assert!(c.assoc_bigram().is_none(), "按键路径同步读了下一词表");
-    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
-    while c.assoc_bigram.get().is_none() && std::time::Instant::now() < deadline {
-        std::thread::sleep(std::time::Duration::from_millis(5));
-    }
-    assert!(c.assoc_bigram().is_some(), "后台加载没有装好下一词表");
-    let _ = std::fs::remove_dir_all(&dir);
-}
-
 #[test]
 fn preceding_text_follows_host_edits() {
     use wind_host::EditOp;

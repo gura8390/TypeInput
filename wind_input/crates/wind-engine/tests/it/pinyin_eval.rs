@@ -108,21 +108,6 @@ fn manager(dir: &Path) -> EngineManager {
     let mut cfg = Config::default();
     cfg.schema.available = vec!["pinyin".to_string()];
     cfg.schema.active = "pinyin".to_string();
-    // 语法模型权重（标定用）。默认 0 = 不加载模型，各项指标应与「没有这功能」时逐位相同。
-    // 标定：`WIND_PINYIN_EVAL_GRAM_WEIGHT=0.2 cargo test ... -- --ignored --nocapture`
-    // 需要 build_dev/data/schemas/pinyin/grammar/ 下有 .gram，否则引擎降级为关闭、只在日志
-    // 里 warn：指标没变时先确认模型真的加载了。
-    if let Some(w) = std::env::var("WIND_PINYIN_EVAL_GRAM_WEIGHT")
-        .ok()
-        .and_then(|v| v.parse::<f64>().ok())
-    {
-        cfg.schema.pinyin.grammar.weight = w;
-    }
-    // 换模型：bgc（10MB 字级）/ bgw（41MB 词级）/ wanxiang-lts（420MB）的
-    // 质量与开销差别都很大，标定时要能一键切换。
-    if let Ok(m) = std::env::var("WIND_GRAM_MODEL") {
-        cfg.schema.pinyin.grammar.model = m;
-    }
     // 模糊音：逗号分隔的组名（`in_ing,an_ang`），`all` = 13 组全开。不设 = 默认（全关）。
     if let Ok(groups) = std::env::var("WIND_PINYIN_EVAL_FUZZY") {
         let f = &mut cfg.input.fuzzy;

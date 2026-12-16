@@ -728,7 +728,7 @@ mod add_word_window;
     }
 ```
 
-> 放在 `protocol::self_heal_registration()` 之后即可（保持协议注册自愈）；务必在 `App::new("清风输入法设置", …)` 常规分支**之前** `return`。
+> 放在 `protocol::self_heal_registration()` 之后即可（保持协议注册自愈）；务必在 `App::new("TypeInput设置", …)` 常规分支**之前** `return`。
 
 - [ ] **Step 4: 编译**
 

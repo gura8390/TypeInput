@@ -1,6 +1,6 @@
 ---
 name: release-notes
-description: 生成清风输入法（WindInput）的版本发布说明 / Release Note / 升级说明。当用户要求「写 0.xxx 的说明」「生成 release note」「发版说明」「更新日志」时使用。跨仓采集提交、按四类归纳、按用户视角压缩措辞。
+description: 生成TypeInput（WindInput）的版本发布说明 / Release Note / 升级说明。当用户要求「写 0.xxx 的说明」「生成 release note」「发版说明」「更新日志」时使用。跨仓采集提交、按四类归纳、按用户视角压缩措辞。
 ---
 
 # 版本发布说明生成

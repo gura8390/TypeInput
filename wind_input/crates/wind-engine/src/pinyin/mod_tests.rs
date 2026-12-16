@@ -981,17 +981,6 @@ fn sentence_equal_to_blocked_word_takes_next_best() {
     assert_eq!(s.text.chars().count(), 2);
 }
 
-/// 挂了语法模型时 `decode_nbest` 只回 1 条：撞上屏蔽词也要有替补整句，不能整条丢掉、首选退成半截。
-#[test]
-fn blocked_sentence_with_grammar_still_has_replacement() {
-    let eng = weighted_engine(SHIJIAN_WORDS).with_grammar(Arc::new(grammar::NullGrammar));
-    assert_eq!(sentence_of(&eng, "shijian").unwrap().text, "时间", "前提");
-    block(&eng, &["时间"]);
-    let s = sentence_of(&eng, "shijian").expect("挂语法模型时同样换下一条整句");
-    assert_ne!(s.text, "时间");
-    assert_eq!(s.code, "shijian");
-}
-
 /// 被屏蔽的文字作为更长整句的一段、由更小的块拼出，不拦。
 #[test]
 fn blocked_word_inside_longer_sentence_kept() {
@@ -2265,32 +2254,6 @@ fn aux_last_slot_gate_keeps_plain_top() {
         panic!("两条整句都应在：{s:?}");
     };
     assert!(plain < aux, "{s:?}");
-}
-
-/// 闸门裕度分模型开 / 关两档：同一分差（约 7，对手是「你行藏」残码补全）模型关时放行，
-/// 挂上语法模型（恒 0 分，不改分数）时按模型开那档不放行、首选同不给表。
-#[test]
-fn aux_gate_margin_follows_grammar() {
-    let mut words = GATE_AUX.to_vec();
-    words.push(("你行藏", "ni hang cang", 100));
-    let table = || Some(FakeAux(vec![('你', "h")]));
-    let eng = sp_fp_engine("aux_gate_gram_off", &words, false);
-    raw_lattice::take_gate_gaps();
-    let off = aux_top(&eng, "nihhc", table());
-    let gap = raw_lattice::take_gate_gaps()
-        .first()
-        .and_then(raw_lattice::GateGap::gap)
-        .expect("应比过分");
-    assert!(
-        gap > raw_lattice::AUX_GATE_MARGIN && gap < raw_lattice::AUX_GATE_MARGIN_GRAMMAR,
-        "前提：分差 {gap}"
-    );
-    assert_eq!(off, ("你好".to_string(), 5, "nihao".to_string()));
-    let eng = sp_fp_engine("aux_gate_gram_on", &words, false)
-        .with_grammar(Arc::new(grammar::NullGrammar));
-    let plain = aux_top(&eng, "nihhc", None);
-    let on = aux_top(&eng, "nihhc", table());
-    assert_eq!((on.0.as_str(), on.1), (plain.0.as_str(), plain.1), "{on:?}");
 }
 
 /// 比分闸门放行正当辅码：`nihhc`（你 + 辅码 h + 好）首选「你好」消费 5，压过末槽整句「你行」。

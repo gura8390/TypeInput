@@ -1,5 +1,5 @@
 # 唯一基础主题：_ 前缀目录不显示在主题列表，仅供其他主题通过 base 继承。
-# 配色为清风蓝，工具栏颜色跟随语义色，候选窗几何给出合理行高的基线，序号为纯数字无圆圈。
+# 配色为 TypeInput 蓝，工具栏颜色跟随语义色，候选窗几何给出合理行高的基线，序号为纯数字无圆圈。
 #
 # 视图节点直接顶层成表（[window] / [item] / …），padding/margin 支持标量与数组简写，
 # 加载时归一化（见 wind-theme/normalize.rs）。
@@ -7,7 +7,7 @@
 #             accent_bar footer_bar mode_label status tooltip toast toolbar menu
 
 [meta]
-name = "基础主题(清风蓝·跟随语义)"
+name = "基础主题(TypeInput 蓝·跟随语义)"
 version = "1.0"
 
 [colors]

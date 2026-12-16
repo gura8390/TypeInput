@@ -42,6 +42,11 @@ try {
     $tools = Invoke-Mcp -Method 'tools/list' -Id 2
     $toolNames = ($tools.result.tools | ForEach-Object { $_.name }) -join ', '
     Write-Host "  Tools ($($tools.result.tools.Count)): $toolNames"
+    $expectedTools = @('ime_get_status','ime_set_mode','ime_get_config','ime_set_config','ime_set_autostart','ime_test_input','ime_rerank_config','ime_rerank_test','ime_dict_status','ime_dict_user_words','ime_dict_delete_word','ime_dict_clear_user_words','ime_dict_set_enabled','ime_shutdown')
+    foreach ($et in $expectedTools) {
+        if ($toolNames -notmatch [regex]::Escape($et)) { throw "MCP 工具清单缺少 $et" }
+    }
+    if ($tools.result.tools.Count -ne $expectedTools.Count) { throw "MCP 工具数量应为 $($expectedTools.Count)，实际 $($tools.result.tools.Count)" }
 
     Write-Host '[3] 初始状态核验（未触发长句前 worker 应处于休眠）...'
     $st = Invoke-Mcp -Method 'tools/call' -Params @{ name = 'ime_get_status'; arguments = @{} } -Id 3
@@ -49,6 +54,18 @@ try {
     Write-Host "  产品名=$($sc.product_name) 方案=$($sc.active_schema) 内存=$($sc.working_set_mb) MB 重排就绪=$($sc.rerank.assets_ready) Worker存活=$($sc.rerank.worker_alive)"
     if ($sc.rerank.assets_ready -ne $true) { throw 'Transformer 重排模型或运行库未就绪' }
     if ($sc.rerank.worker_alive -ne $false) { throw '未输入长句前不应提前拉起 worker' }
+    if ($sc.toolbar_visible -ne $false) { throw '精简版不应显示悬浮工具栏' }
+
+    Write-Host '[3.1] 悬浮工具栏已移除与词库只读 MCP 验证...'
+    $tbErr = Invoke-Mcp -Method 'tools/call' -Params @{ name = 'ime_set_mode'; arguments = @{ toolbar = $true } } -Id 31
+    if ($tbErr.result.isError -ne $true) { throw 'ime_set_mode(toolbar=true) 应返回明确错误' }
+    if ($tbErr.result.content[0].text -notmatch '悬浮工具栏') { throw "工具栏错误文案不含中文说明: $($tbErr.result.content[0].text)" }
+    $ds = (Invoke-Mcp -Method 'tools/call' -Params @{ name = 'ime_dict_status'; arguments = @{} } -Id 32).result.structuredContent
+    if (-not $ds.schema) { throw 'ime_dict_status 未返回当前方案' }
+    if ($ds.system_dicts.Count -lt 1) { throw 'ime_dict_status 未返回系统词库列表' }
+    $uw = (Invoke-Mcp -Method 'tools/call' -Params @{ name = 'ime_dict_user_words'; arguments = @{ limit = 5 } } -Id 33).result.structuredContent
+    if ($null -eq $uw.total) { throw 'ime_dict_user_words 未返回 total' }
+    Write-Host "  已确认工具栏移除、ime_dict_status(schema=$($ds.schema), 系统词库 $($ds.system_dicts.Count) 个) 与 ime_dict_user_words(total=$($uw.total))"
 
     Write-Host '[4] 短词 0ms 直通验证（< 6 音节不应唤醒 worker）...'
     $inp1 = Invoke-Mcp -Method 'tools/call' -Params @{ name = 'ime_test_input'; arguments = @{ keys = 'nihc ' } } -Id 4

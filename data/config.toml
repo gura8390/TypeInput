@@ -113,9 +113,6 @@ sentence_count = 1
 sentence_max_count = 1
 # 整句切换键，空串表示关闭。键名与夺取规则同 schema.pinyin.sentence_cycle_key。
 sentence_cycle_key = ""
-# 挂语法模型（随包 wanxiang-mini.gram）的权重，0 表示不挂。1.0 在逐字全码打法上反而掉分。
-sentence_grammar_weight = 0.5
-
 # 码元字符集：哪些字符可以进输入缓冲，决定一次按键是打码还是作标点、选词或透传。
 # 格式为「范围 + 字面」，如 a-x（五笔标准）、a-x/（词库含 /test 这类词条）、a-z0-9（要打 Win10）。
 # `-` 写在首位或末位时作字面，大小写不敏感。空表示用内置的 a-z。
@@ -349,19 +346,6 @@ max_extra_syllables = 5
 # false = 不给任何简拼候选（纯简拼、混合简拼、简拼整句都不出）。
 # 尾部没打完的音节照常补全（nihaom → 你好吗），那不算简拼。
 enabled = true
-
-# 上下文语言模型（n-gram），给整句打分。桌面默认关，移动端默认开（见文件末尾 [mobile.grammar]）。
-# 随包带 wanxiang-mini.gram（万象模型的子集，CC-BY-4.0，内存映射）。
-# 桌面要开：设置页「拼音 → 候选行为」勾上「整句语法模型」，或把 enabled 改成 true。
-# 设计与评测见 docs/design/language-model-integration.md，重建见 scripts/lm/build_grammar.sh。
-[schema.pinyin.grammar]
-# 总开关。关闭时不读模型文件、不占内存，整句结果与没有该功能时一致。
-enabled = false
-# 影响力权重，0 = 关闭。只写 weight + model 而没有 enabled 的旧配置照旧生效（enabled 缺省为 true）。
-weight = 0.5
-# 模型文件名，相对 data/schemas/pinyin/grammar/；空串 = 不启用。
-# weight 与 model 都配置才生效。
-model = "wanxiang-mini.gram"
 
 # 拼音自动造词：分步选词 / 整句上屏后，按已上屏的词写入临时词库（立即可选），
 # 累计使用满 promote_count 次才晋升进用户词库。
@@ -725,10 +709,6 @@ hint = "联想输入"
 # 词语联想档只用 history 与 prefix 两个来源，该档下开着 punct 也不出标点。
 # 联想历史：在这个上文之后从联想里选过的词，选得多的排前。
 history = true
-# 下一词表：上文 → 常接的词，数据是 data/assoc/assoc_bigram.txt（约 2 MB，
-# 智能联想档首次出联想时才读进内存；表里自带句读，不受 punct 管）。
-# 桌面宿主不报光标前文，只看刚上屏的那个词。重建见 scripts/lm/build_assoc.sh。
-bigram = true
 # 词库里以上文为前缀的更长的词，词语联想即是它。
 prefix = true
 # 标点与符号（静态规则表）。桌面默认关，移动端在 [mobile.association] 里开：
@@ -1169,7 +1149,7 @@ open_add_word_dialog = "ctrl+shift+equal"
 toggle_s2t = "ctrl+shift+j"
 # 繁入简出的开关键，none 表示不绑。
 toggle_t2s = "none"
-# 激活清风输入法（切换到本输入法）的快捷键，通过系统的输入法直接切换热键注册表生效。
+# 激活 TypeInput（切换到本输入法）的快捷键，通过系统的输入法直接切换热键注册表生效。
 activate_ime = "ctrl+shift+["
 # 截屏的快捷键。
 take_screenshot = "ctrl+shift+f11"
@@ -1822,15 +1802,3 @@ select_keys_commit = false
 # 桌面的退格为 true（见 [input.association] 的 backspace_cancels_only），误触删字代价大。
 enter_cancels_only = false
 backspace_cancels_only = false
-
-# 移动端整句语法模型。
-[mobile.grammar]
-# 是否启用整句语法模型，即手机端设置页「方案 → 拼音」里的开关。移动端默认开启：软键盘上整句打错要逐字改，代价比桌面高。
-# 桌面为 false（见 [schema.pinyin.grammar]），设置页可勾选。
-enabled = true
-
-# 语法模型在整句打分中的权重。
-weight = 0.5
-
-# 语法模型文件名。
-model = "wanxiang-mini.gram"

@@ -1,4 +1,4 @@
-﻿param(
+param(
     [switch]$Release,
     [switch]$Check,
     [switch]$SkipTsf,
@@ -85,7 +85,7 @@ if (-not $SkipTsf -and -not $Check) {
 Write-Host '[3/4] 编译精简版 wind_input.exe 与 wind_rerank_worker.exe...'
 $manifest = Join-Path $Root 'wind_input\Cargo.toml'
 if ($Check) {
-    & cargo check --manifest-path $manifest -p wind_service -p wind_rerank_worker
+    & cargo check --manifest-path $manifest -p wind_service -p wind_rerank_worker -p wind_panel
     if ($LASTEXITCODE -ne 0) { throw "cargo check 失败 ($LASTEXITCODE)" }
     exit 0
 }
@@ -95,12 +95,18 @@ $profile = if ($Release) { '--release' } else { '--profile=dev-variant' }
 if ($LASTEXITCODE -ne 0) { throw "wind_service 编译失败 ($LASTEXITCODE)" }
 & cargo build --manifest-path $manifest -p wind_rerank_worker --release
 if ($LASTEXITCODE -ne 0) { throw "wind_rerank_worker 编译失败 ($LASTEXITCODE)" }
+& cargo build --manifest-path $manifest -p wind_panel --release
+if ($LASTEXITCODE -ne 0) { throw "wind_panel 编译失败 ($LASTEXITCODE)" }
 
 # 5. 打包 dist 便携运行目录
 Write-Host '[4/4] 组装便携运行目录 dist/...'
-Get-Process -Name 'wind_input','wind_rerank_worker' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-Start-Sleep -Milliseconds 300
 $distDir = Join-Path $Root 'dist'
+$distPrefix = $distDir.TrimEnd('\') + '\'
+# 只停止从 dist/ 运行的实例；标准安装版（C:\Program Files\TypeInput）仍在服务用户，不能误杀。
+Get-Process -Name 'wind_input','wind_rerank_worker','wind_panel' -ErrorAction SilentlyContinue |
+    Where-Object { $_.Path -and $_.Path.StartsWith($distPrefix, [System.StringComparison]::OrdinalIgnoreCase) } |
+    Stop-Process -Force -ErrorAction SilentlyContinue
+Start-Sleep -Milliseconds 300
 New-Item -ItemType Directory -Force -Path $distDir | Out-Null
 $exeSrc = if ($Release) {
     Join-Path $Root 'wind_input\target\release\wind_input.exe'
@@ -109,6 +115,7 @@ $exeSrc = if ($Release) {
 }
 Copy-Item -LiteralPath $exeSrc -Destination (Join-Path $distDir 'wind_input.exe') -Force
 Copy-Item -LiteralPath (Join-Path $Root 'wind_input\target\release\wind_rerank_worker.exe') -Destination (Join-Path $distDir 'wind_rerank_worker.exe') -Force
+Copy-Item -LiteralPath (Join-Path $Root 'wind_input\target\release\wind_panel.exe') -Destination (Join-Path $distDir 'wind_panel.exe') -Force
 $tsfDll = Join-Path $Root 'build\out-x64\wind_tsf.dll'
 $tsfDst = Join-Path $distDir 'wind_tsf.dll'
 if (Test-Path -LiteralPath $tsfDll) {
@@ -126,6 +133,7 @@ if (Test-Path -LiteralPath $tsfDll) {
 $distData = Join-Path $distDir 'data'
 if (Test-Path -LiteralPath $distData) { Remove-Item -LiteralPath $distData -Recurse -Force }
 Copy-Item -LiteralPath (Join-Path $Root 'data') -Destination $distData -Recurse -Force
+Copy-Item -LiteralPath (Join-Path $Root '使用与MCP说明.md') -Destination (Join-Path $distDir '使用与MCP说明.md') -Force
 
 # 拷贝纯 CPU llama 运行库与量化中文 GGUF 模型（如存在）
 $rtSrc = Join-Path $Root 'runtime\llama'

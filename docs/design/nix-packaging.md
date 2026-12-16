@@ -1,6 +1,6 @@
 # Linux 端的 Nix 打包
 
-本仓库根自带 `flake.nix`，`wind_linux/nix/` 是它的模块目录：把 Linux（Fcitx5）形态的清风输入法打成可复现的 Nix 包：
+本仓库根自带 `flake.nix`，`wind_linux/nix/` 是它的模块目录：把 Linux（Fcitx5）形态的TypeInput打成可复现的 Nix 包：
 Rust 服务 + Fcitx5 addon + 图形设置程序 + 词库数据。Windows / macOS 形态不在 Nix 覆盖范围内
 （前者要原生 MSVC 工具链，后者要 Xcode / IMKit）。
 
@@ -148,7 +148,7 @@ NixOS：
 其它发行版（用 Nix 但不跑 NixOS）：安装后把包里的 `lib/fcitx5` 与 `share/fcitx5` 加进
 Fcitx5 的 `FCITX_ADDON_DIRS` / `FCITX_DATA_DIRS`，或自行包一层 `fcitx5-with-addons`。
 
-装好后与 deb 版的使用方式一致：在「Fcitx5 配置」里加入「清风输入法」，服务由 addon 首次连接
+装好后与 deb 版的使用方式一致：在「Fcitx5 配置」里加入「TypeInput」，服务由 addon 首次连接
 失败时自动拉起。
 
 ## 维护

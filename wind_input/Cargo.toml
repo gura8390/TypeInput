@@ -32,6 +32,7 @@ members = [
     "crates/wind-rpc",
     "crates/wind-hook",
     "apps/service",
+    "apps/panel",
     "apps/rerank_worker",
     "apps/installer",
 ]

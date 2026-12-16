@@ -6,7 +6,7 @@
 //! ```
 //!
 //! 语料每行一句；带制表符的行取最后一列（直接吃 `scripts/lm/sentence_eval_prep.py` 的产物）。
-//! 需要 `build_dev/data`（五笔词库、拼音词库、`pinyin/grammar/wanxiang-mini.gram`），
+//! 需要 `build_dev/data`（五笔词库、拼音词库），
 //! 或用 `WIND_CT_SCHEMAS` 指到别处的 `data/schemas`。
 //!
 //! # 怎么从句子造出码串
@@ -27,7 +27,6 @@ use std::sync::Arc;
 use wind_dict::cached::CachedDict;
 use wind_dict::{DictManager, SystemDictLayer};
 use wind_engine::codetable::CodeSentenceDecoder;
-use wind_engine::codetable::sentence::GRAMMAR_MODEL;
 
 const MAX_CODE_LEN: usize = 4;
 
@@ -145,19 +144,10 @@ fn codetable_sentence_eval() {
         return;
     };
     let fx = Arc::new(fx);
-    let gram = schemas_dir().join("pinyin/grammar").join(GRAMMAR_MODEL);
-    let decoders = [
-        (
-            "无模型",
-            CodeSentenceDecoder::new(MAX_CODE_LEN).with_schemas_dir(schemas_dir()),
-        ),
-        (
-            "语法 0.5",
-            CodeSentenceDecoder::new(MAX_CODE_LEN)
-                .with_schemas_dir(schemas_dir())
-                .with_grammar_file(gram, 0.5),
-        ),
-    ];
+    let decoders = [(
+        "无模型",
+        CodeSentenceDecoder::new(MAX_CODE_LEN).with_schemas_dir(schemas_dir()),
+    )];
     for style in ["word_full", "word_short", "char_full", "char_short"] {
         let cs = cases(&fx, &sentences, style);
         println!("\n=== {style}：{} 句 ===", cs.len());

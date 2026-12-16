@@ -461,18 +461,6 @@ fn trailing_separator_keeps_composed_single_word() {
     assert!(dec.decode(&format!("aawt{SEP}"), &self::dm()).is_none());
 }
 
-#[test]
-fn missing_grammar_file_falls_back_to_plain_decoding() {
-    // 定制版可能删掉模型文件：打不开就按无模型解码，结果与不挂模型逐条相同。
-    let dm = dm();
-    let plain = decoder().decode_nbest("aawtaawt", &dm, 3);
-    let missing = decoder()
-        .with_grammar_file("/nonexistent/wanxiang-mini.gram".into(), 0.5)
-        .decode_nbest("aawtaawt", &dm, 3);
-    let texts = |v: &[SentenceResult]| v.iter().map(|r| r.text.clone()).collect::<Vec<_>>();
-    assert_eq!(texts(&missing), texts(&plain));
-}
-
 /// 只出用户词的层：candidate 带 `is_user_dict`，与生产 `StoreUserLayer` 经 composite 后的形态一致。
 struct UserLayer(MemLayer);
 
@@ -544,32 +532,6 @@ fn nbest_returns_distinct_ranked_alternatives() {
         "按分数降序"
     );
     assert!(decoder().decode_nbest("aawtaawt", &dm, 1).len() == 1);
-}
-
-/// 把「工作」罚到出局的语法模型。
-struct HateGongzuo;
-
-impl Grammar for HateGongzuo {
-    fn query(&self, _context: &str, word: &str, _is_rear: bool) -> f64 {
-        if word == "工作" { -100.0 } else { 0.0 }
-    }
-}
-
-#[test]
-fn grammar_picks_rank_one_and_plain_nbest_fills_the_rest() {
-    // 挂模型时 Viterbi 的 N-best 只给一条，备选由无模型解码补位。
-    let dm = dm();
-    let plain = decoder().decode("aawtaawt", &dm).expect("应有解").text;
-    assert_eq!(plain, "工作工作");
-    let rs = decoder()
-        .with_grammar(std::sync::Arc::new(HateGongzuo))
-        .decode_nbest("aawtaawt", &dm, 3);
-    assert_ne!(rs[0].text, plain, "名次 1 应来自挂模型的解码");
-    assert_eq!(
-        rs.get(1).map(|r| r.text.as_str()),
-        Some(plain.as_str()),
-        "名次 2 起是无模型的最优解"
-    );
 }
 
 #[test]

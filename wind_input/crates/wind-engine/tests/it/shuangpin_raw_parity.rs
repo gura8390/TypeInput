@@ -1,6 +1,6 @@
 //! 双拼击键坐标图（`ConvertOptions::sp_raw_lattice`）新旧差异导出。**不是门禁**，是审视工具。
 //!
-//! 语料取 `grammar_sentence_eval` 的整句（去重、≥4 字、最大匹配音节数 = 字数），经
+//! 语料取 `pinyin_sentence_corpus.tsv` 的整句（去重、≥4 字、最大匹配音节数 = 字数），经
 //! `ShuangpinReverse::encode_all` 转成小鹤击键；对每句的每个逐键前缀与手挑边界输入，
 //! 同一进程里分别以开关关 / 开调用引擎，只导出有差异的行。
 //!
@@ -69,28 +69,18 @@ fn xiaohe() -> ShuangpinConverter {
     ShuangpinConverter::new(Layout::from_toml(&path).expect("加载小鹤布局"))
 }
 
-/// `grammar_sentence_eval.rs` 里的 `("拼音", "汉字")` 行。
+/// `pinyin_sentence_corpus.tsv` 的 `拼音<TAB>汉字` 行（`#` 起头为注释）。
 fn sentences() -> Vec<(String, String)> {
     let src = std::fs::read_to_string(
-        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/grammar_sentence_eval.rs"),
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/pinyin_sentence_corpus.tsv"),
     )
     .expect("读语料");
-    let mut v = Vec::new();
-    for line in src.lines() {
-        let Some(rest) = line.trim_start().strip_prefix("(\"") else {
-            continue;
-        };
-        let Some((py, rest)) = rest.split_once("\", \"") else {
-            continue;
-        };
-        let Some((hz, _)) = rest.split_once('"') else {
-            continue;
-        };
-        if py.bytes().all(|b| b.is_ascii_lowercase()) {
-            v.push((py.to_string(), hz.to_string()));
-        }
-    }
-    v
+    src.lines()
+        .filter(|l| !l.starts_with('#'))
+        .filter_map(|l| l.split_once('\t'))
+        .map(|(py, hz)| (py.trim().to_string(), hz.trim().to_string()))
+        .filter(|(py, _)| py.bytes().all(|b| b.is_ascii_lowercase()))
+        .collect()
 }
 
 /// (击键, 汉字)。筛法同 spike：去重、≥4 字、最大匹配音节数 = 字数、小鹤可编码。

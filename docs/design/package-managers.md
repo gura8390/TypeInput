@@ -39,7 +39,7 @@ ARM64 是独立的 `WindInput-Setup-<版本>-arm64.exe`（ARP / 应用 id 与 x6
   `Silent` 与 `SilentWithProgress`（默认模式）**都映射到 `--silent`**：`--quiet` 在失败或需要
   重启时停在完成页等人关，而原地升级时旧 DLL 被占用、几乎必然需要重启，winget 就卡住不返回。
 - **退出码**：`3010` = 成功但需重启，`1618` = 另一实例在运行（没做任何事）。
-- **ARP**：键名 = `config/app.toml` 的 `[app] display_name`（「清风输入法」），即 winget 的
+- **ARP**：键名 = `config/app.toml` 的 `[app] display_name`（「TypeInput」），即 winget 的
   `ProductCode`，也是 Scoop 卸载脚本找安装目录的入口。**改 display_name 会让存量安装与两边
   清单同时失联**。
 - **卸载保留数据**：`QuietUninstallString` 带 `--keep-user-data`（wind-installer `fix(installer)`

@@ -120,11 +120,13 @@
 
 ### 4.1 开语法模型的整句评测（2026-11-27）
 
+> **TypeInput 说明**：TypeInput 已移除 n-gram 语法模型及其移动端配置与脚本，下文的模型相关数据属于上游历史评测记录。
+
 手机默认开着语法模型（`[mobile.grammar]`，wanxiang-mini，w=0.5），而上面的 `pinyin_eval` 用桌面默认
 （模型关），且 A/B/C 都是单个词、模型几乎碰不到（开模型 A 类 77.1% → 77.4%）。整句改用
 `grammar_sentence_eval.rs` 的 `sentence_eval_file`，加 `WIND_SENTENCE_EVAL_T9=1` 把拼音换成数字串走
-九宫格解码。评测集用 `scripts/lm/sentence_eval_prep.py` 生成；**必须用模型没见过的语料**：
-wanxiang-mini 挑条目时用了 Tatoeba 全量（见 `language-model-integration.md` §11），拿 Tatoeba 测会把
+九宫格解码。评测集的上游生成脚本已随模型移除；**必须用模型没见过的语料**：
+wanxiang-mini 挑条目时用了 Tatoeba 全量（上游模型文档已移除），拿 Tatoeba 测会把
 模型的收益放大十几倍（九宫格 39.0% → 63.3%，同一设置在独立集上只是 36.4% → 38.0%），也会把权重
 往大里推。下表是独立集：Common Voice 中文口语短句（CC0，`cn.txt` + `sentence-collector.txt`），
 全拼 3000 句，首选整句：
@@ -144,7 +146,7 @@ wanxiang-mini 挑条目时用了 Tatoeba 全量（见 `language-model-integratio
 九宫格只能靠上下文，而 wanxiang-mini 恰好缺这类常见搭配（「等 + 一下」「我 + 帮」都是未登录的
 −8.34，「的 + 你」却是 +9.9，于是 `等一下` 被拆成 `的你一下`）。模型越全，九宫格受益越大：同一独立集上
 400 MB 全量（wanxiang-lts）26 键 64.9%、九宫格 45.3%（比 mini 高 5.8 个点，26 键高 6.5）。体积上
-随包不现实，中间档（`build_grammar.sh` 调挑条目的门槛，`language-model-integration.md` §11 的 15 MB 档）
+随包不现实，中间档（上游 `build_grammar.sh` 与模型文档均已移除）
 是否值得，待定。真机上用户自己的选词会进词频，长期会补一部分。
 
 另：句中夹简拼（mixed 类，`jintiantqhenhao`）在九宫格下首选为 0%——九宫格的简拼只认整串

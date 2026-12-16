@@ -7,7 +7,7 @@ base = "_base"
 [meta]
 name = "极点经典(位图)"
 version = "3.0"
-author = "清风输入法"
+author = "TypeInput"
 order = 2
 
 # 顶层资源注册表：名→路径（相对 theme.toml），views 里按 ref 引用。

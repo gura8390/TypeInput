@@ -45,7 +45,7 @@ fn convert(mgr: &EngineManager, keys: &str, raw: bool) -> Vec<(String, usize)> {
         .collect()
 }
 
-/// 取自 `grammar_sentence_eval` 的整句，按音节写出再转小鹤击键。
+/// 取自 `pinyin_sentence_corpus.tsv` 的整句，按音节写出再转小鹤击键。
 const CLEAN: &[&str] = &[
     "wo shi zhong guo ren",
     "jin tian tian qi hen hao",

@@ -6,7 +6,7 @@
 > 许可证沿用原 Go 项目的 MIT。
 >
 > 命名决策：本仓库后续直接替换原仓库，即更名/迁移为 `huanfeng/WindInput`；
-> 原 Go 版仓库另存为 `huanfeng/WindInput-Go`。对外产品名不变（清风输入法），
+> 原 Go 版仓库另存为 `huanfeng/WindInput-Go`。对外产品名不变（TypeInput），
 > 不使用 "Plus" 品牌。
 
 ## 一、现状盘点（结论）
@@ -55,7 +55,7 @@ CLA 尤其值得保留，继续用 CLA Assistant 机器人流程。
 
 ### 已完成（`worktree-opensource-prep` 分支）
 
-- [x] 根 `README.md`：精简版，产品名直接为清风输入法 (WindInput)，
+- [x] 根 `README.md`：精简版，产品名直接为TypeInput (WindInput)，
   声明开源边界（配套组件未开源，成品从 Releases 获取），尾部链接 WindInput-Go
 - [x] `NOTICE.md`：按「已入库 / 构建期下载」两类重写，新增 OpenCC 与 Squirrel 参考
 - [x] `CONTRIBUTING.md`：开发环境改为 Rust 工具链（dev.ps1 / dev.sh / mac），

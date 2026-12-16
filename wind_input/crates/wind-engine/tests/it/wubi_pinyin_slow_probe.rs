@@ -29,8 +29,6 @@ fn convert_latencies() {
     f.en_eng = true;
     f.in_ing = true;
     cfg.schema.pinyin.english_merge.enable = true;
-    cfg.schema.pinyin.grammar.enabled = true;
-    cfg.schema.pinyin.grammar.model = "wanxiang-lts-zh-hans.gram".into();
     cfg.schema.mix.enable_english = true;
     cfg.schema.mix.enable_pinyin_abbrev = true;
     let mgr = EngineManager::new(&cfg, Some(&dir));

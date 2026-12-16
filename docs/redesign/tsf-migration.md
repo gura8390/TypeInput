@@ -189,7 +189,7 @@ Windows 头（msctf/ctfutb/dwrite/shellscalingapi 等），缺失部分由 §3 �
 - [x] 完全静态链接，无 libgcc/libstdc++/winpthread 运行时依赖（可 drop-in 到纯净 Windows）
 - [x] release 与 debug 变体均通过 Makefile + dev.sh 构建
 - [ ] **Windows 实测机运行期验证**（compile-verified，未 run-verified）：本机无 Windows，COM vtable 正确性
-      仅经编译期 + 权威源校验保证；需在 Windows 上 `regsvr32 wind_tsf.dll` → 切到清风输入法 → 实际输入，
+      仅经编译期 + 权威源校验保证；需在 Windows 上 `regsvr32 wind_tsf.dll` → 切到TypeInput → 实际输入，
       重点核验：① 中文组字/候选上屏 ② 语言栏图标/菜单 ③ 开始菜单候选框（HostWindow band 窗口）
       ④ 与 Rust 服务的 IPC 握手。可经 `./scripts/dev.sh push` 部署到 SSH 实测机。
 - [ ] Rust 侧 `SharedRenderHeader` 字段补齐（§6）

@@ -779,6 +779,8 @@ Viterbi 的节点分是 `ln(weight / TOTAL)`。`ln(9999) − ln(851) ≈ 2.46`�
 
 ## 12. 增强：N-best、语法模型、词典组词（2026-11-06）
 
+> **TypeInput 说明**：本节记录的是上游设计；TypeInput 已移除其中的 n-gram 语法模型（`wanxiang-mini.gram` 及 `sentence_grammar_weight` 配置），N-best 与词典组词逻辑保留。下文涉及语法模型的配置、模型文件和 `scripts/lm/` 脚本均已不存在。
+
 ### 12.1 评测方法
 
 `wind-engine/tests/codetable_sentence_eval.rs`：Tatoeba 中文 3000 句（`scripts/lm/sentence_eval_prep.py`

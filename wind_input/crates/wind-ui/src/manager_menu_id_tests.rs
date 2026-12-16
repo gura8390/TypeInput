@@ -74,6 +74,8 @@ fn menu_cmd_id_roundtrip() {
         MenuCmd::IconBadgeStyle(1),
         MenuCmd::SchemaSelect(0),
         MenuCmd::SchemaSelect(7),
+        MenuCmd::ToggleMode,
+        MenuCmd::ToggleT2s,
         MenuCmd::ThemeSelect(3),
         MenuCmd::FilterMode(2),
         MenuCmd::ThemeStyle(1),

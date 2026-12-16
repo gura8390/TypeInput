@@ -1,0 +1,20 @@
+[package]
+name = "wind_panel"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "wind_panel"
+path = "src/main.rs"
+
+[build-dependencies]
+winresource = "0.1"
+
+[dependencies]
+eframe = { version = "=0.33.3", default-features = false, features = ["accesskit", "default_fonts", "glow"] }
+serde_json = { workspace = true }
+wind-rpc = { path = "../../crates/wind-rpc" }
+wind-config = { path = "../../crates/wind-config" }
+
+[lints]
+workspace = true

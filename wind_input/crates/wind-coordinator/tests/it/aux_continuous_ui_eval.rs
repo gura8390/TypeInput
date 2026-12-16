@@ -5,7 +5,7 @@
 //! `handle_key_event`，读 `Coordinator` 最终候选列表的首位。语料、击键编码与插辅码的随机序列
 //! 同 `wind-engine/tests/aux_continuous_eval.rs`（同种子、同顺序）。
 //!
-//! 每个（语料 × 布局 × 语法模型开 / 关）四种配置：
+//! 每个（语料 × 布局）四种配置：
 //! - `old`：`direct` 关（旧路径）；
 //! - `tail`：`direct` 开 + 逃生口 `continuous = false`（旧路径 + 串尾直接辅助）；
 //! - `none`：`direct` 开、辅码表为空（击键图、不给辅码表）；
@@ -20,8 +20,8 @@
 //! ```
 //!
 //! 环境变量：`WIND_AUX_UI_OUT`（输出目录，默认 `$TMPDIR/aux_continuous_ui_eval`，同名文件覆写）、
-//! `WIND_AUX_UI_LAYOUTS`（默认 `xiaohe,ziranma,mspy`）、`WIND_AUX_UI_GRAMMAR`（默认 `off,on`）、
-//! `WIND_AUX_UI_CORPUS`（默认 `a,b`）。逐条表 `ui_<语料>_<布局>_<模型>_{k0,samples}.tsv`，
+//! `WIND_AUX_UI_LAYOUTS`（默认 `xiaohe,ziranma,mspy`）、`WIND_AUX_UI_CORPUS`（默认 `a,b`）。
+//! 逐条表 `ui_<语料>_<布局>_gramoff_{k0,samples}.tsv`，
 //! 汇总 `ui_summary.txt`。
 
 use std::collections::{BTreeMap, HashMap, HashSet};
@@ -73,24 +73,14 @@ fn engine_tests() -> PathBuf {
 }
 
 fn corpus_a() -> Vec<(String, String)> {
-    let src =
-        std::fs::read_to_string(engine_tests().join("grammar_sentence_eval.rs")).expect("读语料 A");
-    let mut v = Vec::new();
-    for line in src.lines() {
-        let Some(rest) = line.trim_start().strip_prefix("(\"") else {
-            continue;
-        };
-        let Some((py, rest)) = rest.split_once("\", \"") else {
-            continue;
-        };
-        let Some((hz, _)) = rest.split_once('"') else {
-            continue;
-        };
-        if py.bytes().all(|b| b.is_ascii_lowercase()) {
-            v.push((py.to_string(), hz.to_string()));
-        }
-    }
-    v
+    let src = std::fs::read_to_string(engine_tests().join("pinyin_sentence_corpus.tsv"))
+        .expect("读语料 A");
+    src.lines()
+        .filter(|l| !l.starts_with('#'))
+        .filter_map(|l| l.split_once('\t'))
+        .map(|(py, hz)| (py.trim().to_string(), hz.trim().to_string()))
+        .filter(|(py, _)| py.bytes().all(|b| b.is_ascii_lowercase()))
+        .collect()
 }
 
 fn corpus_b() -> Vec<(String, String)> {
@@ -234,7 +224,7 @@ fn tmp_dir(tag: &str) -> PathBuf {
     d
 }
 
-fn coord(layout: &str, grammar: bool, mode: Mode, tag: &str) -> Arc<Coordinator> {
+fn coord(layout: &str, mode: Mode, tag: &str) -> Arc<Coordinator> {
     let ov = tmp_dir(&format!("{tag}_ov"));
     let mut body = format!("[engine.pinyin.shuangpin]\nlayout = \"{layout}\"\n");
     if mode == Mode::Tail {
@@ -257,11 +247,6 @@ fn coord(layout: &str, grammar: bool, mode: Mode, tag: &str) -> Arc<Coordinator>
     cfg.input.default.chinese_mode = true;
     cfg.schema.pinyin.aux_code.enabled = true;
     cfg.schema.pinyin.aux_code.direct = mode != Mode::Old;
-    if grammar {
-        cfg.schema.pinyin.grammar.enabled = true;
-        cfg.schema.pinyin.grammar.weight = 0.5;
-        cfg.schema.pinyin.grammar.model = "wanxiang-mini.gram".to_string();
-    }
     let store = tmp_dir(&format!("{tag}_store")).join("s.redb");
     Coordinator::new_headless_with_store_override(
         cfg,
@@ -341,7 +326,7 @@ fn verdict(base_ok: bool, on_ok: bool) -> &'static str {
 }
 
 #[test]
-#[ignore = "评测：慢，依赖 build_dev 真实词库、辅码表与语法模型"]
+#[ignore = "评测：慢，依赖 build_dev 真实词库与辅码表"]
 fn aux_continuous_ui_eval() {
     if !has_data() {
         eprintln!("跳过：build_dev/data 缺双拼方案 / flypy_full.txt / 词库");
@@ -351,9 +336,6 @@ fn aux_continuous_ui_eval() {
         .map(PathBuf::from)
         .unwrap_or_else(|| std::env::temp_dir().join("aux_continuous_ui_eval"));
     std::fs::create_dir_all(&out_dir).expect("建输出目录");
-    let has_gram = data_dir()
-        .join("schemas/pinyin/grammar/wanxiang-mini.gram")
-        .exists();
     let table = load_table(&data_dir());
     let mut summary = String::new();
     let _ = writeln!(summary, "# seed={SEED}");
@@ -375,17 +357,12 @@ fn aux_continuous_ui_eval() {
                 corpus.len()
             );
             let samples = samples(&corpus, &table);
-            for gram in env_list("WIND_AUX_UI_GRAMMAR", "off,on") {
-                let g = gram == "on";
-                if g && !has_gram {
-                    eprintln!("跳过模型开：缺 wanxiang-mini.gram");
-                    continue;
-                }
+            for gram in ["off"] {
                 let tag = format!("{corpus_id}_{layout}_gram{gram}");
-                let old = coord(&layout, g, Mode::Old, &format!("{tag}_old"));
-                let tail = coord(&layout, g, Mode::Tail, &format!("{tag}_tail"));
-                let none = coord(&layout, g, Mode::None, &format!("{tag}_none"));
-                let cont = coord(&layout, g, Mode::Cont, &format!("{tag}_cont"));
+                let old = coord(&layout, Mode::Old, &format!("{tag}_old"));
+                let tail = coord(&layout, Mode::Tail, &format!("{tag}_tail"));
+                let none = coord(&layout, Mode::None, &format!("{tag}_none"));
+                let cont = coord(&layout, Mode::Cont, &format!("{tag}_cont"));
 
                 // k=0 逐键前缀（逐句连打，同一前缀只计第一次）
                 let mut seen = HashSet::new();

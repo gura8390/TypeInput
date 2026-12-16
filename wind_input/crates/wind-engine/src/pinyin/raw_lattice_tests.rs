@@ -9,21 +9,11 @@ use wind_dict::cached::CachedDict;
 use wind_dict::codetable::CodetableDict;
 use wind_store::Store;
 
-/// 闸门裕度护栏：没挂模型走模型关那档；挂了按权重缩放，权重 0.5 时仍是标定值 10，权重调高
-/// 裕度随之放大（转移分整体放大）；模型不报权重时按 0.5。
+/// 闸门裕度护栏：默认取标定值 5.0。
 #[test]
 fn gate_margin_guard() {
-    use super::super::viterbi::ViterbiDecoder;
-    assert_eq!(super::default_gate_margin(None), 5.0);
-    assert_eq!(super::default_gate_margin(Some(Some(0.5))), 10.0);
-    assert_eq!(super::default_gate_margin(Some(None)), 10.0);
-    assert_eq!(super::default_gate_margin(Some(Some(0.0))), 5.0);
-    assert!((super::default_gate_margin(Some(Some(0.8))) - 13.0).abs() < 1e-9);
-    assert!((super::default_gate_margin(Some(Some(0.3))) - 8.0).abs() < 1e-9);
-    // 引擎从解码器读：没挂模型 = None，挂了不报权重的 = Some(None)。
-    assert_eq!(ViterbiDecoder::new().grammar_weight(), None);
-    let null = ViterbiDecoder::with_grammar(Arc::new(super::super::grammar::NullGrammar));
-    assert_eq!(null.grammar_weight(), Some(None));
+    assert_eq!(super::AUX_GATE_MARGIN, 5.0);
+    assert_eq!(super::aux_gate_margin(), 5.0);
 }
 
 fn xiaohe() -> ShuangpinConverter {

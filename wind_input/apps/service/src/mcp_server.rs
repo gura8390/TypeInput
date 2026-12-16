@@ -92,7 +92,12 @@ fn handle_connection(mut stream: TcpStream, ctx: &McpContext) {
     }
     let parts: Vec<&str> = request_line.split_whitespace().collect();
     if parts.len() < 2 {
-        write_http(&mut stream, 400, "Bad Request", &json!({"error": "无效请求行"}));
+        write_http(
+            &mut stream,
+            400,
+            "Bad Request",
+            &json!({"error": "无效请求行"}),
+        );
         return;
     }
     let method = parts[0];
@@ -122,7 +127,7 @@ fn handle_connection(mut stream: TcpStream, ctx: &McpContext) {
             "OK",
             &json!({
                 "ok": true,
-                "name": "清风输入法",
+                "name": "TypeInput",
                 "version": env!("WIND_APP_VERSION"),
             }),
         );
@@ -151,7 +156,12 @@ fn handle_connection(mut stream: TcpStream, ctx: &McpContext) {
 
     let mut body = vec![0u8; content_length];
     if content_length > 0 && reader.read_exact(&mut body).is_err() {
-        write_http(&mut stream, 400, "Bad Request", &json!({"error": "读取请求体失败"}));
+        write_http(
+            &mut stream,
+            400,
+            "Bad Request",
+            &json!({"error": "读取请求体失败"}),
+        );
         return;
     }
 
@@ -198,7 +208,7 @@ fn dispatch_mcp(id: Value, method: &str, params: &Value, ctx: &McpContext) -> Va
                 },
                 "serverInfo": {
                     "name": "wind-input-ime",
-                    "title": "清风输入法本地服务",
+                    "title": "TypeInput 本地服务",
                     "version": env!("WIND_APP_VERSION")
                 }
             }
@@ -262,7 +272,7 @@ fn tool_definitions() -> Value {
     json!([
         {
             "name": "ime_get_status",
-            "description": "查询清风输入法当前运行状态，包括版本号、活跃方案、双拼布局、中英/全半角/标点/简繁开关、自启动状态、TSF 管道名及进程内存占用。",
+            "description": "查询 TypeInput 当前运行状态，包括版本号、活跃方案、双拼布局、中英/全半角/标点/简繁开关、自启动状态、TSF 管道名及进程内存占用。",
             "inputSchema": {
                 "type": "object",
                 "properties": {},
@@ -352,7 +362,7 @@ fn tool_definitions() -> Value {
         },
         {
             "name": "ime_rerank_test",
-            "description": "直接调用外置 Transformer 重排 worker 对给定候选句进行零幻觉 Logprobs 打分重排，返回最优索引、各候选得分与耗时。",
+            "description": "直接调用外置 Transformer 重排 worker 对给定候选句做 Logprobs 打分重排，返回最优索引、各候选得分与耗时。",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -370,6 +380,70 @@ fn tool_definitions() -> Value {
                     "timeout_ms": { "type": "integer", "description": "可选超时毫秒数（默认 3000，含首次冷启动加载）" }
                 },
                 "required": ["candidates"],
+                "additionalProperties": false
+            }
+        },
+        {
+            "name": "ime_dict_status",
+            "description": "查询当前方案或指定方案的词库概况：用户词数、临时词数、隐藏规则数与系统词库列表及启用状态。",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "schema": { "type": "string", "description": "可选方案 id，缺省使用当前活跃方案" }
+                },
+                "additionalProperties": false
+            }
+        },
+        {
+            "name": "ime_dict_user_words",
+            "description": "分页查询指定方案的用户词库，可按编码或词语前缀搜索。",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "schema": { "type": "string", "description": "可选方案 id，缺省使用当前活跃方案" },
+                    "query": { "type": "string", "description": "可选搜索关键字（编码或词语前缀）" },
+                    "offset": { "type": "integer", "description": "起始偏移，默认 0" },
+                    "limit": { "type": "integer", "description": "返回条数上限，默认 50，最大 200" }
+                },
+                "additionalProperties": false
+            }
+        },
+        {
+            "name": "ime_dict_delete_word",
+            "description": "从指定方案的用户词库删除一条用户词。",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "schema": { "type": "string", "description": "可选方案 id，缺省使用当前活跃方案" },
+                    "code": { "type": "string", "description": "用户词编码" },
+                    "text": { "type": "string", "description": "用户词词语" }
+                },
+                "required": ["code", "text"],
+                "additionalProperties": false
+            }
+        },
+        {
+            "name": "ime_dict_clear_user_words",
+            "description": "清空指定方案下的全部用户词（不可撤销）。",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "schema": { "type": "string", "description": "可选方案 id，缺省使用当前活跃方案" }
+                },
+                "additionalProperties": false
+            }
+        },
+        {
+            "name": "ime_dict_set_enabled",
+            "description": "启用或停用指定方案的某个可开关系统词库。",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "schema": { "type": "string", "description": "可选方案 id，缺省使用当前活跃方案" },
+                    "dict_id": { "type": "string", "description": "词库 id（来自 ime_dict_status 的系统词库列表）" },
+                    "enabled": { "type": "boolean", "description": "true 为启用，false 为停用" }
+                },
+                "required": ["dict_id", "enabled"],
                 "additionalProperties": false
             }
         },
@@ -396,7 +470,7 @@ fn call_tool(name: &str, args: &Value, ctx: &McpContext) -> Result<Value, String
                 .collect();
             let working_set_mb = query_working_set_mb();
             Ok(json!({
-                "product_name": "清风输入法",
+                "product_name": "TypeInput",
                 "version": env!("WIND_APP_VERSION"),
                 "active_schema": coord.active_schema_id(),
                 "shuangpin_layout": coord.active_shuangpin_layout(),
@@ -437,9 +511,9 @@ fn call_tool(name: &str, args: &Value, ctx: &McpContext) -> Result<Value, String
                     .map_err(|e| format!("设置繁入简出失败: {e}"))?;
             }
             if let Some(v) = args.get("toolbar").and_then(Value::as_bool) {
-                coord
-                    .ime_state_set("toolbar", v, false)
-                    .map_err(|e| format!("设置工具栏显示失败: {e}"))?;
+                if v {
+                    return Err("精简版已移除悬浮工具栏，无法显示工具栏".to_string());
+                }
             }
             if let Some(schema) = args.get("schema").and_then(Value::as_str) {
                 let res = coord
@@ -461,9 +535,7 @@ fn call_tool(name: &str, args: &Value, ctx: &McpContext) -> Result<Value, String
             if let Some(key) = args.get("key").and_then(Value::as_str) {
                 let mut cur = &val;
                 for seg in key.split('.') {
-                    cur = cur
-                        .get(seg)
-                        .ok_or_else(|| format!("未找到配置项: {key}"))?;
+                    cur = cur.get(seg).ok_or_else(|| format!("未找到配置项: {key}"))?;
                 }
                 Ok(json!({ "key": key, "value": cur }))
             } else {
@@ -652,9 +724,128 @@ fn call_tool(name: &str, args: &Value, ctx: &McpContext) -> Result<Value, String
                 .get("timeout_ms")
                 .and_then(Value::as_u64)
                 .unwrap_or(3000);
-            let decision = wind_coordinator::rerank::service()
-                .rerank_direct(syllables, candidates, left_context, timeout_ms)?;
+            let decision = wind_coordinator::rerank::service().rerank_direct(
+                syllables,
+                candidates,
+                left_context,
+                timeout_ms,
+            )?;
             Ok(serde_json::to_value(decision).unwrap_or(Value::Null))
+        }
+        "ime_dict_status" => {
+            let schema = args
+                .get("schema")
+                .and_then(Value::as_str)
+                .map(str::to_string)
+                .unwrap_or_else(|| ctx.coord.active_schema_id());
+            let stats = ctx
+                .coord
+                .web_data_rpc("dict.stats", &json!({}))
+                .map_err(|e| format!("读取词库统计失败: {e}"))?;
+            let overview = stats
+                .as_array()
+                .and_then(|arr| {
+                    arr.iter().find(|r| {
+                        r.get("schemaId").and_then(Value::as_str) == Some(schema.as_str())
+                    })
+                })
+                .cloned()
+                .unwrap_or(Value::Null);
+            let dicts = ctx
+                .coord
+                .web_data_rpc("sysDict.categories", &json!({ "schema": schema }))
+                .map_err(|e| format!("读取系统词库列表失败: {e}"))?;
+            Ok(json!({
+                "schema": schema,
+                "schema_name": mcp_schema_name(&ctx.coord, &schema),
+                "stats": overview,
+                "system_dicts": dicts,
+            }))
+        }
+        "ime_dict_user_words" => {
+            let schema = args
+                .get("schema")
+                .and_then(Value::as_str)
+                .map(str::to_string)
+                .unwrap_or_else(|| ctx.coord.active_schema_id());
+            let query = args.get("query").and_then(Value::as_str).unwrap_or("");
+            let offset = args.get("offset").and_then(Value::as_u64).unwrap_or(0);
+            let limit = args
+                .get("limit")
+                .and_then(Value::as_u64)
+                .unwrap_or(50)
+                .clamp(1, 200);
+            let out = ctx
+                .coord
+                .web_data_rpc(
+                    "dict.listPaged",
+                    &json!({ "schemaId": schema, "query": query, "offset": offset, "limit": limit }),
+                )
+                .map_err(|e| format!("查询用户词失败: {e}"))?;
+            let mut out = out;
+            if let Some(obj) = out.as_object_mut() {
+                obj.insert("schema".to_string(), json!(schema));
+            }
+            Ok(out)
+        }
+        "ime_dict_delete_word" => {
+            let schema = args
+                .get("schema")
+                .and_then(Value::as_str)
+                .map(str::to_string)
+                .unwrap_or_else(|| ctx.coord.active_schema_id());
+            let code = args
+                .get("code")
+                .and_then(Value::as_str)
+                .ok_or_else(|| "缺少字符串参数 code".to_string())?;
+            let text = args
+                .get("text")
+                .and_then(Value::as_str)
+                .ok_or_else(|| "缺少字符串参数 text".to_string())?;
+            ctx.coord
+                .web_data_rpc(
+                    "dict.remove",
+                    &json!({ "schemaId": schema, "code": code, "text": text }),
+                )
+                .map_err(|e| format!("删除用户词失败: {e}"))?;
+            Ok(json!({ "ok": true, "schema": schema, "code": code, "text": text }))
+        }
+        "ime_dict_clear_user_words" => {
+            let schema = args
+                .get("schema")
+                .and_then(Value::as_str)
+                .map(str::to_string)
+                .unwrap_or_else(|| ctx.coord.active_schema_id());
+            let removed = ctx
+                .coord
+                .web_data_rpc("dict.clear", &json!({ "schemaId": schema }))
+                .map_err(|e| format!("清空用户词失败: {e}"))?;
+            Ok(json!({ "ok": true, "schema": schema, "removed": removed }))
+        }
+        "ime_dict_set_enabled" => {
+            let schema = args
+                .get("schema")
+                .and_then(Value::as_str)
+                .map(str::to_string)
+                .unwrap_or_else(|| ctx.coord.active_schema_id());
+            let dict_id = args
+                .get("dict_id")
+                .and_then(Value::as_str)
+                .ok_or_else(|| "缺少字符串参数 dict_id".to_string())?;
+            let enabled = args
+                .get("enabled")
+                .and_then(Value::as_bool)
+                .ok_or_else(|| "缺少布尔参数 enabled".to_string())?;
+            let out = ctx
+                .coord
+                .web_data_rpc(
+                    "schema.setDictEnabled",
+                    &json!({ "id": schema, "dictId": dict_id, "enabled": enabled }),
+                )
+                .map_err(|e| format!("切换词库状态失败: {e}"))?;
+            Ok(
+                json!({ "ok": true, "schema": schema, "dict_id": dict_id, "enabled": enabled, "detail": out }),
+            )
         }
         "ime_shutdown" => {
             let _ = ctx.shutdown_tx.send(());
@@ -662,6 +853,21 @@ fn call_tool(name: &str, args: &Value, ctx: &McpContext) -> Result<Value, String
         }
         other => Err(format!("未知工具名: {other}")),
     }
+}
+
+fn mcp_schema_name(coord: &wind_coordinator::Coordinator, id: &str) -> String {
+    coord
+        .web_data_rpc("schema.list", &json!({}))
+        .ok()
+        .and_then(|v| {
+            v.as_array()?.iter().find_map(|it| {
+                (it.get("id")?.as_str()? == id)
+                    .then(|| it.get("name").and_then(Value::as_str).map(str::to_string))
+                    .flatten()
+            })
+        })
+        .filter(|s| !s.is_empty())
+        .unwrap_or_else(|| id.to_string())
 }
 
 fn char_to_vk(ch: char) -> Option<u32> {
@@ -740,9 +946,8 @@ fn write_http(stream: &mut TcpStream, status: u16, reason: &str, body: &Value) {
 }
 
 fn write_http_empty(stream: &mut TcpStream, status: u16, reason: &str) {
-    let header = format!(
-        "HTTP/1.1 {status} {reason}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
-    );
+    let header =
+        format!("HTTP/1.1 {status} {reason}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
     let _ = stream.write_all(header.as_bytes());
     let _ = stream.flush();
 }

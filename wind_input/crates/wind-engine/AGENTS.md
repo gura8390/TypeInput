@@ -41,7 +41,7 @@
   weight 标定只做了截断没做分布对齐——这些是已知局限，不再作为默认值的否决理由。只在
   `use_smart_compose`（智能组词）开着时才生效，设置页的 `enabled_when` 因此挂在它上面。
 - **整句 N-best**（2026-09-23）：`Viterbi::decode_nbest` 在 `dp[i]` 上保留 top-K（带 `prev_idx`），
-  **K=1 与原解码逐位相同**；有 grammar（`decode_beam`）时只返回 1 条。`schema.pinyin.sentence_count`
+  **K=1 与原解码逐位相同**。`schema.pinyin.sentence_count`
   （露几条）/ `sentence_max_count`（算几条，= 切换键的池子）由 `Config::sentence_counts` 夹到
   `1..=SENTENCE_COUNT_LIMIT(8)` 且池不小于露。只接②主通路，②b / ②c 仍各一条。按文本去重后计名次，
   `Candidate::sentence_rank`（0 = 非 N-best 整句）；池子在 `ConvertResult::sentence_pool`，**只在 K>1

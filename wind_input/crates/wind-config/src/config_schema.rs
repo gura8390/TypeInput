@@ -226,7 +226,6 @@ static REGISTRY: &[ConfigField] = &[
     f("schema.codetable.sentence_count", Int),
     f("schema.codetable.sentence_max_count", Int),
     f("schema.codetable.sentence_cycle_key", Str),
-    f("schema.codetable.sentence_grammar_weight", Float),
     // 码元字符集：范围+字面的自由文本（如 `a-x/`、`a-z0-9`），值域无法枚举故用 Str；
     // 解析与非法回落见 `CodeCharSet`。空 = 内置默认 `a-z`。
     f("schema.codetable.input_chars", Str),
@@ -332,10 +331,6 @@ static REGISTRY: &[ConfigField] = &[
     f("schema.pinyin.completion.min_syllables", Int),
     f("schema.pinyin.completion.max_extra_syllables", Int),
     f("schema.pinyin.abbrev.enabled", Bool),
-    // 上下文语言模型（n-gram）。enabled=false 或 weight=0 时都不加载模型文件，整句结果与没有该功能时逐位相同。
-    f("schema.pinyin.grammar.enabled", Bool),
-    f("schema.pinyin.grammar.weight", Float),
-    f("schema.pinyin.grammar.model", Str),
     // 双拼下的全拼降级输入（多人共用机器）。非双拼方案无效，混输次引擎强制关闭。
     // 落在 [schema.pinyin.shuangpin] 子段：它只对双拼有意义，不该混在「所有拼音方案共用」
     // 的顶层里（与 fuzzy/frequency/completion 同为子段）。
@@ -577,7 +572,6 @@ static REGISTRY: &[ConfigField] = &[
     f("input.association.hide_after_ms", Int),
     f("input.association.hint", Str),
     f("input.association.history", Bool),
-    f("input.association.bigram", Bool),
     f("input.association.prefix", Bool),
     f("input.association.punct", Bool),
     // -- keys（全部按键，扁平；overflow 保留一层）--
@@ -802,9 +796,6 @@ static REGISTRY: &[ConfigField] = &[
     f("mobile.association.select_keys_commit", Bool),
     f("mobile.association.enter_cancels_only", Bool),
     f("mobile.association.backspace_cancels_only", Bool),
-    f("mobile.grammar.enabled", Bool),
-    f("mobile.grammar.weight", Float),
-    f("mobile.grammar.model", Str),
 ];
 
 /// 返回配置字段注册表。

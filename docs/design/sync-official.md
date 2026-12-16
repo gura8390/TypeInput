@@ -1,6 +1,6 @@
 # 官方同步（客户端设计）
 
-官方同步是 `data-sync.md` 的又一种存储后端：同步格式、加密、合并都不变，存储换成清风账号下的托管空间。
+官方同步是 `data-sync.md` 的又一种存储后端：同步格式、加密、合并都不变，存储换成TypeInput账号下的托管空间。
 本文只描述客户端的行为与它调用的接口；服务端不在本仓。
 
 ## 1. 设置与凭据
@@ -125,7 +125,7 @@
   | `access_denied` | 「已取消授权」 |
   | `expired_token` | 「验证码已过期，请重新获取」 |
   | `device_limit` | 「设备数已满，请到账号中心移除不用的设备后重试」 |
-  | `client_outdated` | 「请把清风输入法更新到最新版本后再登录」 |
+  | `client_outdated` | 「请把TypeInput更新到最新版本后再登录」 |
   | 其余（`invalid_grant` / `invalid_request` / `server_error` …） | 显示 `error_description` |
 
 - **`GET /v1/account/me`**（带令牌）→ `{"user":{"id","email"}}`。`user.id` 须等于令牌响应的 `account_id`，不符按服务端错误处理；`user.email` 由客户端打码：本地部分只留首字符，`alice@example.com` → `a***@example.com`，没有 `@` 或本地部分为空 → `***`。错误体为 §7.2 的嵌套形态。

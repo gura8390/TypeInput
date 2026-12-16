@@ -2578,6 +2578,8 @@ impl MessageHandler for Coordinator {
 
     fn handle_focus_gained(&self, data: &FocusData) -> Option<StatusUpdateData> {
         self.note_word_boundary();
+        // 焦点进入新的可编辑上下文：上一处的 left_context 不再适用。
+        crate::rerank::service().clear_context();
         // 与 handle_focus_lost 的 token 日志配对：只有两边都记 token，才能从日志算出
         // 「同一实例 gained 后多久自己 lost」——区分 DocMgr 抖动与真实离开就靠这个间隔。
         tracing::debug!(
@@ -2850,6 +2852,8 @@ impl MessageHandler for Coordinator {
         if self.is_stale_focus_event(client_token, "handle_focus_lost") {
             return;
         }
+        // 真实失焦：立即清空重排前文，避免把上一窗口的文字带入下一窗口。
+        crate::rerank::service().clear_context();
         // 探针：放行了一条从未上报过 focus_gained 的 token 的失焦。`active_token` 也可能由
         // `ime_activated`（每进程一次）设置，宿主的 focus_gained 被上游吞掉时 token 恰等于 active，
         // 激活态被清后再无人置回（症状：切走再切回工具栏不显示）。
@@ -3128,6 +3132,8 @@ impl MessageHandler for Coordinator {
         if self.is_stale_focus_event(client_token, "handle_ime_deactivated") {
             return;
         }
+        // 切走本输入法：重排前文随编辑上下文一并作废。
+        crate::rerank::service().clear_context();
         // 切走本输入法（换到别的 IME / 非输入法应用）：清激活态、清输入、隐藏全部 UI。
         // 对齐 Go SetIMEActivated(false)（隐藏工具栏 + hideUI），根治“切走仍残留显示”。
         // 宿主接管候选绘制的记账随之清掉（DLL 重新激活时会再报，见 ActivateEx）。
@@ -4120,6 +4126,8 @@ impl MessageHandler for Coordinator {
             return;
         }
         debug!("selection_changed: since_self_commit={since:?} → 用户移动光标");
+        // 用户主动挪动光标：上文已不是「刚上屏那段」，重排前文作废。
+        crate::rerank::service().clear_context();
         // 坐标缓存随之过期：用户在同一 DocMgr 内点到了别处（不发 focus_gained），而宿主
         // 只在有 composition 时才回送 caret_update，所以缓存里仍是上次输入的位置。fast 档
         // 若拿它给下一次输入的首帧定位，候选窗会先出现在旧位置再跳过来。

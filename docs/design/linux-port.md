@@ -114,9 +114,9 @@ addon 不排字——服务端光栅化（与候选窗同构），像素走各�
   addon 随「打开菜单」请求（扩展信封 `menu.open`）报上来；addon 按 `EXACT` 原样摆放、不夹回——
   两边各算各的，命中就会错位。工作区取整块根窗口（不分显示器，同候选窗）。
 - **入口**：候选窗右键（命中候选 → 候选菜单，空白 / 翻页按钮 → 主菜单，同 Windows）；Fcitx5 状态区
-  （托盘菜单与 kimpanel 面板都会列出）的两项：「清风输入法设置」（addon 直接启动设置程序，与 `settings.open`
-  同一条 `launchSettings`，不绕服务端）与「清风输入法菜单」（主菜单弹在**指针处**，即刚点托盘的
-  地方，对位 Windows 托盘 / 工具栏的右键菜单）。沿革：最初只有「清风输入法菜单」、主菜单弹在文本
+  （托盘菜单与 kimpanel 面板都会列出）的两项：「TypeInput设置」（addon 直接启动设置程序，与 `settings.open`
+  同一条 `launchSettings`，不绕服务端）与「TypeInput菜单」（主菜单弹在**指针处**，即刚点托盘的
+  地方，对位 Windows 托盘 / 工具栏的右键菜单）。沿革：最初只有「TypeInput菜单」、主菜单弹在文本
   光标下方，离托盘很远，真机试用觉得怪，2026-09-30 改成设置入口；2026-10-12 用户要求加回菜单入口，
   改为按指针落位、与设置并存（Wayland 下落点取指针进入菜单底板时的输出坐标）。同日去掉候选菜单末尾的「更多…」（原是
   组字中通往主菜单的路，有了状态区入口就多余；且点它时屏幕菜单已先关，服务端随后下发的主菜单
@@ -362,7 +362,7 @@ DBus 客户端能直接断言 `ForwardKey` 序列；代价是只作用于当前�
   `WINDUI_BACKEND` 默认成 `wayland`（`main.rs` 的 `wants_native_wayland`，用户显式设值则尊重），文字经 fontconfig，中文渲染正常。
   控制 socket、用户目录、日志目录与服务同一套规则（`$XDG_RUNTIME_DIR/wind_input[_dev]_ctrl.sock`、
   `~/.config/WindInput[Dev]`），改设置写入用户 `config.toml` 并被服务热加载（实测）。
-- **入口**：应用菜单（`windinput-setting.desktop`，兼 `windinput://` 协议）、Fcitx5 状态区「清风输入法设置」
+- **入口**：应用菜单（`windinput-setting.desktop`，兼 `windinput://` 协议）、Fcitx5 状态区「TypeInput设置」
   与系统输入法配置里的「配置」（§5d），以及「打开设置」热键
   （默认 `Ctrl+Shift+]`）。后者：服务 `open_settings_with` 推扩展信封 `settings.open` → addon
   （`SettingsLauncher` + `spawnDetached`）启动 `/usr/lib/windinput/wind_setting`
@@ -479,8 +479,8 @@ DBus 客户端能直接断言 `ForwardKey` 序列；代价是只作用于当前�
 
   | 原脚本做的事 | 现在 |
   | --- | --- |
-  | 把清风加进 Fcitx5 输入法组 | 用户在 Fcitx5 配置（fcitx5-configtool）的输入法列表里添加——所有 Fcitx5 输入法的标准用法。脚本要先让运行中的 fcitx5 退出再改 `profile`（它退出时整份写回会冲掉改动），这类对用户配置的强改本身就是问题 |
-  | 清空 `AltTriggerKeys`（默认 `Shift_L`） | addon 自己解决：`WindEngine::claimShiftTap` 在 `PreInputMethod` 阶段（早于 Fcitx5 在 `InputMethod` 阶段处理触发键）接过 Shift_L / Shift_R 的按下与松开，自己走 `keyEvent` 后 `filter()`，Fcitx5 的触发键逻辑看不到它（按下没记 `keyReleased_`，松开不会触发 `altTrigger`）。条件：本引擎是当前输入法、且该键确在 `AltTriggerKeys` 里——用户清空了它或当前是别的输入法就不插手。代价：想用 Shift 在清风与键盘布局间切换的人改用 Ctrl+Space（清风自己的 Shift 本来就是切中英）。e2e 的 fcitx5 配置保留默认值并带「键盘 + 清风」两个输入法，Shift 用例即回归 |
+  | 把TypeInput加进 Fcitx5 输入法组 | 用户在 Fcitx5 配置（fcitx5-configtool）的输入法列表里添加——所有 Fcitx5 输入法的标准用法。脚本要先让运行中的 fcitx5 退出再改 `profile`（它退出时整份写回会冲掉改动），这类对用户配置的强改本身就是问题 |
+  | 清空 `AltTriggerKeys`（默认 `Shift_L`） | addon 自己解决：`WindEngine::claimShiftTap` 在 `PreInputMethod` 阶段（早于 Fcitx5 在 `InputMethod` 阶段处理触发键）接过 Shift_L / Shift_R 的按下与松开，自己走 `keyEvent` 后 `filter()`，Fcitx5 的触发键逻辑看不到它（按下没记 `keyReleased_`，松开不会触发 `altTrigger`）。条件：本引擎是当前输入法、且该键确在 `AltTriggerKeys` 里——用户清空了它或当前是别的输入法就不插手。代价：想用 Shift 在TypeInput与键盘布局间切换的人改用 Ctrl+Space（TypeInput自己的 Shift 本来就是切中英）。e2e 的 fcitx5 配置保留默认值并带「键盘 + TypeInput」两个输入法，Shift 用例即回归 |
   | 用户配置里写初始方案 | 不做。内置方案与 Windows 一致（五笔），随包的 `data/config.toml` 预置层原样分发；用户在设置里改方案后写进自己的 `config.toml` |
   | `im-config -n fcitx5` | 不做。系统输入法框架是 Fcitx5 是所有 Fcitx5 输入法的共同前提（Deepin 默认；Ubuntu GNOME 在 `im-config` 里 `DESKTOP_SETUP_IBUS` 命中时恒选 ibus，装 fcitx5 不会自动切），写进安装说明；`im-config` 留在 Recommends |
 

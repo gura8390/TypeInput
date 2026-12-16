@@ -1259,7 +1259,7 @@ fn test_pinyin_abbrev() {
 /// 整句「苍茫的天涯是我的爱」不被低频 3 字词「填鸭式」挤掉首选。
 ///
 /// unigram 独立性假设让 `P(天涯)·P(是)` 双重扣 `ln(total)`，加上每词罚 WORD_PENALTY，低频整词
-/// 便压过 2 词正解。虚词（是/的/了…）豁免每词罚（见 `lattice::score_node`），是 bigram 之外的近似补偿。
+/// 便压过 2 词正解。虚词（是/的/了…）豁免每词罚（见 `lattice::score_node`），用于减轻这条偏差。
 #[test]
 fn sentence_function_word_not_penalized_as_fragment() {
     let dir = data_dir();

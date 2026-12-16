@@ -1,7 +1,7 @@
 # ============================================================================
 #  WindInput 安装器清单（供 wind-packer 使用）
 # ============================================================================
-#  本文件归属 WindInput 仓库，描述清风输入法的完整安装配置。
+#  本文件归属 TypeInput 仓库，描述 TypeInput 的完整安装配置（上游 WindInput 清单的沿用版本）。
 #
 #  动态字段由构建脚本通过 CLI 参数注入，无需修改本文件：
 #    wind-packer build \
@@ -13,15 +13,15 @@
 
 [app]
 id              = "WindInput"
-display_name    = "清风输入法"
+display_name    = "TypeInput"
 version         = "0.0.0"           # 构建时由 --version 覆盖，此处为占位
-publisher       = "清风输入法 项目"
-description     = "轻量开源输入法"
+publisher       = "TypeInput 项目"
+description     = "轻量低内存中文双拼输入法"
 main_exe        = "wind_input.exe"
 setting_exe     = "wind_setting.exe"
 launcher_exe    = "wind_portable.exe"
-start_menu_folder = "清风输入法"
-window_title    = "清风输入法 安装向导"
+start_menu_folder = "TypeInput"
+window_title    = "TypeInput 安装向导"
 url_protocol    = "windinput"
 agreement_url   = ""
 portable_marker = "portable_mode"
@@ -137,7 +137,7 @@ delete_data_confirm = "将永久删除 {path} 下的所有词库和配置数据�
 [package]
 compression = "lzma"
 source_dir  = "../build"            # 相对本文件：WindInput/build/（本地默认）
-output_name = "WindInput-Setup"
+output_name = "TypeInput-Setup"
 output_dir  = "../../wind-installer/dist"
 # 品牌资产在本仓 assets\（相对本文件解析）。切勿指回 wind-installer/assets/ ——
 # 那是通用生成器的中性兜底图（W 字标），借用会让安装界面顶着别人的标识。
@@ -146,10 +146,10 @@ icon        = "../assets/installer.ico"
 
 # ── PE 资源版本信息（供 wind-packer 在打包期注入安装程序/卸载程序的详细信息）──
 [package.version_info]
-company_name      = "清风输入法项目"
-file_description  = "清风输入法安装程序"
+company_name      = "TypeInput 项目"
+file_description  = "TypeInput 安装程序"
 # file_version      = "0.0.0.0"       # 缺省时自动读取 app.version (会被 CLI --version 覆盖并格式化为4位)
-product_name      = "清风输入法"
+product_name      = "TypeInput"
 # product_version   = "0.0.0.0"       # 缺省时自动读取 app.version (会被 CLI --version 覆盖并格式化为4位)
-copyright         = "Copyright (C) 清风输入法"
+copyright         = "Copyright (C) TypeInput 贡献者；基于清风输入法 (WindInput) © 原项目贡献者"
 # original_filename = "WindInput-Setup.exe" # 缺省时自动生成

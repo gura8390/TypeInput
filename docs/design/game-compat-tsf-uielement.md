@@ -60,7 +60,7 @@ HKLM\SOFTWARE\Microsoft\CTF\TIP\{CLSID}\LanguageProfile\0x00000804\{profile}
 | 处理后的动作 | 嵌套发给 `[IME]`（= `DefWindowProc`） | 当场取候选、返回 0 |
 
 七个输入法、三种表现，与白名单**零例外**对上：QQ五笔 / 微软拼音 / 微软五笔 / 搜狗在表内且正常；
-冰凌（`冰凌输入法`）、小狼毫（`小狼毫`）、我们（`清风输入法`）全不在表内且全都是小窗 + 无候选。
+冰凌（`冰凌输入法`）、小狼毫（`小狼毫`）、我们（`TypeInput`）全不在表内且全都是小窗 + 无候选。
 
 **⛔ 已实测证伪、别再试的方向**（每条都真机跑过）：
 
@@ -149,7 +149,7 @@ DLL load denials: 1, last '\??\C:\Program Files\WindInputDev\wind_tsf_dev.dll'
 | QQ五笔 | `System32\IME\QQWubiTSF\` | Tencent，有效 | ❌ | ✅ **可用** |
 | 小狼毫 weasel | `System32\` | ❌ 未签名 | ❌ | ❌ 被拒 |
 | 冰凌 | `Program Files\Iime\` | Keroro，有效 | ❌ | ❌ 被拒 |
-| 清风（改造前） | `Program Files\WindInputDev\` | Certum，有效 | ❌ | ❌ 被拒 |
+| TypeInput（改造前） | `Program Files\WindInputDev\` | Certum，有效 | ❌ | ❌ 被拒 |
 
 **⇒ 判据是「位于系统目录」AND「有代码签名」，与那 5 条 `AUTH` 无关。**
 佐证：微软自家 inbox IME（`CN=Microsoft Windows`，指纹 `DC91E564…`）也不在那 5 条里，
@@ -320,7 +320,7 @@ UTF-8 窄串的 VA。⚠️ `0x33E60` 是**文件偏移**，它落在 `.data`（
 
 | 步骤 | `TIP\{CLSID}` | `Description` | 我们键下的 `Dota2CompatAlias` |
 |---|---|---|---|
-| 注册后 | 在 | `清风输入法 (开发版)` | 无 |
+| 注册后 | 在 | `TypeInput (开发版)` | 无 |
 | 模拟用户开兼容 | 在 | `搜狗拼音输入法` | `搜狗拼音输入法` |
 | **`regsvr32 /u` 后** | **没了** | **没了** | 还在 |
 | 重新注册 | 在 | ← 取决于判据 | 还在 |
@@ -331,7 +331,7 @@ UTF-8 窄串的 VA。⚠️ `0x33E60` 是**文件偏移**，它落在 `.data`（
 
 ⇒ **「读当前 Description 来判断要不要保留别名」在唯一会触发它的场景里必然落空。**
 `_ProfileNameToRegister()` 最初那版（以及更早只认硬编码别名的那版）都栽在这里，
-且毫无痕迹——症状是「升级后语言栏变回清风输入法、游戏里没候选，而设置页仍显示已开启」。
+且毫无痕迹——症状是「升级后语言栏变回TypeInput、游戏里没候选，而设置页仍显示已开启」。
 判据改为以 `HKLM\Software\<app>\Dota2CompatAlias` 为准后同一实验已通过。
 
 ### 1.4 ⚠️ 传统 IMM32 宿主：多出一个候选框，还停在第一帧（2026-09-13 定案）

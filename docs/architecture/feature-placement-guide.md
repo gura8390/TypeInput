@@ -335,8 +335,6 @@ fn finish_session_action(&self, st: MutexGuard<State>, origin: ActionOrigin, act
 | `pinyin_separator_mode_of` | 每次判断手动分隔符键 | 走 `schema_def_cache` |
 | `aux_code_settings_of` / `aux_code_settings` | 按辅助码触发键进入辅助码模式时 | `enter_aux_code` 改用 `aux_code_settings_cached_of` / `aux_code_settings_cached` |
 | `chaizi_spec` + 拆字库路径解析 | 运行期格式串第一次要拆字时（`ensure_chaizi_async`），在调用线程上读方案、查库文件存在 | 方案字段走 `schema_def_cache`，路径解析挪进加载线程 |
-| 联想下一词表 | 智能联想档第一次出联想时在按键线程同步读入约 2 MB 文本 | `DataNeeds::assoc_bigram` 驱动后台加载（`ensure_assoc_bigram_async`）；按键路径只取已加载的表，没加载好按暂缺处理 |
-
 `schema_def_cache` 缓存合并 override 后的方案定义，随 `invalidate_schema` / `reload_from_config`
 整表清，只供取方案级标量字段；词库清单等随词库目录变化的字段不要从这里取（见字段文档）。
 清表后由 `EngineManager::warm_hot_schema_fields` 在非按键线程预填（启动预热、`apply_data_needs`、

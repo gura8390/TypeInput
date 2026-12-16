@@ -602,7 +602,7 @@ step 1.5 用 `syllables.len() > max_word_len` 守住了这条线，但 step 2 �
 
 ### 12.6 `e10933f` 用户长词打部分拼音即上浮
 
-已入库的长用户词「清风输入法」打到 `qingfengshu` 不出，要打完整全拼才出现。根因是
+已入库的长用户词「TypeInput」打到 `qingfengshu` 不出，要打完整全拼才出现。根因是
 `store_layer` 对前缀补全**无条件**标 `is_prefix = true`，而它在 `cmp_match_layers` 里排在
 weight **之前** → 用户长词沉到所有首音节同音子短语（50~100+ 条）之下，权重再高也没用。
 

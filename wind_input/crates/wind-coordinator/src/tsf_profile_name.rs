@@ -47,9 +47,9 @@ const LANGID_SUBKEY: &str = "0x00000804";
 /// 否则关闭开关时名字会被还原成错的字符串。
 fn real_name() -> &'static str {
     if wind_config::variant::is_dev() {
-        "清风输入法 (开发版)"
+        "TypeInput (开发版)"
     } else {
-        "清风输入法"
+        "TypeInput"
     }
 }
 

@@ -7,7 +7,7 @@ base = "_base"
 [meta]
 name = "微软风格"
 version = "3.0"
-author = "清风输入法"
+author = "TypeInput"
 order = 10
 
 [behavior]

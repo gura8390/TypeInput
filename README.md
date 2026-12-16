@@ -1,12 +1,14 @@
 # TypeInput
 
-面向 Windows 10/11 的极简、低内存中文双拼输入法，采用 **“冻结上游 TSF 外壳 + 精简 Rust 核心 + 外置本地 Transformer 整句重排”** 架构。
+面向 Windows 10/11 的极简、低内存中文双拼输入法，采用 **“保留上游 TSF 外壳并完成 TypeInput 品牌化 + 精简 Rust 核心 + 外置本地 Transformer 整句重排”** 架构。
 
 > **致谢与上游归属**
 > 本项目基于开源项目 **[清风输入法（WindInput）](https://github.com/huanfeng/WindInput)**（作者：**huanfeng**，GNU GPL v3）进行二次开发与深度裁剪。
 > 衷心感谢 **huanfeng** 及 WindInput 社区在 Windows TSF（COM 生命周期、AppContainer 沙盒权限、高分屏 DPI 与现代宿主兼容）以及 Rust 拼音/双拼解码引擎上打下的扎实底座！
-> 本仓库完整保留原版 [LICENSE](LICENSE)（GPL-3.0）与 [NOTICE.md](NOTICE.md)，并保留上游冻结版 `wind_tsf` C++ 外壳。
+> 本仓库完整保留原版 [LICENSE](LICENSE)（GPL-3.0）与 [NOTICE.md](NOTICE.md)，并在上游 `wind_tsf` C++ 外壳基础上完成产品名称、图标与界面文案的 TypeInput 品牌化。
 > 同时感谢 **[白霜拼音（rime-frost）](https://github.com/gaboolic/rime-frost)** 提供高质量开源中文词库，以及 **Qwen2.5** 与 **llama.cpp** 社区提供的端侧推理生态。
+>
+> **本项目是清风输入法（WindInput）的非官方分支，与原项目及其作者无关。**
 
 ---
 
@@ -15,34 +17,42 @@
 传统 Windows AI 输入法往往存在“模型全天候常驻占用数百 MB 内存”或“逐键重排导致候选窗卡顿回跳”的问题。**TypeInput** 采用与 [VoiceInput](https://github.com/gura8390/VoiceInput) 姊妹呼应的工程思路，分两阶段重构：
 
 ### 1. 留壳砍肉（极简 Windows 底座）
-- **冻结 `wind_tsf`（C++ TSF 外壳）**：保留上游经过大量 Win10/11 宿主验证的 COM/TSF/AppContainer 兼容层，不重造 TSF 轮子。
-- **大幅裁剪非核心生态**：移除 Linux / macOS / 移动端 / WASM 平台代码、云同步与局域网同步（`wind-sync` / `wind-lan` / `apps/sync`）、扩展程序宿主（`extension_host`）、五笔/笔画/码表方案及动画皮肤。
+- **保留并改造 `wind_tsf`（C++ TSF 外壳）**：沿用上游经过大量 Win10/11 宿主验证的 COM/TSF/AppContainer 兼容层，不重造 TSF 轮子；产品名、语言栏提示、关于信息与版本资源统一为 TypeInput。
+- **大幅裁剪非核心生态**：移除 Linux / macOS / 移动端 / WASM 平台代码、云同步与局域网同步（`wind-sync` / `wind-lan` / `apps/sync`）、扩展程序宿主（`extension_host`）、五笔/笔画/码表方案及动画皮肤；移除上游自带的 n-gram 语法模型（`wanxiang-mini.gram` 及 `octagram/gramdb` 解析链）与联想“下一词表”模型（`data/assoc/assoc_bigram.txt`），不再携带任何 n-gram 语言模型。
 - **开箱极简配置**：默认采用 **小鹤双拼（`shuangpin`）+ 白霜拼音词库（`rime-frost`）+ 原生扁平无动效主题（`msime`）**，关闭强制内存锁定（`dict_cache_policy = "off"`），空闲 CPU 保持 **0%**。
 - **便携隔离与防复活卸载**：支持目录内 `portable_mode` 便携模式（不污染 `%APPDATA%`）；卸载脚本先写入 `.ime_disabled` 守卫再注销 TSF 与停服，杜绝已注入旧宿主进程把后台服务重新拉起；登录自启动仅通过 Windows 启动文件夹快捷方式（`.lnk`）管理，不写注册表。
+- **无悬浮窗设计**：精简版停用常驻悬浮工具栏，中英切换、标点、全半角、简繁转换、软键盘与设置入口统一收进右下角输入法图标的右键菜单；安装后自动把 TypeInput 置于中文输入法列表首位并设为默认输入法覆盖项。
+- **内置轻量控制面板**：独立按需进程 `wind_panel.exe`，提供「常用设置」「词库管理」「关于」三个简体中文页签，通过本地命名管道 JSON-RPC 读写运行中服务，打开才占用资源，不增加输入法常驻内存。
 
-### 2. 外置 Transformer 整句重排（纯 CPU、零幻觉、闲置归零）
+### 2. 外置 Transformer 整句重排（纯 CPU、只重排既有候选、闲置释放）
 - **提交态摘果子，不拦原始按键**：输入中途零干预，保持原汁原味的双拼手感；仅在整句按空格确认提交（`commit`）的出口，直接从引擎组合态读取标准全拼音节与 `sentence_pool`（Top-5 整句 N-best 池）。
 - **推理彻底外置**：推理库绝不静态链接进输入法主服务，而是通过独立子进程 `wind_rerank_worker.exe`（stdin/stdout NDJSON）动态加载纯 CPU `llama.dll`（复用 `VoiceInput` 的 `b9090` ABI，强制纯 CPU 推理，绝不唤醒独显、不争抢显存）。
-- **纯 Logprobs 零幻觉重排**：对共享前文 `left_context`（最多 20 字，超时 10 秒或失焦自动清空）做前缀 KV-Cache 复用，逐条计算 Top-5 整句候选的平均每 token 条件对数概率并择优上屏——无自回归生成，**100% 零幻觉**，绝不擅自增减字或篡改原意。
+- **纯 Logprobs 重排**：对共享前文 `left_context`（最多 20 字；失焦、切换输入法、移动光标时立即清空，10 秒无新上屏也会过期）做前缀 KV-Cache 复用，逐条计算 Top-5 整句候选的平均每 token 条件对数概率并择优上屏——不做自回归生成，只在既有候选中重排，不增删或改写文字。
 - **分流、预热与兜底**：
   - **短词 0ms 直通**：连续音节 `< 6` 个直接跳过重排，不唤醒 worker；
   - **第 4 音节异步预热**：组合态输入到第 4 个音节时异步发送 `warmup` 拉起休眠中的 worker，藏掉冷启动耗时；
-  - **硬超时兜底**：提交等待上限 `300 ms`（可配置），超时或未装模型时无感直通 `candidates[0]`，绝不卡键；
-  - **120 秒闲置自动卸载**：停打长句 120 秒后 worker 自动释放模型并退出，系统内存回落至纯词库水平。
+  - **硬超时兜底**：提交等待上限 `300 ms`（可配置），超时或未装模型时直接使用原生首选 `candidates[0]`；
+  - **闲置自动卸载**：默认停打长句 120 秒后 worker 自动释放模型并退出（后台每 10 秒检查一次，实际约 120–130 秒），系统内存回落到服务自身水平。
 
 ---
 
 ## 二、本机实测性能与内存数据
 
-测试环境：Windows 11 x64，Intel Core i9-14900HX（纯 CPU `ggml-cpu-alderlake.dll`，0 GPU），`Qwen2.5-0.5B-Instruct-Q4_K_M.gguf`（`n_ctx=192 / n_batch=64`），524,577 词条白霜拼音词库。
+2026-12-17 实测环境：Windows 11 家庭版中文版 10.0.26300 x64，Intel Core i9-14900HX（32 逻辑线程），15.7 GB 内存；仅使用 CPU（`ggml-cpu-alderlake.dll`，0 GPU），`Qwen2.5-0.5B-Instruct-Q4_K_M.gguf`，524,577 词条白霜拼音词库，版本 `0.137.0-beta.1-p1`。原始数据与方法见 [`docs/benchmarks/2026-12-17-windows-x64/summary.md`](docs/benchmarks/2026-12-17-windows-x64/summary.md)。
 
 | 状态 / 进程 | 专用工作集（任务管理器内存） | 私有提交 | 耗时 / 说明 |
 | --- | ---: | ---: | --- |
-| **`wind_input.exe`**（主服务） | **11.5 – 16.3 MB** | **19.6 MB** | 空闲 CPU **0%**，短词（<6 音节）直通不唤醒模型 |
-| **`wind_rerank_worker.exe`**（打长句热态） | **90.8 – 91.7 MB** | **174.5 MB** | 0 显存占用；停打 120 秒后自动退出归 **0 MB** |
-| **热态合计** | **~108 MB** | **~194 MB** | 闲置 120 秒后自动回落至 **~16 MB** |
-| **冷启动预热（Warmup）** | — | — | **~241 ms**（第 4 音节异步完成，提交时无感） |
-| **热态重排（4–5 候选）** | — | — | **130 – 175 ms**（纯 CPU Prefill + Logprobs） |
+| **`wind_input.exe`**（空闲） | **12.32 MB** | **14.15 MB** | 空闲 30 秒 CPU **0%**；短词（<6 音节）直通，不唤醒 worker |
+| **`wind_input.exe`**（长句负载后） | **17.33 MB** | **20.07 MB** | 峰值专用 17.62 MB |
+| **`wind_rerank_worker.exe`**（长句热态） | **91.23 MB** | **174.16 MB** | 仅 CPU；默认闲置约 120–130 秒后退出，5 秒测试设置下轮询 8.94 秒内退出 |
+| **热态合计** | **~108.6 MB** | **~194.2 MB** | 闲置卸载后仅主服务约 **15.5 MB** |
+| **短词延迟**（`nihc ` → 你好，2000 次） | — | — | 服务端 p50 **9.09 ms**，p95 **13.33 ms**，p99 **16.07 ms**，max 26.98 ms；2000/2000 正确 |
+| **重排直调（冷启动，含加载）** | — | — | p50 **373.98 ms**（3 次；真实打字由第 4 音节预热掩盖大部分冷启动） |
+| **重排直调（热态 4 候选）** | — | — | p50 **96.53 ms**，p95 **122.43 ms**，p99 **131.64 ms**；300/300 正确 |
+| **长句提交（6 音节 + 重排）** | — | — | p50 **176.27 ms**，p95 **226.72 ms**，p99 **233.88 ms**，max 259.98 ms；500/500 正确 |
+| **`wind_panel.exe`**（常用设置页） | **74.79 MB** | **135.24 MB** | 按需进程，不打开不占内存 |
+
+> 口径：短词/长句为 MCP `ime_test_input` 模拟按键的服务端处理耗时（不含 TSF 跨进程与宿主渲染），重排直调为 `ime_rerank_test`，CPU 为进程 `TotalProcessorTime` 增量。可通过 `pwsh -File scripts/benchmark.ps1 -OutDir docs/benchmarks/<日期>-windows-x64` 复测。
 
 ---
 
@@ -50,13 +60,16 @@
 
 ```text
 TypeInput/
-├── wind_tsf/                      # 上游冻结版 C++ TSF 外壳（Windows COM / AppContainer）
+├── wind_tsf/                      # 基于上游的 C++ TSF 外壳（Windows COM / AppContainer，TypeInput 品牌化）
 ├── wind_input/
 │   ├── apps/service/              # 精简版主服务 wind_input.exe（含本地 MCP 与自启动管理）
+│   ├── apps/panel/                # 轻量控制面板 wind_panel.exe（常用设置 / 词库管理 / 关于）
 │   ├── apps/rerank_worker/        # 独立外置 Transformer 重排子进程 wind_rerank_worker.exe
 │   └── crates/                    # 精简后的 Rust 核心引擎、协调器、桥接与渲染层
 ├── data/                          # 精简默认配置、小鹤双拼/全拼方案与原生 msime 主题
 ├── scripts/test_mcp_e2e.ps1       # 端到端 MCP 与重排自动化验收脚本
+├── scripts/benchmark.ps1          # 内存 / 延迟 / CPU 基准测试脚本（结果写入 docs/benchmarks/）
+├── scripts/package-release.ps1    # 按 docs/VERSION 打包安装器 / 便携版 / 轻量包并生成 SHA256SUMS
 ├── build.ps1                      # 一键拉取白霜词库、编译 TSF/Rust 并组装 dist/
 ├── LICENSE                        # GNU GPL v3
 └── NOTICE.md                      # 第三方组件与词库许可声明
@@ -78,7 +91,7 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1 -Release
 脚本会自动：
 1. 从 `gaboolic/rime-frost` 拉取开源白霜拼音词库到 `data/schemas/pinyin/`（不入库）；
 2. 用 CMake + Ninja 编译 `wind_tsf.dll`（x64）；
-3. 编译 Release 版 `wind_input.exe` 与 `wind_rerank_worker.exe` 并组装到 `dist/`。
+3. 编译 Release 版 `wind_input.exe`、`wind_rerank_worker.exe` 与 `wind_panel.exe` 并组装到 `dist/`。
 
 ### 3. 准备外置重排运行库与模型（可选）
 若未放置模型或运行库，输入法仍作为超轻量双拼输入法正常运行（0ms 兜底直通）；如需启用 Transformer 整句重排，在 `dist/` 下准备：
@@ -101,6 +114,7 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1 -Release
 - `ime_set_autostart`：通过 Windows 启动文件夹 `.lnk` 开关登录自启动
 - `ime_test_input`：模拟按键序列输入并返回组合串与上屏结果
 - `ime_rerank_config` / `ime_rerank_test`：调整重排参数并直调外置 Worker 测试打分与耗时
+- `ime_dict_status` / `ime_dict_user_words` / `ime_dict_delete_word` / `ime_dict_clear_user_words` / `ime_dict_set_enabled`：词库概况与系统词库开关、用户词分页查询/删除/清空
 - `ime_shutdown`：安全落盘并连带退出主服务与外置 Worker
 
 ---

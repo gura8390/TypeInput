@@ -5,21 +5,19 @@
 //!
 //! 联想的输入是上文文本而不是编码缓冲，所以它不走 `EngineManager::convert_with(schema, code)`。
 //!
-//! ## 四个数据源与它们的排序
+//! ## 三个数据源与它们的排序
 //!
 //! | 源 | 数据来源 | 说明 |
 //! |---|---|---|
 //! | [`AssocSource::History`] | 用户上屏历史（redb） | 个人化，冷启动为空 |
-//! | [`AssocSource::Bigram`] | 词→后继表（离线蒸馏） | 覆盖面最广 |
 //! | [`AssocSource::Prefix`] | 码表词的文本前缀索引 | 长词补全，如「北京」→「大学」 |
 //! | [`AssocSource::Punct`] | 静态规则表 + 学习覆盖 | 移动端刚需 |
 //!
-//! 跨源不比较分数，只按固定优先级取配额：四个源的分值量纲不同（计数 / log 概率 / 词频 / 无分），
+//! 跨源不比较分数，只按固定优先级取配额：三个源的分值量纲不同（计数 / 词频 / 无分），
 //! 归一化混排解决不了系统性偏高。
 
 use std::collections::HashSet;
 
-pub mod bigram;
 pub mod punct;
 
 /// 联想的上文。
@@ -28,11 +26,9 @@ pub struct AssocContext<'a> {
     /// 刚上屏的文本（简体域的整词）。前缀词、联想历史、标点都按它查。
     pub text: &'a str,
     /// 这次上屏**之前**光标前的正文（宿主报来的，见 `Coordinator::set_preceding_text`），
-    /// 末尾紧接着 `text`。只有「下一词」源用它：逐字上屏时把被拆开的词凑回来。
-    /// 宿主不报（桌面）就是空串，一切照旧。
+    /// 末尾紧接着 `text`。宿主不报（桌面）就是空串。
     pub preceding: &'a str,
-    /// 用户逐字上屏（形码方案）：单字上屏后「下一词」源也给词内接续（「我」→「们」），
-    /// 见 [`bigram::AssocBigram::lookup_after`]。
+    /// 用户逐字上屏（形码方案）。
     pub char_wise: bool,
     /// 连续性是否已断（失焦 / 切宿主 / 鼠标点击 / 方向键 / 超时）。
     ///
@@ -44,10 +40,6 @@ pub struct AssocContext<'a> {
 /// 智能联想里前缀词最多占几个名额，见 [`AssocKind::source_cap`]。
 pub const SMART_PREFIX_CAP: usize = 4;
 
-/// 智能联想里「下一词」最多占几个名额：留几个位置给前缀词与标点（表里每个上文有十来个后继，
-/// 不设限会把名额全占掉）。
-pub const SMART_BIGRAM_CAP: usize = 6;
-
 /// 智能联想里前缀词补出部分的最大字数，见 [`AssocKind::keeps`]。
 pub const SMART_PREFIX_TAIL_MAX: usize = 2;
 
@@ -56,8 +48,6 @@ pub const SMART_PREFIX_TAIL_MAX: usize = 2;
 pub enum AssocSource {
     /// 用户上屏历史学到的个人搭配。
     History,
-    /// 词→后继表（离线从 n-gram 模型蒸馏）。
-    Bigram,
     /// 码表词的文本前缀延伸（「北京」→「大学」）。
     Prefix,
     /// 标点与符号（静态规则表打底）。
@@ -69,9 +59,8 @@ impl AssocSource {
     ///
     /// 新增变体时必须登记进来，否则那个源被静默忽略。[`AssocSource::priority`] 的穷尽 `match`
     /// 会让新增变体编译失败，强制作者路过此处。
-    pub const ALL: [AssocSource; 4] = [
+    pub const ALL: [AssocSource; 3] = [
         AssocSource::History,
-        AssocSource::Bigram,
         AssocSource::Prefix,
         AssocSource::Punct,
     ];
@@ -81,9 +70,8 @@ impl AssocSource {
     pub fn priority(self) -> usize {
         match self {
             AssocSource::History => 0,
-            AssocSource::Bigram => 1,
-            AssocSource::Prefix => 2,
-            AssocSource::Punct => 3,
+            AssocSource::Prefix => 1,
+            AssocSource::Punct => 2,
         }
     }
 }
@@ -172,12 +160,11 @@ impl AssocKind {
 
     /// 本档下某个源最多占几个名额（`remaining` 是此刻还剩的总名额）。
     ///
-    /// 智能联想里前缀词与下一词各设上限（[`SMART_PREFIX_CAP`] / [`SMART_BIGRAM_CAP`]），否则大词库下
-    /// 它们占满名额、同栏标点出不来。词语联想整栏就是前缀词，不设限。
+    /// 智能联想里前缀词设上限（[`SMART_PREFIX_CAP`]），否则大词库下它占满名额、同栏标点出不来。
+    /// 词语联想整栏就是前缀词，不设限。
     pub fn source_cap(self, src: AssocSource, remaining: usize) -> usize {
         match (self, src) {
             (AssocKind::Smart, AssocSource::Prefix) => remaining.min(SMART_PREFIX_CAP),
-            (AssocKind::Smart, AssocSource::Bigram) => remaining.min(SMART_BIGRAM_CAP),
             _ => remaining,
         }
     }
@@ -236,7 +223,6 @@ pub struct AssocConfig {
     /// 宿主侧消费：联想窗自动隐藏的毫秒数，`0` = 不自动隐藏。
     pub hide_after_ms: u64,
     pub history: bool,
-    pub bigram: bool,
     pub prefix: bool,
     pub punct: bool,
 }
@@ -252,7 +238,6 @@ impl Default for AssocConfig {
             space_commits: true,
             hide_after_ms: 5000,
             history: true,
-            bigram: true,
             prefix: true,
             // 桌面关：实体键盘上标点一键可达，打完一个字就弹一串标点干扰大于收益。
             punct: false,
@@ -286,7 +271,6 @@ impl AssocConfig {
             space_commits,
             hide_after_ms: cfg.hide_after_ms,
             history: cfg.history,
-            bigram: cfg.bigram,
             prefix: cfg.prefix,
             punct,
         }
@@ -305,7 +289,6 @@ impl AssocConfig {
         }
         match s {
             AssocSource::History => self.history,
-            AssocSource::Bigram => self.bigram,
             AssocSource::Prefix => self.prefix,
             AssocSource::Punct => self.punct,
         }
@@ -322,7 +305,7 @@ pub trait AssocProvider {
     fn suggest(&self, ctx: &AssocContext<'_>, limit: usize) -> Vec<AssocHit>;
 }
 
-/// 按固定优先级 + 每源配额汇聚四个源。
+/// 按固定优先级 + 每源配额汇聚三个源。
 ///
 /// 靠前的源先取，取不满的名额顺延给后面的源。按显示口径去重（[`AssocKind::shows_continuation`]
 /// 档按上屏的那一截，否则按 `text`），先到先得，故同一个词保留优先级更高那条的来源标记。
@@ -350,9 +333,9 @@ pub fn associate(
             continue;
         }
         // 智能联想、上文以语气词结尾（「好吗」）：后面几乎总是断句，只出个人学习与标点。
-        // 下一词表与前缀词在这里只有噪声（网络语料的「吗的」、前缀词「吗啡」）。
+        // 前缀词在这里只有噪声（前缀词「吗啡」）。
         if cfg.kind == AssocKind::Smart
-            && matches!(src, AssocSource::Bigram | AssocSource::Prefix)
+            && src == AssocSource::Prefix
             && punct::sentence_particle_punct(ctx.text).is_some()
         {
             continue;
@@ -381,7 +364,7 @@ pub fn associate(
             if shown.is_empty() || seen.contains(shown) {
                 continue;
             }
-            // 只显示补出的那截时，前缀词常是前面某条的延长：「我」后已有「们」（下一词表），
+            // 只显示补出的那截时，前缀词常是前面某条的延长：
             // 前缀词「我们的」再补「们的」就是重复的一格
             if cfg.kind.shows_continuation()
                 && src == AssocSource::Prefix

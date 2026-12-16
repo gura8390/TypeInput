@@ -1,5 +1,7 @@
 # 联想（Association）
 
+> **TypeInput 说明**：精简版已移除上游自带的 n-gram 语言模型，以及由其派生的联想「下一词」Bigram 来源（`data/assoc/assoc_bigram.txt`、`wind-assoc::bigram`、`scripts/lm/` 蒸馏脚本）。当前联想只保留 History / Prefix / Punct 三个来源；下文 §4.3 及涉及 Bigram 的内容属于上游历史设计记录，不再随包或编译。
+
 上屏之后按**刚上屏的内容**给候选，而不是按编码。
 
 ## 0. 两种联想，回答的是不同的问题
@@ -382,12 +384,12 @@ N-1 条」上。而 `PassThrough` / `NotHandled` 这一格，问一次就够。
 真流进宿主就是写进用户的文档。因此标识只在「编码不嵌入宿主」时可见——嵌入模式下
 编码栏本身不存在。
 
-## 4. 四个数据源与它们的排序
+## 4. 数据源与它们的排序（上游四源设计，Bigram 已移除）
 
 | 源 | 数据来源 | 状态 | word 档 | smart 档 |
 |---|---|---|---|---|
 | `History` | 用户上屏历史（`assoc_history` 表：联想选择 + 相邻上屏的下一词） | ✅ 已实现（§3.1.2） | ✔ 仅前缀延伸行 | ✔ |
-| `Bigram` | 词→后继表（`data/assoc/assoc_bigram.txt`，离线蒸馏） | ✅ 已实现（§4.3） | — | ✔ |
+| `Bigram`（已移除） | 上游 n-gram 下一词表（`data/assoc/assoc_bigram.txt`），TypeInput 不再随包/编译 | ❌ 已移除 | — | — |
 | `Prefix` | 词库里以上文为前缀的更长的词 | ✅ 已实现 | ✔ **唯一** | ✔ |
 | `Punct` | 静态规则表 | ✅ 已实现 | ✖ **禁止** | ✔ |
 
@@ -402,8 +404,6 @@ log 概率 / 词频 i32 / 规则无分），归一化混排是条老路——`fr
 配额不是平均分：靠前的源先取，取不满的名额**顺延**给后面的源，否则个人历史为空的
 新用户会白白浪费掉最靠前的几个位置。被去重吃掉的名额同样顺延（按「已产出数」而非
 「已请求数」算剩余）。
-
-`Bigram` 的数据文件缺失时不登记 provider ⇒ `associate` 对它 `continue`，配额自动顺延。
 
 ### 4.0 Prefix 源：怎么做到不加索引就能按前缀取词
 
@@ -509,7 +509,7 @@ zh-hans-bgc / zh-hans-bgw / wanxiang-lts-zh-hans
   `shipped_table_parses_within_memory_budget` 也按同一数字拦随包的表（现 2.0 MB）。
   ⚠️ **要放宽上限，先把读端改成内存映射**，不要只调数字：现在是 `read_to_string` 整份进堆，
   多 1 MB 表就多 1 MB 常驻。映射后只有查到的页驻留（整句模型 `GramDb` 就是这么做的，
-  420 MB 的万象只多约 130 MB 常驻，见 `language-model-integration.md` §8.3）。表是按行
+  420 MB 的万象只多约 130 MB 常驻，见已随 n-gram 模型移除的上游语言模型文档）。表是按行
   二分的纯文本，偏移表照建，换的只是 `text` 的来源。
 - **句末记号 `$`**：换成「，」。它几乎是每个上文的头名，原样放首位会让每次上屏后
   首位都是逗号，故至少排第二（`SENTENCE_END_MIN_RANK`）。
