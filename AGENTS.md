@@ -59,6 +59,9 @@
   或等价 VS Build Tools，以及本地 Windows SDK（路径见脚本）。只停止从 `dist/` 运行的实例，
   不误杀 `C:\Program Files\TypeInput` 的已安装服务。
 - `pwsh -File .\build.ps1 -Check`：对 `wind_service`、`wind_rerank_worker`、`wind_panel` 做 cargo check。
+- **TSF 头文件依赖**：当前中文环境下 CMake/Ninja 生成的 `msvc_deps_prefix` 可能乱码，导致只改
+  `wind_tsf/include/*.h`（例如 `Globals.h` 的产品名）时 Ninja 不重编引用它的 `.cpp`。改动 TSF
+  头文件后请删除 `build/tsf-x64` 重新配置构建，并确认新 DLL 中不含旧名称。
 - 全量检查（含所有 crate 与测试目标，需先具备 MSVC/SDK 环境）：
   `cargo check --workspace --all-targets`（在 `wind_input/` 下）。
 - MCP 端到端：`pwsh -File .\scripts\test_mcp_e2e.ps1`，它用 `dist/` 启动隔离的便携实例，
