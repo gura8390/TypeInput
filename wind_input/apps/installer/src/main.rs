@@ -902,13 +902,7 @@ fn perform_install<F: Fn(&str)>(
     }
     if let Some(lnk) = startup_shortcut_path() {
         if autostart {
-            let _ = create_shortcut(
-                &lnk,
-                &main_exe,
-                "",
-                install_dir,
-                "TypeInput 后台服务",
-            );
+            let _ = create_shortcut(&lnk, &main_exe, "", install_dir, "TypeInput 后台服务");
         } else if lnk.exists() {
             let _ = std::fs::remove_file(&lnk);
         }

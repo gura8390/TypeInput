@@ -58,7 +58,10 @@ fn main() {
     res.set("ProductName", "TypeInput 控制面板");
     res.set("CompanyName", "TypeInput");
     res.set("FileDescription", "TypeInput 控制面板");
-    res.set("LegalCopyright", "Copyright © 清风输入法 (WindInput) 及 TypeInput 贡献者");
+    res.set(
+        "LegalCopyright",
+        "Copyright © 清风输入法 (WindInput) 及 TypeInput 贡献者",
+    );
     res.set("InternalName", "wind_panel");
     res.set("OriginalFilename", "wind_panel.exe");
     res.set("ProductVersion", &app_version);

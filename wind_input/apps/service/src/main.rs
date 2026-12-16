@@ -30,10 +30,10 @@ mod mcp_server;
 mod phrase_cli;
 mod restart_cli;
 mod schema_cli;
-mod theme_cli;
-mod ui_cli;
 #[cfg(windows)]
 mod system_cli;
+mod theme_cli;
+mod ui_cli;
 
 /// 顶层 CLI 总览（`wind_input help`）。主动请求的帮助走 stdout（可管道/重定向），
 /// 与 `--version` 一致；各子命令的详细用法见 `wind_input <子命令> help`。
@@ -1046,5 +1046,3 @@ fn set_dpi_awareness() {
 fn set_dpi_awareness() {
     // 非 Windows 平台无需设置
 }
-
-

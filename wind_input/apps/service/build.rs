@@ -80,7 +80,10 @@ fn main() {
 
     let mut res = winresource::WindowsResource::new();
     if let Ok(rc_path) = std::env::var("RC") {
-        if let Some(dir) = std::path::Path::new(&rc_path).parent().and_then(|p| p.to_str()) {
+        if let Some(dir) = std::path::Path::new(&rc_path)
+            .parent()
+            .and_then(|p| p.to_str())
+        {
             res.set_toolkit_path(dir);
         }
     }
@@ -90,7 +93,10 @@ fn main() {
     res.set("FileDescription", "TypeInput 服务");
     res.set("InternalName", "wind_input");
     res.set("OriginalFilename", original_filename);
-    res.set("LegalCopyright", "Copyright © 清风输入法 (WindInput) 及 TypeInput 贡献者");
+    res.set(
+        "LegalCopyright",
+        "Copyright © 清风输入法 (WindInput) 及 TypeInput 贡献者",
+    );
     res.set("ProductVersion", &ver_str);
     res.set("FileVersion", &ver_str);
     res.set_version_info(winresource::VersionInfo::FILEVERSION, ver_u64);

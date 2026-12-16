@@ -315,7 +315,10 @@ impl RerankService {
             .clone()
     }
 
-    pub fn update_config<F: FnOnce(&mut RerankConfig)>(&self, f: F) -> anyhow::Result<RerankConfig> {
+    pub fn update_config<F: FnOnce(&mut RerankConfig)>(
+        &self,
+        f: F,
+    ) -> anyhow::Result<RerankConfig> {
         let cfg = {
             let mut s = self.shared.lock().unwrap_or_else(|e| e.into_inner());
             f(&mut s.cfg);
@@ -391,10 +394,7 @@ impl RerankService {
         }
         let (req_id, timeout, left_context, max_cands) = {
             let mut s = self.shared.lock().unwrap_or_else(|e| e.into_inner());
-            if !s.cfg.enabled
-                || syllables.len() < s.cfg.min_syllables
-                || !s.cfg.assets_ready()
-            {
+            if !s.cfg.enabled || syllables.len() < s.cfg.min_syllables || !s.cfg.assets_ready() {
                 return None;
             }
             if s.last_commit_at
@@ -446,7 +446,10 @@ impl RerankService {
             Err(_) => {
                 let mut s = self.shared.lock().unwrap_or_else(|e| e.into_inner());
                 s.timeout_count += 1;
-                debug!("Transformer 重排超过 {}ms 超时，兜底直通首选", timeout.as_millis());
+                debug!(
+                    "Transformer 重排超过 {}ms 超时，兜底直通首选",
+                    timeout.as_millis()
+                );
                 None
             }
         }
@@ -609,7 +612,8 @@ fn run_manager_loop(shared: Arc<Mutex<SharedState>>, job_rx: mpsc::Receiver<Work
                     if w.model_loaded {
                         continue;
                     }
-                    if w.send_json(&serde_json::json!({ "op": "warmup", "req_id": 0 })).is_ok()
+                    if w.send_json(&serde_json::json!({ "op": "warmup", "req_id": 0 }))
+                        .is_ok()
                         && let Ok(rep) = w.reply_rx.recv_timeout(Duration::from_secs(15))
                     {
                         let loaded = rep.ok && rep.ready.unwrap_or(false);

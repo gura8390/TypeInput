@@ -91,7 +91,8 @@ struct LlamaApi {
     llama_model_free: unsafe extern "C" fn(Handle),
     llama_model_get_vocab: unsafe extern "C" fn(Handle) -> Handle,
     llama_vocab_n_tokens: unsafe extern "C" fn(Handle) -> i32,
-    llama_tokenize: unsafe extern "C" fn(Handle, *const c_char, i32, *mut i32, i32, bool, bool) -> i32,
+    llama_tokenize:
+        unsafe extern "C" fn(Handle, *const c_char, i32, *mut i32, i32, bool, bool) -> i32,
     llama_context_default_params: unsafe extern "C" fn() -> ContextParams,
     llama_init_from_model: unsafe extern "C" fn(Handle, ContextParams) -> Handle,
     llama_free: unsafe extern "C" fn(Handle),
@@ -194,8 +195,16 @@ impl Drop for LlamaScorer {
 
 impl LlamaScorer {
     pub fn load(dll_dir: &Path, model_path: &Path, threads: i32) -> Result<Self> {
-        ensure!(dll_dir.is_dir(), "llama 运行库目录不存在: {}", dll_dir.display());
-        ensure!(model_path.is_file(), "GGUF 模型文件不存在: {}", model_path.display());
+        ensure!(
+            dll_dir.is_dir(),
+            "llama 运行库目录不存在: {}",
+            dll_dir.display()
+        );
+        ensure!(
+            model_path.is_file(),
+            "GGUF 模型文件不存在: {}",
+            model_path.display()
+        );
 
         let api = unsafe { LlamaApi::load(dll_dir)? };
 
@@ -318,7 +327,10 @@ impl LlamaScorer {
             "token id 越界: {target_token}"
         );
         let ptr = unsafe { (self.api.llama_get_logits_ith)(self.ctx, batch_idx) };
-        ensure!(!ptr.is_null(), "llama_get_logits_ith({batch_idx}) 返回空指针");
+        ensure!(
+            !ptr.is_null(),
+            "llama_get_logits_ith({batch_idx}) 返回空指针"
+        );
         let logits = unsafe { std::slice::from_raw_parts(ptr, self.n_vocab) };
         Ok(log_softmax_at(logits, target_token as usize))
     }

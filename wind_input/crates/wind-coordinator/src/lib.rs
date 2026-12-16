@@ -78,13 +78,13 @@ pub(crate) mod key_resolver;
 pub mod layout;
 pub mod leading_reading;
 pub mod mode_completion;
-pub mod rerank;
 pub mod pipeline;
 pub(crate) mod postprocess;
 pub(crate) mod preedit_cursor;
 pub mod process_memory;
 mod quick_eval;
 pub(crate) mod quick_history;
+pub mod rerank;
 /// 方案附加词库的列表与开关（桌面设置页 RPC 与移动端门面共用），见模块文档。
 pub mod schema_dicts_api;
 pub(crate) mod schema_residency;

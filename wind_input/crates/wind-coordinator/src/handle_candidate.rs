@@ -2720,7 +2720,10 @@ impl Coordinator {
             None => {
                 let mut cand = state.candidates[gi].clone();
                 // 整句盲打确认首选（gi == 0 且无前置分段）时，在 commit 出口接入外置 Transformer 重排。
-                if gi == 0 && state.committed_segs.is_empty() && !state.preedit_split_body.is_empty() {
+                if gi == 0
+                    && state.committed_segs.is_empty()
+                    && !state.preedit_split_body.is_empty()
+                {
                     let syllables: Vec<String> = state
                         .preedit_split_body
                         .split(|c: char| c == '\'' || c.is_whitespace())
@@ -2794,7 +2797,10 @@ impl Coordinator {
             None => {
                 let mut cand = state.candidates[gi].clone();
                 // 整句盲打确认首选（gi == 0 且无前置分段）时，在 commit 出口接入外置 Transformer 重排。
-                if gi == 0 && state.committed_segs.is_empty() && !state.preedit_split_body.is_empty() {
+                if gi == 0
+                    && state.committed_segs.is_empty()
+                    && !state.preedit_split_body.is_empty()
+                {
                     let syllables: Vec<String> = state
                         .preedit_split_body
                         .split(|c: char| c == '\'' || c.is_whitespace())
