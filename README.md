@@ -18,7 +18,7 @@
 
 ### 1. 留壳砍肉（极简 Windows 底座）
 - **保留并改造 `wind_tsf`（C++ TSF 外壳）**：沿用上游经过大量 Win10/11 宿主验证的 COM/TSF/AppContainer 兼容层，不重造 TSF 轮子；产品名、语言栏提示、关于信息与版本资源统一为 TypeInput。
-- **大幅裁剪非核心生态**：移除 Linux / macOS / 移动端 / WASM 平台代码、云同步与局域网同步（`wind-sync` / `wind-lan` / `apps/sync`）、扩展程序宿主（`extension_host`）、五笔/笔画/码表方案及动画皮肤；移除上游自带的 n-gram 语法模型（`wanxiang-mini.gram` 及 `octagram/gramdb` 解析链）与联想“下一词表”模型（`data/assoc/assoc_bigram.txt`），不再携带任何 n-gram 语言模型。
+- **大幅裁剪非核心生态**：移除 Linux / macOS / 移动端 / WASM 平台代码、云同步与局域网同步（`wind-sync` / `wind-lan` / `apps/sync`）、扩展程序宿主（`extension_host`）、五笔/笔画/码表方案及动画皮肤；移除上游自带的 n-gram 语法模型（`wanxiang-mini.gram` 及 `octagram/gramdb` 解析链）与联想“下一词表”模型（`data/assoc/assoc_bigram.txt`），不再携带任何 n-gram 语言模型；升级安装时会清理旧版本遗留的 `data/assoc` 与 `data/schemas/pinyin/grammar` 文件。
 - **开箱极简配置**：默认采用 **小鹤双拼（`shuangpin`）+ 白霜拼音词库（`rime-frost`）+ 原生扁平无动效主题（`msime`）**，关闭强制内存锁定（`dict_cache_policy = "off"`），空闲 CPU 保持 **0%**。
 - **便携隔离与防复活卸载**：支持目录内 `portable_mode` 便携模式（不污染 `%APPDATA%`）；卸载脚本先写入 `.ime_disabled` 守卫再注销 TSF 与停服，杜绝已注入旧宿主进程把后台服务重新拉起；登录自启动仅通过 Windows 启动文件夹快捷方式（`.lnk`）管理，不写注册表。
 - **无悬浮窗设计**：精简版停用常驻悬浮工具栏，中英切换、标点、全半角、简繁转换、软键盘与设置入口统一收进右下角输入法图标的右键菜单；安装后自动把 TypeInput 置于中文输入法列表首位并设为默认输入法覆盖项。

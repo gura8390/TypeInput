@@ -59,6 +59,13 @@ const STARTUP_LNK_NAME: &str = "TypeInput.lnk";
 const LEGACY_STARTUP_LNK_NAME: &str = "清风输入法.lnk";
 /// 旧版本开始菜单文件夹名；升级/卸载时清理。
 const LEGACY_START_MENU_FOLDER: &str = "清风输入法";
+/// 精简版已移除的 n-gram 模型与联想下一词表文件；升级安装时清理旧版本遗留。
+const OBSOLETE_DATA_FILES: &[&str] = &[
+    r"data\assoc\assoc_bigram.txt",
+    r"data\schemas\pinyin\grammar\wanxiang-mini.gram",
+];
+/// 上述文件所在的数据目录；仅在清空后删除，避免误删用户自行放置的文件。
+const OBSOLETE_DATA_DIRS: &[&str] = &[r"data\assoc", r"data\schemas\pinyin\grammar"];
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
 const ID_EDIT_DIR: isize = 101;
@@ -825,6 +832,14 @@ fn perform_install<F: Fn(&str)>(
             "卸载并停止输入法.bat",
         ],
     )?;
+
+    // 精简版不再携带 n-gram 模型与联想下一词表，清理旧版本保留在新载荷之外的遗留文件。
+    for rel in OBSOLETE_DATA_FILES {
+        let _ = std::fs::remove_file(install_dir.join(rel));
+    }
+    for rel in OBSOLETE_DATA_DIRS {
+        let _ = std::fs::remove_dir(install_dir.join(rel));
+    }
 
     // 复制自身为标准卸载程序 Uninstall.exe
     let self_exe = std::env::current_exe()?;
