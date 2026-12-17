@@ -1,4 +1,4 @@
-//! 候选布局（竖排 / 横排）的唯一决策点。设计见 `docs/design/mode-candidate-layout.md`。
+//! 候选布局（竖排 / 横排）的唯一决策点。设计见 `docs/archive/design/mode-candidate-layout.md`。
 //!
 //! 「横排时文字怎么排」（旋转 90° / 文字竖排）是方案属性，取值在 [`crate::schema_scope`]；
 //! 本模块只在最后 [`Orientation::normalized`] 那一步把两根轴合起来。

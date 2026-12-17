@@ -1,10 +1,17 @@
-﻿$ErrorActionPreference = 'Stop'
-$DistDir = 'D:\codex\WindInput\dist'
+$ErrorActionPreference = 'Stop'
+$DistDir = Join-Path (Split-Path $PSScriptRoot -Parent) 'dist'
 $ExePath = Join-Path $DistDir 'wind_input.exe'
 $PortableMarker = Join-Path $DistDir 'portable_mode'
 $Port = 17329
 $McpUrl = "http://127.0.0.1:$Port/mcp"
 $HealthUrl = "http://127.0.0.1:$Port/health"
+$Token = $env:WIND_MCP_TOKEN
+if (-not $Token) {
+    $tokenFile = Join-Path $DistDir 'localdata\mcp_token'
+    if (Test-Path -LiteralPath $tokenFile) {
+        $Token = (Get-Content -LiteralPath $tokenFile -Raw).Trim()
+    }
+}
 
 if (-not (Test-Path -LiteralPath $PortableMarker)) {
     New-Item -ItemType File -Path $PortableMarker -Force | Out-Null
@@ -14,7 +21,8 @@ function Invoke-Mcp {
     param([string]$Method, [hashtable]$Params = @{}, [int]$Id = 1)
     $payload = @{ jsonrpc = '2.0'; id = $Id; method = $Method; params = $Params } | ConvertTo-Json -Depth 10 -Compress
     $bytes = [System.Text.Encoding]::UTF8.GetBytes($payload)
-    $resp = Invoke-WebRequest -Uri $McpUrl -Method Post -ContentType 'application/json; charset=utf-8' -Body $bytes -UseBasicParsing
+    $headers = if ($Token) { @{ Authorization = "Bearer $Token" } } else { @{} }
+    $resp = Invoke-WebRequest -Uri $McpUrl -Method Post -ContentType 'application/json; charset=utf-8' -Body $bytes -Headers $headers -UseBasicParsing
     return ($resp.Content | ConvertFrom-Json)
 }
 
@@ -120,7 +128,7 @@ try {
     Write-Host "  主服务 wind_input 专用内存=${mainMem} MB | 外置 worker 专用内存=${workerMem} MB (120s 闲置后自动释放归 0)"
 
     Write-Host '[9] 安全退出测试 (ime_shutdown，应连带退出 worker)...'
-    $shut = Invoke-Mcp -Method 'tools/call' -Params @{ name = 'ime_shutdown'; arguments = @{} } -Id 10
+    $shut = Invoke-Mcp -Method 'tools/call' -Params @{ name = 'ime_shutdown'; arguments = @{ confirm = $true } } -Id 10
     if (-not $proc.WaitForExit(5000)) { throw '主服务未在 5 秒内优雅退出' }
     Start-Sleep -Milliseconds 500
     $remWorker = Get-Process -Name 'wind_rerank_worker' -ErrorAction SilentlyContinue

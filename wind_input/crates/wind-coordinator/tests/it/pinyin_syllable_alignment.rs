@@ -3,7 +3,7 @@
 //! wdat key 是扁平码，前缀匹配发生在字符域，`shen` 会召回 `sheng` 的字（绕过模糊音开关
 //! 白送 `en→eng`，还按 top-k 挤掉本音节低频字）。判据位取 `completed_len`（已成音节的字节长度）：
 //! 不成音节的输入（`fe`）`completed_len == 0` 全放行，残码（`shenm`）落在残码之前、补全照常。
-//! 背景与已接受的代价见 docs/architecture/candidate-sorting-rules.md 的「词库层前缀判据」。
+//! 背景与已接受的代价见 docs/archive/architecture/candidate-sorting-rules.md 的「词库层前缀判据」。
 //!
 //! 与相邻两个文件分工（任一调整都不该动另两个）：本文件管「哪个音节」（补全是否停在音节边界）；
 //! `pinyin_completion_recall_gate` 管「几个音节」（超音节候选进不进列表）；

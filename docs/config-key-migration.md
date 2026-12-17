@@ -14,7 +14,7 @@
 
 移除的旧顶级：`hotkeys`(→keys) · `pinyin`(→schema.pinyin) · `features`(拆解：stats 升顶级 / s2t·cmdbar→input / 模式三件套→schema) ·
 `general`(→input.default) · `dict`(→input.phrase) · `compat`(唯一字段 `host_render_processes` 已迁入 `compat.toml` 的
-`AppCompatRule::host_render`，与按进程名匹配的其余兼容规则同库，详见 `docs/redesign/host-render-windows-port.md` §11.7)。
+`AppCompatRule::host_render`，与按进程名匹配的其余兼容规则同库，详见 `docs/archive/redesign/host-render-windows-port.md` §11.7)。
 
 ---
 

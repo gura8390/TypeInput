@@ -94,7 +94,7 @@ pub(crate) struct ConfigBundle {
     pub(crate) space_custom_cols: u8,
     /// 分层按键配置的解析器（当前只收全局 `keys.key_actions` 的预编译引导键表）。
     ///
-    /// 放在本 crate 的理由同 `session_keys`。设计见 `docs/design/key-resolver-unification.md`。
+    /// 放在本 crate 的理由同 `session_keys`。设计见 `docs/archive/design/key-resolver-unification.md`。
     pub(crate) key_resolver: crate::key_resolver::KeyResolver,
     /// 所有方案 `[session_actions]` 里绑过的键 VK（并集，已滤显式 `none`）。
     ///
@@ -114,7 +114,7 @@ pub(crate) struct ConfigBundle {
 ///
 /// 枚举源是 `available`，overlay 方案（`hidden = true`）不在内，这是自洽的：进特殊模式不动
 /// 活跃方案，overlay 的 `[key_actions]` 没有消费路径。将来要支持它，枚举源与消费路径两处都得改。
-/// 见 `docs/design/key-resolver-unification.md` §8。
+/// 见 `docs/archive/design/key-resolver-unification.md` §8。
 pub(crate) fn schema_bound_modifier_vks(mgr: &EngineManager) -> std::collections::BTreeSet<u32> {
     mgr.all_key_action_keys()
         .iter()

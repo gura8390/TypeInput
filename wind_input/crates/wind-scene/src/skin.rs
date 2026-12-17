@@ -1,5 +1,5 @@
 //! 异形皮肤的纯算法：多段切片的轴映射、源图按倍率重采样（面积平均）、窗体合成。
-//! 设计见 `docs/design/theme-skin-animation.md` §3.2、§5。
+//! 设计见 `docs/archive/design/theme-skin-animation.md` §3.2、§5。
 //!
 //! 流程：源图（未预乘 RGBA）→ [`resample`] 按倍率缩成「图集」（预乘 RGBA）→ 每轴
 //! [`map_axis`] 得到目标像素 → 图集坐标的采样表 → [`compose`] 双线性合成目标位图。

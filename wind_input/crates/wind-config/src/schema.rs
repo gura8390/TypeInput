@@ -19,44 +19,44 @@ pub struct Schema {
     pub dictionaries: Vec<DictSpec>,
     /// 扩展词库的**发现目录**（`[[dictionary_dirs]]`）：目录里的词库文件在读方案时自动登记为
     /// 扩展库（默认关，由用户在「方案设置 → 扩展词库」里开），不必改方案文件。
-    /// 注入发生在 `EngineManager::read_schema`，见 docs/design/schema-dict-discovery.md。
+    /// 注入发生在 `EngineManager::read_schema`，见 docs/archive/design/schema-dict-discovery.md。
     #[serde(default)]
     pub dictionary_dirs: Vec<DictDirSpec>,
     /// 方案级词库权重归一化（`[weight_spec]`）。`None` = 不归一化（默认）。
     ///
     /// 方案级而非按词库：全方案共用一个单调映射才能保住库间相对顺序。主要给 Rime 生态导入的
     /// 未归一化词频方案用；本仓自产方案不配，拼音方案不要配（拼音若干阈值按原始权重标定，归一化
-    /// 后会静默失效）。依据见 `docs/design/dict-weight-normalization.md`。参数由
+    /// 后会静默失效）。依据见 `docs/archive/design/dict-weight-normalization.md`。参数由
     /// `wind_input dict weight-check` 算出。
     #[serde(default)]
     pub weight_spec: Option<WeightSpec>,
     #[serde(default)]
     pub encoder: Option<EncoderSpec>,
     /// 方案级按键功能表（`[key_actions]`）：按键名 → 动词。与引擎类型无关，故与 `[engine]` 平级。
-    /// 值域见 [`crate::BoundAction`] 与 `docs/design/schema-key-actions.md`。
+    /// 值域见 [`crate::BoundAction`] 与 `docs/archive/design/schema-key-actions.md`。
     ///
     /// 逐键合并：`merge_toml` 表达不了删除，「本方案禁用某个全局绑定」须写显式 `"none"`。
     #[serde(default)]
     pub key_actions: std::collections::BTreeMap<String, String>,
     /// 方案级会话态按键表（`[session_actions]`）：按键名 → 动词，只在有会话时生效（与
-    /// [`Self::key_actions`] 到达条件不同，见 `docs/design/session-key-actions.md` §2）。
+    /// [`Self::key_actions`] 到达条件不同，见 `docs/archive/design/session-key-actions.md` §2）。
     /// 值域见 [`crate::SessionAction`]。逐键合并，禁用全局绑定须写显式 `"none"`。
     ///
     /// 本表参与可达性并集：所有方案绑过的键都让 TSF 转发，其中可打印符号键带 `FORWARD_ONLY`，
-    /// 无会话时必须放行给下游（见 `docs/design/key-resolver-unification.md` §8 注意点 5）。
+    /// 无会话时必须放行给下游（见 `docs/archive/design/key-resolver-unification.md` §8 注意点 5）。
     #[serde(default)]
     pub session_actions: std::collections::BTreeMap<String, String>,
     /// overlay 激活面（`[overlay]`）：本方案被引导键/直达热键叠加激活时的呈现配置。
     ///
     /// 段存在即声明「我是 overlay 方案」，也是 `EngineManager::overlay_modes` 的枚举依据。
     /// 不能复用 `[schema] hidden`：那是展示属性，这是行为属性，两者互不蕴含。
-    /// 见 `docs/redesign/overlay-mode-config.md`。
+    /// 见 `docs/archive/redesign/overlay-mode-config.md`。
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub overlay: Option<OverlaySpec>,
     /// 方案级标点（`[punct]` 段）：标点态意图 `mode` + 自定义映射表 `custom_mappings`。
     ///
     /// `mode` 与 [`Self::candidate`] 共用「代际感知覆盖」：方案意图是默认值，本方案期间手动
-    /// `toggle_punct` 胜出，切走再切回后失效（见 `docs/design/schema-scoped-behavior.md` §2、§4）。
+    /// `toggle_punct` 胜出，切走再切回后失效（见 `docs/archive/design/schema-scoped-behavior.md` §2、§4）。
     /// 两个字段的作用域不同，对照表在 [`PunctSpec`] 上。`smart_after_digit` 等属全局，别塞进来。
     #[serde(default)]
     pub punct: PunctSpec,
@@ -138,7 +138,7 @@ pub struct SchemaInfo {
 ///
 /// 往上调必须同步扩 C++ 侧 `CLangBarItemButton::_inputTypeLabel` 的缓冲（`wcscpy_s` 超长会
 /// 终止宿主进程）。单位是显示宽度而非字符数，双汉字标签才会截回首字。依据见
-/// `docs/design/mode-icon-label-config.md` 第三节。
+/// `docs/archive/design/mode-icon-label-config.md` 第三节。
 pub const ICON_LABEL_MAX_WIDTH: usize = 2;
 
 /// 图标主字的统一截断口径：去首尾空白后，取显示宽度不超过 [`ICON_LABEL_MAX_WIDTH`] 的前缀。
@@ -212,7 +212,7 @@ impl ChaiziSpec {
 }
 
 /// `[engine.aux_code].files` 里「引用一个码表方案」的条目前缀：`"schema:wubi86"`。
-/// 其余条目是码表文件路径（相对 schemas 目录）。见 `docs/design/aux-code-schema-source.md` §3。
+/// 其余条目是码表文件路径（相对 schemas 目录）。见 `docs/archive/design/aux-code-schema-source.md` §3。
 pub const AUX_SCHEMA_SOURCE_PREFIX: &str = "schema:";
 
 /// 辅助码方案段（`[engine.aux_code]`）：方案作者的码表基线 + 行为 tri-state 覆盖。
@@ -245,13 +245,13 @@ pub struct AuxCodeSpec {
     pub max_phrase_len: Option<usize>,
     /// 本方案是否开直接辅助码（任一音节后 1～2 位自动当该字辅码，**仅双拼**）。`None` = 回落全局
     /// `[schema.pinyin.aux_code].direct`。只在 `enabled` 也生效时起作用；全拼方案写了
-    /// `true` 不生效、日志告警一次。见 `docs/design/aux-code-direct.md` §7。
+    /// `true` 不生效、日志告警一次。见 `docs/archive/design/aux-code-direct.md` §7。
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub direct: Option<bool>,
     /// 本方案直接辅助码的风格：`Some(true)` 连续（任一音节后可打辅码，适合长句），`Some(false)`
     /// 串尾（只在整串末尾敲 1～2 位、词组任一字命中，适合单次打词组）。`None` = 回落全局
     /// `[schema.pinyin.aux_code].continuous`（默认 `true`）。只在 `direct` 生效时起作用。
-    /// 见 `docs/design/aux-code-continuous.md` §5.4。
+    /// 见 `docs/archive/design/aux-code-continuous.md` §5.4。
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub continuous: Option<bool>,
     /// 内部项（不进设置页、无全局键）：编码栏里辅码前插的分隔符，连续辅助码的辅码候选
@@ -279,7 +279,7 @@ pub struct CodeTableSpec {
     /// 最大码长（0=未设置，构建时回退 4）
     #[serde(default)]
     pub max_code_length: usize,
-    /// 基础排序："weight"（默认）/ "natural"（字根序/inner_order）。见 docs/redesign/frequency.md。
+    /// 基础排序："weight"（默认）/ "natural"（字根序/inner_order）。见 docs/archive/redesign/frequency.md。
     #[serde(default)]
     pub base_sort: String,
     /// 输入码字符集，如 "a-x" / "a-x/" / "a-z0-9"。空=回退全局/默认（`a-z`）。
@@ -291,7 +291,7 @@ pub struct CodeTableSpec {
     #[serde(default)]
     pub leading_chars: String,
     /// 整句输入：超过 `max_code_length` 的串自动切分成多个编码单元并组句。
-    /// 设计与判据见 `docs/design/codetable-sentence-input.md`。
+    /// 设计与判据见 `docs/archive/design/codetable-sentence-input.md`。
     ///
     /// 引擎固定参数而非行为 tri-state：能不能整句取决于码表的编码结构，由方案作者声明，默认 `false`。
     ///
@@ -300,7 +300,7 @@ pub struct CodeTableSpec {
     #[serde(default)]
     pub sentence_input: bool,
     /// 逆切分：恰好 `max_code_length` 长的串若空码，切成前后两段各查词典并拼成组合候选。
-    /// 设计见 `docs/design/codetable-split-input.md`。引擎固定参数（同 `sentence_input`），默认
+    /// 设计见 `docs/archive/design/codetable-split-input.md`。引擎固定参数（同 `sentence_input`），默认
     /// `false`，不限定方案类型。
     ///
     /// 与 `sentence_input` 占不同区间（`==` vs `>` 码长），可同开；但同开时顶码让位，逆切分的

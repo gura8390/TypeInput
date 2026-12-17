@@ -1,6 +1,6 @@
 //! 混合简拼：同一串里混用声母与完整音节（`nhao` = n + hao、`nih` = ni + h）。
 //!
-//! 设计文档：`docs/design/pinyin-mixed-abbrev.md`。
+//! 设计文档：`docs/archive/design/pinyin-mixed-abbrev.md`。
 //!
 //! 只产「模式」不产「切分」（文档 §4.5 方案 D）：
 //!

@@ -760,7 +760,7 @@ function Sync-LocalVersionFile ([string]$newVersion) {
 # sign-draft: 拉 CI 产物 → 本机签名 → 回传草稿 Release
 # ============================================================
 # 发布链路的收尾。CI 建立不了云签名会话(要二次验证、会话只活 2 小时、需要本地客户端
-# 进程,托管 runner 上做不到 —— 见 docs\design\code-signing.md 第 3 节),所以
+# 进程,托管 runner 上做不到 —— 见 docs\archive\design\code-signing.md 第 3 节),所以
 # release.yml 产出的 Windows 包必然未签名,草稿 Release 正文顶着一条未签名横幅。
 #
 # 本命令补上那一步,且【本机一行代码都不编译】—— 构建环境只有 CI 一套,避免本机与

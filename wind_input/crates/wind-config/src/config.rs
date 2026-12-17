@@ -1,9 +1,9 @@
 //! 配置系统：四层合并（代码默认值 L1、系统配置 L2、定制版配置 L2.5、用户配置 L3）
 //!
 //! 配置文件为 TOML 格式，四层合并：默认值 → data/config.toml → data_custom/config.toml
-//! → %APPDATA%/WindInput/config.toml。L2.5 见 `docs/design/data-custom-layer.md`。
+//! → %APPDATA%/WindInput/config.toml。L2.5 见 `docs/archive/design/data-custom-layer.md`。
 //!
-//! 顶级域按「正交大类」划分（见 docs/architecture/config-design-rules.md / docs/config-key-migration.md）：
+//! 顶级域按「正交大类」划分（见 docs/archive/architecture/config-design-rules.md / docs/config-key-migration.md）：
 //! schema(方案+pinyin+模式) / input(输入行为，含 default 启动默认 / phrase 短语) /
 //! keys(全部按键) / ui(外观) / stats(统计) / debug。
 //!
@@ -152,7 +152,7 @@ const RETIRED_KEYS: &[&[&str]] = &[
     &["ui", "tooltip", "pinyin_max_readings"],
     &["ui", "tooltip", "chaizi_enabled"],
     &["ui", "tooltip", "debug_enabled"],
-    // 反查模式改造（docs/design/codetable-reverse-mode.md §9）：总开关去掉、「含未启用扩展词库」挪成
+    // 反查模式改造（docs/archive/design/codetable-reverse-mode.md §9）：总开关去掉、「含未启用扩展词库」挪成
     // `input.reverse.lookup_disabled_dicts`。不做值迁移：两键从未随发布版到用户手里。
     &["input", "reverse", "enabled"],
     &["schema", "codetable", "lookup_disabled_dicts"],
@@ -160,7 +160,7 @@ const RETIRED_KEYS: &[&[&str]] = &[
     // [`Config::migrate_comment_max_chars_value`] 的结果落盘、再清。旧键常驻会让设置页改回 0 后
     // 下次 load 又被旧键补回原值。
     &["ui", "candidate", "comment_max_chars"],
-    // 候选注释重构（docs/design/candidate-comment-templates.md）：注释模板、开关与三个编码来源
+    // 候选注释重构（docs/archive/design/candidate-comment-templates.md）：注释模板、开关与三个编码来源
     // 并入 `[ui.comment]`。不做值迁移，破坏性变更登记在 docs/config-key-migration.md。
     // `schema.mix_modes[]` 条目里的同名键是数组元素、无法按路径列出，留在原处无人读取。
     &["ui", "candidate", "comment_enabled"],
@@ -181,7 +181,7 @@ const RETIRED_KEYS: &[&[&str]] = &[
     &["input", "temp_pinyin", "code_hint_source"],
     &["schema", "mix", "pinyin_code_hint"],
     // 按键级翻页溢出覆盖表，被翻页动作后缀取代（`page_prev:ignore` 这类写在 `keys.session_actions`
-    // 里，见 docs/design/keys-overflow-per-key.md）。不做值迁移，这里只把它从用户文件里清掉。
+    // 里，见 docs/archive/design/keys-overflow-per-key.md）。不做值迁移，这里只把它从用户文件里清掉。
     &["keys", "overflow", "page_key_overrides"],
 ];
 
@@ -611,7 +611,7 @@ pub struct Config {
     pub degradation: ConfigDegradation,
     /// 用户层里残留的类型级全局设置（`schema.codetable` / `pinyin` / `mix` / `english` 四段，
     /// 键为段名）。这四段不再从用户层生效，由 `EngineManager` 搬进各方案的设置后清掉；
-    /// 非空表示还没搬。不是配置键。见 `docs/design/scheme-settings-flatten.md` §4.2。
+    /// 非空表示还没搬。不是配置键。见 `docs/archive/design/scheme-settings-flatten.md` §4.2。
     #[serde(skip)]
     pub legacy_type_settings: toml::Table,
     #[serde(default)]
@@ -695,7 +695,7 @@ pub struct SchemaConfig {
     ///   30 分钟没用的方案引擎自动卸载。
     ///
     /// 一个布尔同时管预热与淘汰：拆开会出现「不预热但永不卸载」这类无意义组合
-    /// （`docs/design/memory-footprint.md` §5）。卸载时限与节拍不进配置（R1：程序能定）。
+    /// （`docs/archive/design/memory-footprint.md` §5）。卸载时限与节拍不进配置（R1：程序能定）。
     #[serde(default)]
     pub keep_all_loaded: bool,
     /// 词库缓存策略（默认 `"lock"`）：词库、反查索引、注释等只读缓存文件映射后怎么处理。
@@ -730,7 +730,7 @@ pub struct SchemaConfig {
     #[serde(default)]
     pub frequency: FrequencyGlobal,
     /// 已废弃：特殊模式的实例集合改由带 `[overlay]` 段的已安装方案定义
-    /// （`EngineManager::overlay_modes`），见 `docs/redesign/overlay-mode-config.md`。
+    /// （`EngineManager::overlay_modes`），见 `docs/archive/redesign/overlay-mode-config.md`。
     ///
     /// 字段保留只为读出残留值以便告警（[`Config::warn_legacy_special_modes`]），删掉的话 serde 会
     /// 静默丢弃这一段。不参与任何行为，也不再写出（`skip_serializing_if`）。
@@ -788,7 +788,7 @@ pub struct FrequencyGlobal {
 ///
 /// 判据是字面相同：不用 `is_exact_code`（`he'll` 的 code 也是 `hell`），不忽略大小写（打 `usa`
 /// 时词库只有 `USA`，不产原文候选，想要小写仍可回车上屏原码）。口径与精确去重一致，见
-/// `docs/design/schema-scoped-behavior.md` 的 `wants_raw_candidate` 一节。
+/// `docs/archive/design/schema-scoped-behavior.md` 的 `wants_raw_candidate` 一节。
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Default, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub enum RawCandidateMode {
@@ -1094,7 +1094,7 @@ pub struct PinyinGlobalConfig {
     /// 不写回本项（临时态，见 `State::single_char_override`）。
     #[serde(default)]
     pub single_char: bool,
-    /// 拼音调频（衰减参数；全局唯一，按引擎分——见 docs/redesign/schema-config-layering.md §3.4）。
+    /// 拼音调频（衰减参数；全局唯一，按引擎分——见 docs/archive/redesign/schema-config-layering.md §3.4）。
     #[serde(default)]
     pub frequency: PinyinFrequency,
     /// 拼音自动造词（全局唯一）。
@@ -1179,8 +1179,8 @@ pub struct AuxCodeGlobal {
     #[serde(default)]
     pub max_phrase_len: usize,
     /// 直接辅助码（仅双拼）：不按引导键，任一音节后直接敲 1～2 位形码当该字的辅码，长句中间也可以
-    /// （`gokqk` → 国情；`docs/design/aux-code-continuous.md`）。串尾末字 1 位照旧提前
-    /// （`docs/design/aux-code-direct.md`）。默认 `false`。
+    /// （`gokqk` → 国情；`docs/archive/design/aux-code-continuous.md`）。串尾末字 1 位照旧提前
+    /// （`docs/archive/design/aux-code-direct.md`）。默认 `false`。
     ///
     /// 只在 [`Self::enabled`] 也开时起作用。它改变了字母的语义，故默认关。全拼方案写了也不生效
     /// （`lim` 既可能是 li+m 也可能是简拼），见 `EngineManager::aux_code_settings_of`。
@@ -1188,7 +1188,7 @@ pub struct AuxCodeGlobal {
     pub direct: bool,
     /// 直接辅助码的风格（仅 `direct` 生效时有意义）：`true` = 连续（辅码可打在任一音节后，适合长句），
     /// `false` = 串尾（只在整串末尾敲 1～2 位，词组任一字命中，适合单次打词组）。默认 `true`。
-    /// 见 `docs/design/aux-code-continuous.md` §5.4。
+    /// 见 `docs/archive/design/aux-code-continuous.md` §5.4。
     #[serde(default = "default_true")]
     pub continuous: bool,
 }
@@ -1378,7 +1378,7 @@ pub enum BoundAction {
     /// 切到指定方案，再按回到来源（携带目标方案 id）。
     ///
     /// 往返语义由运行时来源兜底，不要求目标方案配对称的绑定。
-    /// 见 docs/design/schema-key-actions.md §5。
+    /// 见 docs/archive/design/schema-key-actions.md §5。
     ToggleSchema(String),
     /// 切到指定方案，单向（携带目标方案 id）。原 `keys.schema_hotkeys` 的语义。
     ///
@@ -1451,7 +1451,7 @@ impl BoundAction {
     /// | `toggle_mode` / `switch_engine` / `toggle_schema:*` / `switch_schema:*` | 是 | 正是用来离开/返回英文态的 |
     /// | `toggle_punct` / `toggle_s2t` / `toggle_t2s` / `take_screenshot` … | 否 | 本就只在中文态有意义 |
     ///
-    /// 与「键有没有字符」是正交的两问，见 docs/design/schema-key-actions.md §4.1。
+    /// 与「键有没有字符」是正交的两问，见 docs/archive/design/schema-key-actions.md §4.1。
     pub fn requires_modifier_key(&self) -> bool {
         match self {
             Self::ToggleSchema(_) | Self::SwitchSchema(_) => true,
@@ -1656,7 +1656,7 @@ impl CaretEnd {
 /// 与 [`BoundAction`] 是姊妹表，分野是触发态：那张管无输入会话时，本表管正在组合一段输入时。
 /// 必须是两张表：同一个键在两种态下本就是两个动作（Tab 有会话时翻页、无会话时是制表符）；
 /// 且边界与 C++ 侧的按键可达性区间重合（`_IsSessionKey` 功能键有会话时免费转发、可打印符号键须带
-/// `HOTKEY_POLICY_FORWARD_ONLY`、修饰键与 CapsLock 只有 keyup），见 docs/design/session-key-actions.md §3。
+/// `HOTKEY_POLICY_FORWARD_ONLY`、修饰键与 CapsLock 只有 keyup），见 docs/archive/design/session-key-actions.md §3。
 ///
 /// 判据是「有会话」不是「有候选」：`clear` 在打了码还没出候选时也要能用，且须与 C++ 的
 /// `hasComp || _hasCandidates` 同构。只在有候选时才有意义的动词由消费点自己判。
@@ -1760,7 +1760,7 @@ pub enum SessionAction {
 /// 辅助码触发键的「共键」参数：进不去辅助码时，这个键改做什么。
 ///
 /// 做成动词参数，而不是组合动词（`page_next_aux_code` 会先翻页再进入，名字随组合数相乘）或通用
-/// 降级链（`aux_code|page_next`，可表达的组合远多于有意义的，已在 `docs/design/key-resolver-unification.md`
+/// 降级链（`aux_code|page_next`，可表达的组合远多于有意义的，已在 `docs/archive/design/key-resolver-unification.md`
 /// §5 否决）。一组取值只对一个动词有意义 ⇒ 它是那个动词的参数。
 ///
 /// 顺序即优先级：`aux_code:page_next` = 先试辅助码，进不去才翻页。「进不去」复用 `enter_aux_code`
@@ -1872,7 +1872,7 @@ impl SessionAction {
     /// 该动作是否只在有候选时才有意义。
     ///
     /// 导航类在没有候选时无事可做，消费点据此放行按键；`cancel` 在打了码还没出候选时必须生效
-    /// （见 docs/design/session-key-actions.md §4）。判据挂在动作上而非三个消费点（主输入 / mix /
+    /// （见 docs/archive/design/session-key-actions.md §4）。判据挂在动作上而非三个消费点（主输入 / mix /
     /// 候选导航）各写一份。
     pub fn requires_candidates(&self) -> bool {
         // 注释态：只有翻转当前候选窗（`session`）依赖候选窗；改持久态随时可做。
@@ -2032,7 +2032,7 @@ pub struct CodetableGlobal {
     #[serde(default)]
     pub leading_chars: String,
     /// 通配输入（万能键）：组码时通配键代替恰好一个码元，候选显示完整编码；
-    /// 通配结果不自动上屏、不顶字、不清空。见 `docs/design/codetable-wildcard.md`。
+    /// 通配结果不自动上屏、不顶字、不清空。见 `docs/archive/design/codetable-wildcard.md`。
     #[serde(default)]
     pub wildcard: bool,
     /// 通配键：单个字面字符（字母或 ASCII 符号）。合法性见 [`parse_wildcard_key`]。
@@ -2308,7 +2308,7 @@ fn default_promote_prefix() -> String {
 }
 
 /// 码表自动造词（[schema.codetable.auto_phrase]），滑窗草稿层模型
-/// （`docs/design/auto-phrase-draft-layer.md`）。
+/// （`docs/archive/design/auto-phrase-draft-layer.md`）。
 ///
 /// 缓冲的是最近落屏的文本流（逐字打与选词组上屏都进流）。词走两跳才进用户词库：
 /// 1. 滑窗切出 `min_phrase_len..=max_phrase_len` 字的窗口 → 全部记进草稿层
@@ -2821,7 +2821,7 @@ impl HintScope {
 /// 各候选来源的开关与优先级不在这里，它们是 `mix_modes.members` 的成员（`quick_input.calc` /
 /// `.date` / `.number` / `.repeat` 与 `$primary_pinyin` / `english`），开关即增删、优先级即排序。
 /// 没有总开关：清空 `quick_mix` 的 `trigger_keys` 即禁用。旧的 `enable_english` 与 `force_vertical`
-/// 已在加载期迁移（后者迁到 [`MixModeConfig::candidate_layout`]，见 docs/design/mode-candidate-layout.md）。
+/// 已在加载期迁移（后者迁到 [`MixModeConfig::candidate_layout`]，见 docs/archive/design/mode-candidate-layout.md）。
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct QuickInputConfig {
     /// 计算器结果小数位数，默认 6
@@ -2852,7 +2852,7 @@ impl Default for QuickInputConfig {
 
 // ───────────────────────── 模式级显示属性（多模式共用）─────────────────────────
 
-/// 模式级候选布局意图（设计见 docs/design/mode-candidate-layout.md）。
+/// 模式级候选布局意图（设计见 docs/archive/design/mode-candidate-layout.md）。
 ///
 /// - `Follow`：跟随全局 `ui.candidate.layout`。
 /// - `Vertical` / `Horizontal`：进入该模式期间覆盖全局方向，退出自动回到全局。
@@ -3122,7 +3122,7 @@ fn default_mix_modes() -> Vec<MixModeConfig> {
         short_name: "快".to_string(),
         // 默认引导键刻意放在这里而非 keys.key_actions：`normalize` 会把它折算进 key_actions，默认值
         // 留在被折算的一侧，「清空」才能折算出空；写进 key_actions 的话清空与「从没配过」同形。
-        // 见 docs/design/schema-key-actions.md 五c。
+        // 见 docs/archive/design/schema-key-actions.md 五c。
         trigger_keys: vec!["semicolon".to_string()],
         members,
         // 默认强制竖排：快捷输入的候选是日期/算式结果等长文本，横排放不下。
@@ -3140,10 +3140,10 @@ fn default_mix_modes() -> Vec<MixModeConfig> {
 
 // `SpecialModeConfig` 已删除。特殊模式的实例集合改由带 `[overlay]` 段的已安装方案定义
 // （`EngineManager::overlay_modes`），引导键与直达热键落 `keys.key_actions`（`special:<方案id>`）。
-// 见 `docs/redesign/overlay-mode-config.md`；残留旧配置的告警见 `warn_legacy_special_modes`。
+// 见 `docs/archive/redesign/overlay-mode-config.md`；残留旧配置的告警见 `warn_legacy_special_modes`。
 // ───────────────────────── input（输入行为）─────────────────────────
 
-/// 「检索范围」智能档的放宽增强（设计见 `docs/design/smart-filter-scope-relax.md`）。
+/// 「检索范围」智能档的放宽增强（设计见 `docs/archive/design/smart-filter-scope-relax.md`）。
 ///
 /// 智能档会滤掉同码位有常用字的生僻字，唯一编码被占的生僻字（如五笔「桜」sivg 与「档」同码）
 /// 因而彻底打不出。PC 上出路只有一条：候选窗内向后翻页翻到底再按一次即临时放宽；
@@ -3465,7 +3465,7 @@ impl CommentStateAction {
 /// `GetTextExt`）坐标最准，但建在当前 selection 上，用户选中着文字时会把它替换掉；
 /// `false` 则完全不发 `UpdateComposition`，选中内容保留，坐标退到 `GetCaretPosition` 的回退链。
 /// 逐模式开关，默认只关加词。背景与已否定的方向见
-/// `docs/architecture/caret-position-host-compat-notes.md` 的「热键直达模式的占位 composition」。
+/// `docs/archive/architecture/caret-position-host-compat-notes.md` 的「热键直达模式的占位 composition」。
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(default)]
 pub struct CaretPlacementConfig {
@@ -3538,7 +3538,7 @@ pub struct InputConfig {
     /// `pinyin_plain`（不带调）/ `comment`（注释段原文，不截断）。解析见 [`AltCommit`]。
     ///
     /// 只在「中文 + 有候选」时吃键；`keys.key_actions` 里用户已绑的 Alt 组合一律让位
-    /// （排查清单见 `docs/design/alt-commit.md`）。
+    /// （排查清单见 `docs/archive/design/alt-commit.md`）。
     #[serde(default = "default_alt_commit")]
     pub alt_commit: String,
     /// 检索范围放宽（智能档增强）。
@@ -3802,7 +3802,7 @@ impl Default for PunctConfig {
 }
 
 /// 中英 / 中数之间自动补空格（[input.spacing]）。设计见
-/// `docs/design/auto-spacing-and-latin-smart-punct.md`。
+/// `docs/archive/design/auto-spacing-and-latin-smart-punct.md`。
 ///
 /// 只管切换处：空格是切换后那一笔上屏的前缀（`你好` → ` Hello`），交界一侧是标点、空白或不可知时
 /// 不补。「上一笔末字符」来自客户端输入序列记账（`KeyPayload.seq_char`），不看宿主光标。
@@ -3933,7 +3933,7 @@ pub struct AutoPairConfig {
     /// 配对插入改走 Unicode 按键注入提交（内部项，默认关 = TSF 直写）。键名沿用最初的组合语义设计。
     ///
     /// 有的宿主（AutoCAD 表格在位编辑器）对 `ITfInsertAtSelection` 直写谎报成功却丢弃 ASCII，只有
-    /// `VK_PACKET` 产生的 WM_CHAR 能上屏（见 `docs/architecture/pair-commit-host-compat-notes.md`）。
+    /// `VK_PACKET` 产生的 WM_CHAR 能上屏（见 `docs/archive/architecture/pair-commit-host-compat-notes.md`）。
     /// 开启后 DLL 以按键注入上屏配对文本（空闲态被吃下的 ASCII 标点同理），光标回移仍走 `VK_LEFT`
     /// （修饰键按住时延后到松开）。compat 层 `pair_via_comp` 按应用覆盖本值。
     #[serde(default)]
@@ -4139,7 +4139,7 @@ fn default_capslock_mode_after_cancel() -> String {
 
 /// Emoji 候选扩展：打出词组后，按候选文本查表把对应 emoji 追加到候选里。
 ///
-/// 只查文本不查码，所有方案自动支持。设计与六条硬约束见 `docs/design/emoji-suggestion.md`。
+/// 只查文本不查码，所有方案自动支持。设计与六条硬约束见 `docs/archive/design/emoji-suggestion.md`。
 ///
 /// 每个非零默认值都有 `default_emoji_*` 函数，供 serde 缺键与 [`Default::default()`] 共用，
 /// 免得两边字面量分叉。`scope` / `show_as` 是字符串枚举，类型层不约束；消费端遇到不认识的值
@@ -4196,7 +4196,7 @@ pub struct EmojiConfig {
     pub modules: BTreeMap<String, bool>,
 }
 
-/// emoji 追加的附加模块（rime-frost 的 OpenCC 表，`docs/design/opencc-conversions.md` T3）。
+/// emoji 追加的附加模块（rime-frost 的 OpenCC 表，`docs/archive/design/opencc-conversions.md` T3）。
 ///
 /// rime-emoji 主表（`emoji/emoji_word.txt`，随 [`EmojiConfig::enabled`]）与分类表
 /// （[`EmojiConfig::categories`]）不在此列：它们早于本机制，开关保持原样。
@@ -4505,7 +4505,7 @@ pub struct ReverseConfig {
     pub candidate_layout: LayoutIntent,
     /// 反查模式里也查未启用的扩展词库（`DictSpec::is_enabled() == false`，如五笔「行政区域」），
     /// 结果排在已启用词库之后。只管反查模式本身：行内通配、普通打字候选与候选注释里的编码反查都不受影响。
-    /// 默认关。见 docs/design/codetable-reverse-mode.md §9。
+    /// 默认关。见 docs/archive/design/codetable-reverse-mode.md §9。
     #[serde(default)]
     pub lookup_disabled_dicts: bool,
     /// 命令栏整串反查（`dict.rev(clip())` 省略 n）接受的最大字数（按字符计，默认 16）。
@@ -4540,7 +4540,7 @@ pub struct TempPinyinConfig {
     #[serde(default = "default_temp_pinyin_triggers")]
     pub trigger_keys: Vec<String>,
     /// 专用直达热键（如 "ctrl+shift+p"，空串=不注册）。与 `trigger_keys` 引导键共存；
-    /// 热键进入时组合区不写引导符（见 docs/design/special-mode-entry-hotkey.md）。
+    /// 热键进入时组合区不写引导符（见 docs/archive/design/special-mode-entry-hotkey.md）。
     #[serde(default)]
     pub hotkey: String,
     /// 进入临时拼音期间的候选布局（默认跟随全局）。
@@ -4618,7 +4618,7 @@ impl Default for UrlConfig {
 /// 邮箱输入配置（[input.email]）。
 ///
 /// 不是前缀夺取式而是后缀触发：判据是「本键是 `@` 且缓冲非空」，缓冲整体作为用户名带进模式
-/// （`docs/design/prefix-hijack-modes.md` §5.2）。与 [`UrlConfig`] 共用 `try_prefix_hijack`
+/// （`docs/archive/design/prefix-hijack-modes.md` §5.2）。与 [`UrlConfig`] 共用 `try_prefix_hijack`
 /// 闸门与 `Rewind` 回退骨架，只是闸门里多一条判据。
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct EmailConfig {
@@ -4876,7 +4876,7 @@ pub struct KeysConfig {
     /// 默认绑定住在本字段而不是 [`Self::key_actions`]：那张表四层深合并表达不了删除，写在 L2 的
     /// 默认条目被用户删掉后每次 `load()` 都会合并回来。标量字段清空即禁用。
     /// 给某个面配直通车（`softkeyboard:<面 id>`）仍写 `key_actions`：本字段是「一功能一键」，那张表是
-    /// 「一键一功能」，刻意并存（见 docs/design/key-resolver-unification.md §9）。
+    /// 「一键一功能」，刻意并存（见 docs/archive/design/key-resolver-unification.md §9）。
     #[serde(default = "default_softkeyboard")]
     pub softkeyboard: String,
     #[serde(default)]
@@ -4895,7 +4895,7 @@ pub struct KeysConfig {
     /// 按键功能表：热键串 → 动词（如 `{ "ctrl+shift+n" = "toggle_schema:english" }`）。
     ///
     /// 「键 → 干什么」的通用表，同一套动词值域也用于方案级 `[key_actions]`
-    /// （见 docs/design/schema-key-actions.md）。用 `BTreeMap`：编译成热键条目时遍历顺序即冲突时的
+    /// （见 docs/archive/design/schema-key-actions.md）。用 `BTreeMap`：编译成热键条目时遍历顺序即冲突时的
     /// 胜者顺序，`HashMap` 会让同一份配置在不同进程里表现不同。
     #[serde(default)]
     pub key_actions: BTreeMap<String, String>,
@@ -4914,7 +4914,7 @@ pub struct KeysConfig {
     ///
     /// `page_keys` / `highlight_keys` 等键组在 [`Self::effective_session_actions`] 里展开并入，
     /// 本表显式写的键优先。默认值刻意留在键组字段一侧：写进本表的话，用户清空键组就与
-    /// 「从没配过」同形，清空意图会丢失（docs/design/session-key-actions.md §6）。
+    /// 「从没配过」同形，清空意图会丢失（docs/archive/design/session-key-actions.md §6）。
     /// 用 `BTreeMap` 的理由同 `key_actions`。
     #[serde(default)]
     pub session_actions: BTreeMap<String, String>,
@@ -5759,7 +5759,7 @@ pub struct StatusIndicatorConfig {
     #[serde(default = "default_status_fallback_position")]
     pub fallback_position: String,
     /// follow_caret 下的默认位置："below"（光标下方，默认）| "above"（光标上方）。放不下翻到另一侧；
-    /// 与候选窗重叠时自动避让（见 docs/design/status-tip-avoid-candidates.md）。读取请走 [`Self::caret_above`]。
+    /// 与候选窗重叠时自动避让（见 docs/archive/design/status-tip-avoid-candidates.md）。读取请走 [`Self::caret_above`]。
     #[serde(default = "default_status_caret_side")]
     pub caret_side: String,
     /// follow_caret 下相对默认位置（光标下方、左边缘对齐光标）的水平偏移（像素，正=右）。
@@ -5915,7 +5915,7 @@ pub struct UiCandidateConfig {
     ///
     /// 后两种依赖候选窗，宿主自绘候选的场合（TSF UI-less 全屏游戏 / SDL、D3D 独占全屏）自动降级为
     /// `app_inline`，否则编码无处显示。见 `wind-coordinator` 的 `preedit_uses_placeholder` 及
-    /// `docs/design/game-compat-tsf-uielement.md` §4.4 末。
+    /// `docs/archive/design/game-compat-tsf-uielement.md` §4.4 末。
     #[serde(default = "default_preedit_display")]
     pub preedit_display: String,
     /// 拼音编码里音节之间显示的分隔符（`xiao'peng'you` 里的 `'`），默认 `'`，可留空。
@@ -6003,7 +6003,7 @@ pub struct UiCandidateConfig {
     #[serde(default)]
     pub min_rows: usize,
     /// 候选展开（卷轴，默认关）：候选多于一页时按翻页键，候选窗原地展开成多行网格，
-    /// 一行就是原来的一页。设计见 `docs/design/candidate-grid-expand.md`。
+    /// 一行就是原来的一页。设计见 `docs/archive/design/candidate-grid-expand.md`。
     ///
     /// 只对横排生效：竖排 / 旋转态的自然形态是「多列并排」，不在本项范围内。
     #[serde(default)]
@@ -6415,12 +6415,12 @@ impl Default for UiThemeConfig {
 ///
 /// 段列表取代了旧的六个开关（`code_enabled` / `pinyin_enabled` / `pinyin_heteronyms` /
 /// `pinyin_max_readings` / `chaizi_enabled` / `debug_enabled`），旧键由
-/// [`Config::migrate_tooltip_sections_value`] 迁移。设计见 `docs/design/candidate-tooltip-sections.md`。
+/// [`Config::migrate_tooltip_sections_value`] 迁移。设计见 `docs/archive/design/candidate-tooltip-sections.md`。
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TooltipConfig {
     /// 候选项提示总开关（默认开）。关掉后不再逐候选渲染气泡，段列表也不再计入按需加载的
     /// 需求（悬停[编码]用的反查索引、用户层编码索引，拆字段用的拆字表随之可卸）。
-    /// 段各自的 `enabled` 在它之下（设计 `docs/design/memory-footprint.md` §4.3）。
+    /// 段各自的 `enabled` 在它之下（设计 `docs/archive/design/memory-footprint.md` §4.3）。
     #[serde(default = "default_true")]
     pub enabled: bool,
     /// 鼠标悬停时是否弹出提示（默认开）。关掉后鼠标悬停只高亮、不弹气泡，`delay` 也不再起作用；
@@ -6703,7 +6703,7 @@ impl Default for StatsConfig {
 
 // ───────────────────────── extensions（扩展程序）─────────────────────────
 
-/// 扩展程序（设计见 `docs/design/extension-hook-channel.md`）。扩展装在
+/// 扩展程序（设计见 `docs/archive/design/extension-hook-channel.md`）。扩展装在
 /// `<userdata>/extensions/<id>/`；这里只记总开关与每个扩展的启用状态、授予的档位。
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct ExtensionsConfig {
@@ -6778,7 +6778,7 @@ pub struct SystemConfig {
     /// [`dota2_compat_name`]: SystemConfig::dota2_compat_name
     ///
     /// Dota 2 的 `imemanager.dll` 按 TSF Profile Description 全等比对一张硬编码白名单，未命中的
-    /// 输入法取不到候选，还会多出系统默认 IME 小窗。见 `docs/design/game-compat-tsf-uielement.md` §1.1。
+    /// 输入法取不到候选，还会多出系统默认 IME 小窗。见 `docs/archive/design/game-compat-tsf-uielement.md` §1.1。
     /// 代价是语言栏和 Windows 设置里显示的名字跟着变，所以默认关闭，由知情的用户自己决定。
     #[serde(default)]
     pub dota2_compat: bool,
@@ -6786,7 +6786,7 @@ pub struct SystemConfig {
     /// 开启 [`dota2_compat`] 后要登记的名称，默认值见 [`DEFAULT_DOTA2_ALIAS`]。
     ///
     /// 开放成自由文本而非内置表：白名单条目各自的 `product_id` 行为不同（有的会吞上屏后的第一个
-    /// 退格，见 `docs/design/game-compat-tsf-uielement.md` §1.3），无法逐条替用户验证取舍。
+    /// 退格，见 `docs/archive/design/game-compat-tsf-uielement.md` §1.3），无法逐条替用户验证取舍。
     ///
     /// 留空 = 回落到默认值，不是关闭；关闭走 [`dota2_compat`]。写注册表那侧还会做清洗与长度校验，
     /// 见 `wind_coordinator::tsf_profile_name`。
@@ -6798,7 +6798,7 @@ pub struct SystemConfig {
 
 /// `schema.dict_cache_policy` 的默认值。
 fn default_dict_cache_policy() -> String {
-    "lock".to_string()
+    "off".to_string()
 }
 
 /// `system.dota2_compat_name` 的默认值，也是 Dota 2 白名单里我们选定的那条（第 90 条，
@@ -6806,7 +6806,7 @@ fn default_dict_cache_policy() -> String {
 ///
 /// 必须与游戏内表逐字一致：比对是全等的，差一个字符就静默不命中，由 `dota2_alias_tests`
 /// 钉住提取自游戏二进制的字节。选它是因为不含空格、括号、连字符（最常见的静默失效来源），
-/// 且是通用类别名而非产品品牌名；选取依据见 `docs/design/game-compat-tsf-uielement.md` §1.3。
+/// 且是通用类别名而非产品品牌名；选取依据见 `docs/archive/design/game-compat-tsf-uielement.md` §1.3。
 ///
 /// 定义在本 crate：serde 的 `default` 与常量必须是同一份。
 pub const DEFAULT_DOTA2_ALIAS: &str = "拼音输入法";
@@ -8056,7 +8056,7 @@ impl Config {
     /// 必须落盘：`trigger_keys` 的默认值住在 L2，设置页只写 `key_actions`，用户层没有能压制
     /// L2 的键，「每次加载折算」会把用户删掉的绑定重新插回去。物化后 `key_actions` 是唯一真相源，
     /// L2 的 `trigger_keys` 只作「恢复默认」的默认声明。新用户（用户层文件不存在）也照常物化，
-    /// 否则删除依然会被折算复活。背景见 `docs/design/key-actions-materialization.md`。
+    /// 否则删除依然会被折算复活。背景见 `docs/archive/design/key-actions-materialization.md`。
     ///
     /// 四道安全闸，命中即什么都不做：
     /// 1. 用户配置目录不可用（漫游未挂载）：用户层看起来是空的，照做会抹掉真实自定义。
@@ -8241,7 +8241,7 @@ impl Config {
         self.warn_legacy_special_modes();
     }
 
-    /// 残留的 `schema.special_modes` 告警（不迁移，见 `docs/redesign/overlay-mode-config.md` §5）。
+    /// 残留的 `schema.special_modes` 告警（不迁移，见 `docs/archive/redesign/overlay-mode-config.md` §5）。
     ///
     /// 该键已废弃，实例集合改由带 `[overlay]` 段的已安装方案定义。不做自动迁移：新家在
     /// `schema_overrides/{id}.toml`，而 `normalize` 是零 IO、幂等、纯内存的，写盘型迁移代价过高。
@@ -8268,7 +8268,7 @@ impl Config {
             "schema.special_modes 已废弃且不再生效（残留 {} 条：{}）。\
              改法：在对应方案的 .schema.toml（或 schema_overrides/<id>.toml）加 [overlay] 段，\
              引导键与直达热键写进 keys.key_actions（如 backslash = \"special:<方案id>\"）。\
-             详见 docs/redesign/overlay-mode-config.md",
+             详见 docs/archive/redesign/overlay-mode-config.md",
             ids.len(),
             ids.join(", ")
         );

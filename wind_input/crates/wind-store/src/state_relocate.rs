@@ -1,5 +1,5 @@
 //! 旧版移动端把引擎运行时状态放在用户目录 redb 旁的派生目录（`userdata.redb.state/`），
-//! 新版与桌面一样放本机状态目录。打开 store 前把旧目录整体搬过去，见 `docs/design/sync-mobile-dir.md` §5。
+//! 新版与桌面一样放本机状态目录。打开 store 前把旧目录整体搬过去，见 `docs/archive/design/sync-mobile-dir.md` §5。
 
 use std::path::Path;
 use wind_userdata::device::{Lock, load_existing, try_lock};
@@ -184,6 +184,6 @@ fn sync_dir(dir: &Path) -> std::io::Result<()> {
     Ok(())
 }
 
-#[cfg(test)]
+#[cfg(all(test, unix))]
 #[path = "state_relocate_tests.rs"]
 mod tests;

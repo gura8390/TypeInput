@@ -1786,7 +1786,7 @@ fn pinyin_engine_shuangpin_multisyllable_consumed_length() {
 
 /// `require_full_match` 在双拼下按击键数判「吃满整串」：`consumed_length` 已回映射到
 /// 击键域（`nihc` 的「你好」= 4），基准若取转换后的全拼（`nihao` = 5）会把整串候选
-/// 全部当成半截丢光。直接辅助码对前缀单独解码时依赖这一条（`docs/design/aux-code-direct.md`）。
+/// 全部当成半截丢光。直接辅助码对前缀单独解码时依赖这一条（`docs/archive/design/aux-code-direct.md`）。
 #[test]
 fn require_full_match_uses_keystroke_length_under_shuangpin() {
     let eng = sp_fp_engine(

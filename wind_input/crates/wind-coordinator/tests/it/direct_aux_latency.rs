@@ -1,5 +1,5 @@
 //! 辅助码的协调器级逐键耗时。**只量不判**（`#[ignore]`）；口径见
-//! `docs/design/aux-code-continuous.md` §6 与附录「P3 耗时」「P3 端到端」。
+//! `docs/archive/design/aux-code-continuous.md` §6 与附录「P3 耗时」「P3 端到端」。
 //!
 //! 每个布局四列，同一语料逐句清空后逐键敲入、每键计一次 `handle_key_event`：
 //! - `old`：`direct` 关（旧路径）；

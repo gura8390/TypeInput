@@ -1,6 +1,6 @@
 //! 词典管理器：拥有 CompositeDict，作为引擎的统一查询面。
 //!
-//! 见 docs/redesign/dict.md。每方案引擎各持一个 composite（EngineManager 按方案缓存引擎），
+//! 见 docs/archive/redesign/dict.md。每方案引擎各持一个 composite（EngineManager 按方案缓存引擎），
 //! DictManager 是它的持有者 + 查询入口，切方案不换层。
 //!
 //! 词频（排序独立维度，frequency.md）与 shadow（Provider，引擎排序后应用）不在查询层。
@@ -161,7 +161,7 @@ impl SystemDictLayer {
     }
 
     /// 链式设置权重归一化（`[dictionaries.weight_spec]`）。见字段文档与
-    /// `docs/design/dict-weight-normalization.md`。
+    /// `docs/archive/design/dict-weight-normalization.md`。
     pub fn with_weight_norm(mut self, weight_norm: Option<crate::WeightNorm>) -> Self {
         self.weight_norm = weight_norm;
         self
@@ -193,7 +193,7 @@ impl SystemDictLayer {
     /// 短语按自身权重（`0~10000`）与码表候选同场竞争；未归一的导入词库不配 `[weight_spec]`
     /// 会让短语静默沉底，本告警是唯一提示。放在查询期而非加载期：词库建了 `.wdat` 缓存后
     /// 就不再解析 yaml，解析期诊断（`ParseStats::log_weight_range`）不会再响。
-    /// 见 `docs/design/dict-weight-normalization.md` §4.1。
+    /// 见 `docs/archive/design/dict-weight-normalization.md` §4.1。
     ///
     /// 只报一次：热路径上，且同一库的越界条目往往成千上万。
     /// 不打候选文本，只打词库名与权重数值（日志隐私红线）。

@@ -51,7 +51,7 @@ const ENGLISH_FREQ_RANKS: &str = "english/en_freq.txt";
 /// 加载哪份布局必须同源，否则会出现「设置页显示自然码、打起来是小鹤」。
 pub const DEFAULT_SHUANGPIN_LAYOUT: &str = "xiaohe";
 
-/// 码表词频应用策略（见 docs/redesign/frequency.md §3）。
+/// 码表词频应用策略（见 docs/archive/redesign/frequency.md §3）。
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum FreqStrategy {
     /// 一次到顶（MRU）：last_used 优先，最近选的置该档之首。
@@ -59,7 +59,7 @@ pub enum FreqStrategy {
     /// 逐次提升（默认）：count 优先，累积使用才爬升，抗误选。
     Step,
     /// 位次减半：候选每积累一次有效使用，目标位次除以 2，随半衰期回落
-    /// （`docs/design/freq-rerank-model.md`）。
+    /// （`docs/archive/design/freq-rerank-model.md`）。
     ///
     /// `Top`/`Step` 是布尔 used-first（用过一次就整体跳到档内最前）；`Position` 让位次连续
     /// 表达强弱，适合前缀匹配为主的方案（英文），那里布尔闸门过于粗暴。
@@ -189,7 +189,7 @@ fn resolve_sentence_input(role: Option<MixedRole>, own: bool) -> bool {
 /// 切分候选的 `code` 就是整串输入（自动上屏依赖这点），引擎靠不置 `is_exact_code` 避开
 /// 精确档；但混输的 `source_tier` / `truncation_tier` 按 `code == input` 判档，切分候选会
 /// 落进档 0 压过拼音精确候选。在混输档位体系里给它定档之前整体关闭（见
-/// docs/design/codetable-split-input.md §5.6）。「写了却不生效」的告警在 `build_engine` 的混输分支里。
+/// docs/archive/design/codetable-split-input.md §5.6）。「写了却不生效」的告警在 `build_engine` 的混输分支里。
 fn resolve_split_input(role: Option<MixedRole>, _own: bool) -> bool {
     match role {
         Some(MixedRole::Primary { .. }) => false,
@@ -242,7 +242,7 @@ fn weight_norm_of(schema: &Schema) -> Option<wind_dict::WeightNorm> {
 
 /// overlay 方案注册表的一条（见 [`EngineManager::overlay_modes`]）。
 ///
-/// 实例身份 = 方案 id。见 `docs/redesign/overlay-mode-config.md`。
+/// 实例身份 = 方案 id。见 `docs/archive/redesign/overlay-mode-config.md`。
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct OverlayEntry {
     /// 被引用（即自身）的方案 id。
@@ -684,7 +684,7 @@ const COMBINED_CACHE_TAG: &str = "combined/v1";
 const MERGED_CACHE_TAG: &str = "merged/v1";
 
 /// 反查索引「小到可以直接读进内存」的上限（3 MB），超过就 mmap。两条路查询行为完全相同，
-/// 只影响性能。取值依据与不做成配置键的理由见 docs/architecture/rime-dict-loading.md 的「5.1 格式」。
+/// 只影响性能。取值依据与不做成配置键的理由见 docs/archive/architecture/rime-dict-loading.md 的「5.1 格式」。
 pub const REVERSE_INDEX_RESIDENT_MAX: usize = 3 * 1024 * 1024;
 
 /// 单字全码表缓存项：`(方案 id, 汉字 → 全码)`。见 `EngineManager::single_char_codes`。
@@ -716,7 +716,7 @@ fn linux_rss_mb() -> u64 {
 /// 用源文件在 schemas 下的目录链（不是父目录名）做命名空间，避免跨方案同名冲突，并把一个
 /// 方案的全部缓存归拢一处，整方案失效 = 删一目录；推导见 [`wind_dict::cache_ns`]。文件名干
 /// 剥掉 `.dict.yaml` 的 `.dict` 中缀。未设置缓存根时回退到源旁（测试/无 LOCALAPPDATA）。
-/// 旧布局留下的孤儿有意不清，见 docs/architecture/rime-dict-loading.md 的「5.1 格式」。
+/// 旧布局留下的孤儿有意不清，见 docs/archive/architecture/rime-dict-loading.md 的「5.1 格式」。
 fn cache_path(source: &Path, ext: &str) -> std::path::PathBuf {
     if let Some(Some(dir)) = CACHE_DIR.get() {
         let stem = wind_dict::cache_ns::cache_stem(source);
@@ -1027,7 +1027,7 @@ impl EngineManager {
     /// 方案切换/reload 自动失效。
     ///
     /// 别按「是不是双拼」去关某个拼音特性：拼音族的差异应落在方案级配置上（如双拼默认
-    /// `separator = "none"`，见 `docs/design/shuangpin-separator.md`），按引擎类型硬判会把
+    /// `separator = "none"`，见 `docs/archive/design/shuangpin-separator.md`），按引擎类型硬判会把
     /// 用户显式配的东西一并否掉。
     pub fn pinyin_is_shuangpin(&self) -> bool {
         self.pinyin_is_shuangpin_of(&self.active_schema_id())
@@ -1310,7 +1310,7 @@ impl EngineManager {
     ///
     /// 用户层过期或缺失时，本次照用旧的（或没有），另起后台重建；系统层没就绪就是 `None`，
     /// 由调用方决定要不要派后台构建（打字链路用 `Coordinator::spawn_index_warm`）。
-    /// 设计见 `docs/design/text-code-lookup.md`。
+    /// 设计见 `docs/archive/design/text-code-lookup.md`。
     pub fn text_codes(&self, schema_id: &str) -> crate::text_codes::TextCodeView {
         if schema_id.is_empty() {
             return Default::default();
@@ -1356,14 +1356,14 @@ impl EngineManager {
     }
 
     /// 清空「按词查编码」的用户层（全部方案槽）。配置不再有消费者时由协调器调，释放内存
-    /// （每份约数 MB，见 `docs/design/memory-footprint.md` §4.2）。在建的后台重建写回时
+    /// （每份约数 MB，见 `docs/archive/design/memory-footprint.md` §4.2）。在建的后台重建写回时
     /// 找不到槽即作罢，不会把刚清掉的又填回去。之后若有运行期消费者（cmdbar `dict.rev`）
     /// 再用到，照常走首次使用时后台重建。
     pub fn clear_user_text(&self) {
         crate::text_codes::clear(&self.user_text);
     }
 
-    /// 诊断：各懒建结构的自报大小与已加载引擎清单（`docs/design/memory-footprint.md` S5）。
+    /// 诊断：各懒建结构的自报大小与已加载引擎清单（`docs/archive/design/memory-footprint.md` S5）。
     /// 只读：逐个取锁拷出数字，不触发任何构建。
     pub fn memory_report(&self) -> MemoryReport {
         let engines: Vec<(String, Arc<dyn Engine>)> = {
@@ -2774,7 +2774,7 @@ impl EngineManager {
         now
     }
 
-    /// 懒建缓存的闲置清扫（`docs/design/memory-footprint.md` §7；协调器清扫拍子调，与方案
+    /// 懒建缓存的闲置清扫（`docs/archive/design/memory-footprint.md` §7；协调器清扫拍子调，与方案
     /// 常驻策略无关、恒生效）：先推进淘汰时钟，再释放 `idle` 以上没用过的
     ///
     /// - 单字全码表。各消费方下次用到时就地重建（`.wscc` 新鲜时只是读一次盘），不丢活。
@@ -4968,7 +4968,7 @@ impl EngineManager {
     /// 同 [`Self::active_key_actions`]，但取指定方案。
     ///
     /// 只服务「编码类」动词的查询（辅助码触发键、码元、分隔符，见
-    /// docs/design/key-resolver-unification.md §4.4）；`special:*` / `temp_pinyin` 这类恒属主方案，
+    /// docs/archive/design/key-resolver-unification.md §4.4）；`special:*` / `temp_pinyin` 这类恒属主方案，
     /// 别拿它做通用分派。
     pub fn key_actions_of(
         &self,
@@ -5122,7 +5122,7 @@ impl EngineManager {
     /// 取表规则同 [`Self::active_key_actions`]：混输方案不下钻 `primary_schema`；读不到方案时
     /// 返回 default（一段都不覆盖）；返回 `Arc`（消费点在候选构建热路径上）。
     ///
-    /// 见 `docs/design/schema-scoped-behavior.md` §6.5。
+    /// 见 `docs/archive/design/schema-scoped-behavior.md` §6.5。
     pub fn active_behavior(&self) -> Arc<wind_config::SchemaBehavior> {
         self.behavior_for(&self.active_schema_id())
     }
@@ -7559,7 +7559,7 @@ impl EngineManager {
                     store.clone(),
                     schema_id,
                 )));
-                // 自动造词的草稿层（`docs/design/auto-phrase-draft-layer.md`）。只在开关打开时挂，
+                // 自动造词的草稿层（`docs/archive/design/auto-phrase-draft-layer.md`）。只在开关打开时挂，
                 // 关着的用户不为它在每次精确查询上多付一次 redb 读。TTL 在注册时固定，改配置
                 // 靠重建引擎生效（方案切换与配置重载本就会重建）。
                 // 开关取方案折叠后的 `eff`：设置页写的是方案级，读全局基线会让造出的词召不回。

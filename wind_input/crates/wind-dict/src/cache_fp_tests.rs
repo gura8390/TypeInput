@@ -268,7 +268,7 @@ fn derived_cache_handles_absent_source_and_its_return() {
     );
 }
 
-// ───────────── S1：状态 sidecar 快路径（docs/design/system-dict-cache-improvements.md） ─────────────
+// ───────────── S1：状态 sidecar 快路径（docs/archive/design/system-dict-cache-improvements.md） ─────────────
 
 /// 把文件 mtime 设成一个确定值，并保证与当前值不同（秒级粒度的文件系统也能区分）。
 fn set_mtime(p: &Path, secs_from_epoch: u64) {

@@ -320,7 +320,7 @@ pub struct CaretData {
     /// 整个组合 range 的包围矩形 `(left, top, right, bottom)`，屏幕物理坐标。
     ///
     /// 它答「组合占了多大一块」，`composition_start_*` 答「组合从哪开始」；组合换行后只有本字段
-    /// 能看出跨行（见 docs/architecture/caret-position-host-compat-notes.md 的「二·六」）。
+    /// 能看出跨行（见 docs/archive/architecture/caret-position-host-compat-notes.md 的「二·六」）。
     ///
     /// `None` = 本帧没有：旧 DLL / macOS 短包，或 `GetTextExt` 取不到（含 `TS_E_NOLAYOUT`，即布局未算完）。
     pub composition_rect: Option<(i32, i32, i32, i32)>,

@@ -243,7 +243,7 @@ const WORD_COLUMNS: &[&str] = &["code", "text", "weight", "count"];
 // 的内容多了空格，故老文件天然兼容。
 //
 // key 必须保持扁平：`ni hao` 作存储键会让 `niha` 无法前缀匹配，而前缀查询是逐键出候选
-// 的命脉（见 docs/design/pinyin-code-domains.md §2.2）。
+// 的命脉（见 docs/archive/design/pinyin-code-domains.md §2.2）。
 //
 // 判据是「有没有空格」，不看方案类型（本层拿不到引擎类型）：拼音多音节词带空格 → 拆出边界；
 // 五笔码与旧版无空格文件 → 0。

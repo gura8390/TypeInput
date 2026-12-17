@@ -649,7 +649,7 @@ fn data_dir_with_codetable_active(tag: &str) -> std::path::PathBuf {
 ///
 /// 如五笔主方案 + z 引导临拼，`backtick = "aux_code"` 写在默认 shuangpin.schema.toml 里；
 /// 按活跃方案取则永远进不去。辅助码是「编码类」动词，按产出候选的方案取（见
-/// docs/design/key-resolver-unification.md §4.4），整张表并不随目标方案走。
+/// docs/archive/design/key-resolver-unification.md §4.4），整张表并不随目标方案走。
 #[test]
 fn temp_pinyin_enters_aux_by_target_schema_binding() {
     let dir = data_dir_with_codetable_active("tp_aux_bind");

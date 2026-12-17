@@ -1,6 +1,6 @@
 //! 类型级全局设置（`schema.codetable` / `pinyin` / `mix` / `english`）只从默认层生效：
 //! 用户层与定制层写了不参与合并，用户层那份摘进 `Config::legacy_type_settings` 等着搬进方案。
-//! 设计见 `docs/design/scheme-settings-flatten.md` §4.2。
+//! 设计见 `docs/archive/design/scheme-settings-flatten.md` §4.2。
 //!
 //! 全文件仅此一个 `#[test]`：它重定向用户目录并改写其中的 config.toml。
 

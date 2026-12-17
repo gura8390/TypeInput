@@ -145,7 +145,7 @@ impl Coordinator {
     /// 「这个码位归短语管」的判据（测试/诊断用）。
     ///
     /// 它的失效从候选面观察不到：方案级作用域漏接时候选里短语已消失，而顶码与全码自动上屏
-    /// 仍被否决 ⇒ 打字卡住不上屏、零日志。见 `docs/design/schema-scoped-behavior.md` §6.3。
+    /// 仍被否决 ⇒ 打字卡住不上屏、零日志。见 `docs/archive/design/schema-scoped-behavior.md` §6.3。
     pub fn debug_phrase_owns_code(&self, code: &str) -> bool {
         let state = self.state.lock().unwrap_or_else(|e| e.into_inner());
         self.phrase_owns_code(&state, code)

@@ -127,7 +127,7 @@ fn convert_applies_pinyin_quota() {
     assert_eq!(py, 2, "convert 必须走带配额的截断");
 }
 
-// ── 截断的存活集合契约（`sort_dedup_truncate`，见 `docs/design/mixed-source-tier-quota.md`）──
+// ── 截断的存活集合契约（`sort_dedup_truncate`，见 `docs/archive/design/mixed-source-tier-quota.md`）──
 //
 // 上面那组只断言各来源的候选数，而数相等不等于集合相等：置顶（shadow pin）在协调器应用、
 // 位于引擎截断之后，被截掉的候选规则读得到却没有目标可顶，表现为「置顶了但没反应」且

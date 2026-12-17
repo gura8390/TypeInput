@@ -31,7 +31,9 @@ impl Drop for Cleanup {
 /// 常用 / 生僻各取 `n` 个真实汉字：常用取默认 `common_han.yaml` 名单里 CJK 基本区的头部，
 /// 生僻取 U+4E00 起**不在名单里**的字（该类 `outside: rare`：汉字域内名单外即生僻）。
 fn common_and_rare(dir: &Path, n: usize) -> (Vec<char>, Vec<char>) {
-    let yaml = std::fs::read_to_string(dir.join("charsets/common_han.yaml")).unwrap();
+    let yaml = std::fs::read_to_string(dir.join("charsets/common_han.yaml"))
+        .unwrap()
+        .replace("\r\n", "\n");
     let body = yaml
         .split("\n...\n")
         .nth(1)

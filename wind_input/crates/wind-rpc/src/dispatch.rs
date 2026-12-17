@@ -135,7 +135,7 @@ fn handle(state: &DispatchState, method: &str, params: &Value) -> anyhow::Result
         //
         // 语义是「此刻盘上的配置试加载一遍会不会降级」（每次现读四层），不是运行中那份
         // 配置的快照，别拿它当后者用。形态恒为固定字段的对象。为何独立成方法见
-        // `docs/design/data-custom-layer.md`「连带闸门」后的说明。
+        // `docs/archive/design/data-custom-layer.md`「连带闸门」后的说明。
         "config.degradation" => {
             let d = Config::load(Config::data_dir().as_deref())?.degradation;
             Ok(json!({
@@ -322,7 +322,7 @@ fn set_items(state: &DispatchState, params: &Value) -> anyhow::Result<Value> {
         // 降级闸：只拦整值覆盖型键（Map 与数组，判据在 `FieldType::is_whole_value_leaf`，
         // 别在这里另写 matches）。设置端发的是「base ⊕ 本次编辑」的整份值，降级时 base 是
         // 默认值，写回会抹掉用户原有的整张表。标量键不拦，否则降级期间整页无法保存。
-        // 见 `docs/design/data-custom-layer.md`「连带闸门」。
+        // 见 `docs/archive/design/data-custom-layer.md`「连带闸门」。
         if wind_config::config_schema::field(key).is_some_and(|f| f.ty.is_whole_value_leaf())
             && degradation_for_write_back(&mut degradation)?.taints(key)
         {

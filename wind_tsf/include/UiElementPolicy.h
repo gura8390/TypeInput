@@ -3,7 +3,7 @@
 // 从 CTextService 抽出来是为了可测：四个输入（宿主声明 / 读取闩 / 快照空否 / 脏位）
 // × 两种调用来路（取内容 / 取元信息），只能靠真值表单测钉住。
 // 覆盖边界：这里只有判据，取数、IPC 超时、UpdateUIElement 时机都在 TextService.cpp，
-// 判据全绿不等于候选喂对了。背景见 docs/design/game-compat-tsf-uielement.md §1.4。
+// 判据全绿不等于候选喂对了。背景见 docs/archive/design/game-compat-tsf-uielement.md §1.4。
 #pragma once
 
 namespace wind

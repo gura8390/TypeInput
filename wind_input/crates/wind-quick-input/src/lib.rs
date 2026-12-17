@@ -19,7 +19,7 @@
 //!
 //! 上述格式集是默认，不是硬编码：候选的文本与组内顺序由 [`FormatTable`] 决定，
 //! 默认表来自 `data/system.quick.toml`，用户可在配置目录放同名文件整份覆盖
-//! （高级特性，详见 `docs/design/quick-input-format-table.md`）。
+//! （高级特性，详见 `docs/archive/design/quick-input-format-table.md`）。
 //!
 //! 解析归代码、渲染归配置：`"2025.12.25"` 怎么切成年月日是本模块的文法，
 //! 切出来之后长什么样才是格式表的事。不带表的 `generate*` 入口一律用

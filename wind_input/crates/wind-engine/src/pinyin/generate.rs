@@ -69,7 +69,7 @@ fn common_reading_ratio() -> f64 {
 ///
 /// 紧凑存储（与 `wind-reverse` 的 `PinyinTable` 同构）：按字升序的定长条目数组 + 读音结束偏移
 /// 数组 + 一整块读音文本，查询二分，没有逐条堆分配（逐字 `HashMap` 的小块分配开销见
-/// `docs/design/memory-footprint.md` S5；对拍见 `generate/legacy_equiv.rs`）。
+/// `docs/archive/design/memory-footprint.md` S5；对拍见 `generate/legacy_equiv.rs`）。
 #[derive(Debug, Default)]
 pub struct CharPinyinIndex {
     /// 按 `ch` 升序。本字读音在 `reading_ends` 中的下标区间 = [前一条目的 `reading_end`,
@@ -242,7 +242,7 @@ impl ReadingTable for CharPinyinIndex {
 /// bitmask」：码与边界物理上不可分离、无法错配，也没有 bitmask 的 64 字节上限。
 ///
 /// 落库时由 [`wind_store::wdict::split_spaced_code`] 拆回 `flat + mask`——key 必须保持
-/// 扁平，见 `docs/design/pinyin-code-domains.md` §2.2。
+/// 扁平，见 `docs/archive/design/pinyin-code-domains.md` §2.2。
 struct SpacedCode {
     syls: Vec<String>,
 }
@@ -670,7 +670,7 @@ pub struct BoundarySolve {
 
 /// 按「音节数 == 汉字数」求解 `(code, text)` 的音节边界。
 ///
-/// 这是导入闸口的第 4 层（见 `docs/design/pinyin-entry-boundary-contract.md` §3.1）。
+/// 这是导入闸口的第 4 层（见 `docs/archive/design/pinyin-entry-boundary-contract.md` §3.1）。
 ///
 /// 不是猜：汉字词的音节数恒等于汉字数，`xianning` + 「西安宁」只有 `xi|an|ning` 一条
 /// 3 音节路径，切分由启发式降为可判定问题。与 [`generate_word_pinyin`]（字 → 码，多音字

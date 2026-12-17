@@ -369,7 +369,7 @@ fn temp_english_freq_carries_over_to_english_schema() {
 
     // 断言落在词库段首位（下标 1）而不是整列首位：英文方案的第 0 条恒是所打原文
     // （`schema.english.raw_candidate` 默认开），调频只在词库段内部生效——原文与变形被
-    // `split_off(dict_start)` 挡在重排之外，见 `docs/design/schema-scoped-behavior.md` §5.2。
+    // `split_off(dict_start)` 挡在重排之外，见 `docs/archive/design/schema-scoped-behavior.md` §5.2。
     let page = coord.debug_page_texts();
     assert_eq!(
         page.first().map(String::as_str),

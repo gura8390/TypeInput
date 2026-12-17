@@ -8,7 +8,7 @@
 ///
 /// 行的构成对应标准 ANSI 主键区去掉功能键之后剩下的符号键位：
 /// 数字行 / QWERTY / ASDF / ZXCV。功能键（Tab / Enter / Shift…）不在此表——
-/// 它们是封闭集、硬编码透传，永远不参与映射，见 `docs/design/soft-keyboard.md` §4.2。
+/// 它们是封闭集、硬编码透传，永远不参与映射，见 `docs/archive/design/soft-keyboard.md` §4.2。
 pub const KEY_ROWS: [&[&str]; 4] = [
     &[
         "grave", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "minus", "equal",

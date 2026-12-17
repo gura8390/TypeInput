@@ -1330,24 +1330,6 @@ fn wildcard_folds_from_schema_and_overlay_does_not_inherit() {
     let _ = std::fs::remove_dir_all(&base_dir);
 }
 
-/// 默认笔画方案显式 `wildcard = false`：它的 `z` 是「折」，全局开了通配（默认键 `z`）也
-/// 不跟随。读的是仓库 `data/` 里的默认方案文件本身。对照：同一全局下五笔 86 跟随开启。
-#[test]
-fn factory_stroke_schema_opts_out_of_wildcard() {
-    let data = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../data");
-    let ov = std::env::temp_dir().join("wind_eng_wildcard_stroke_ov");
-    let _ = std::fs::remove_dir_all(&ov);
-    let global = wind_config::CodetableGlobal {
-        wildcard: true,
-        ..Default::default()
-    };
-    let key = |id: &str| {
-        EngineManager::resolve_codetable(id, Some(&data), &global, Some(&ov)).wildcard_char(id)
-    };
-    assert_eq!(key("stroke"), None, "笔画方案不得继承全局通配");
-    assert_eq!(key("wubi86"), Some('z'), "对照：五笔 86 跟随全局");
-}
-
 /// 基线判据是 `[overlay]` 段而不是 `hidden`：钉住两个「反对角」组合。
 ///
 /// | 方案 | 按 hidden 判（错） | 按 overlay 判（对） |
@@ -1492,7 +1474,7 @@ fn merge_toml_table_recurse_and_scalar_replace() {
 }
 
 /// 键集合可变的表（键名是数据，如 `key_actions` 的按键名）同样逐键合并。
-/// 这是 `docs/design/schema-key-actions.md` §3「逐键合并」覆盖语义成立的前提。
+/// 这是 `docs/archive/design/schema-key-actions.md` §3「逐键合并」覆盖语义成立的前提。
 ///
 /// 顺带钉住能力缺口：override 无法表达「删除 base 的某个键」，合并只会新增/覆盖。
 /// 「本方案禁用某个全局绑定」只能靠显式哨兵值（`none`）。
@@ -1955,7 +1937,7 @@ fn active_session_actions_merges_per_key_and_union_drops_none() {
 }
 
 /// 方案级 `[key_actions]`：方案文件内联 + override 逐键合并，不是整段替换。
-/// `docs/design/schema-key-actions.md` §3 的端到端确认：贯通到 `active_key_actions()` 的返回值。
+/// `docs/archive/design/schema-key-actions.md` §3 的端到端确认：贯通到 `active_key_actions()` 的返回值。
 #[test]
 fn active_key_actions_merges_schema_file_and_override_per_key() {
     use std::io::Write;

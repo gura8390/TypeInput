@@ -11,7 +11,7 @@ use wind_store::Store;
 /// 自提交打点必须覆盖一切真落屏的返回变体，不只 `InsertText` 那两种。
 ///
 /// 漏打一种（如满码自动上屏的 `CommitThenDeferComposition`），末端表现是长按打字时
-/// 候选窗一次都不显示，链路见 docs/architecture/caret-position-host-compat-notes.md 的
+/// 候选窗一次都不显示，链路见 docs/archive/architecture/caret-position-host-compat-notes.md 的
 /// 「日志判据速查」第 8 条。
 #[test]
 fn self_commit_is_marked_for_every_landed_variant() {

@@ -1,4 +1,4 @@
-//! 本机复现「注释 + 悬停开着时打字常驻 +18 MB」（`docs/design/memory-footprint.md` S5）的探针。
+//! 本机复现「注释 + 悬停开着时打字常驻 +18 MB」（`docs/archive/design/memory-footprint.md` S5）的探针。
 //!
 //! 本文件只能有这一个用例：用户目录靠 `set_var("WIND_INSTALL_ROOT")` + 便携标记重定向，
 //! `set_var` 要求没有别的线程同时读环境，且路径缓存（`OnceLock`）只认第一次；再加用例会与它
@@ -33,7 +33,7 @@
 //! 首跑要建缓存，先跑一次热身再取数。系统数据取 `build_dev/data`。headless 没有 caret 事件，
 //! 首显闸门改成 `instant`，否则首帧不渲染注释与悬停。
 //!
-//! 测得的结论见 `docs/design/memory-footprint.md` 的「10 分阶段」S5 前半 / 后半两行。
+//! 测得的结论见 `docs/archive/design/memory-footprint.md` 的「10 分阶段」S5 前半 / 后半两行。
 
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::path::{Path, PathBuf};

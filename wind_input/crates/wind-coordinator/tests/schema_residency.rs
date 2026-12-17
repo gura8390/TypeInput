@@ -1,4 +1,4 @@
-//! 方案常驻策略（`schema.keep_all_loaded`，设计 `docs/design/memory-footprint.md` §5）端到端：
+//! 方案常驻策略（`schema.keep_all_loaded`，设计 `docs/archive/design/memory-footprint.md` §5）端到端：
 //! 启动常驻集合、启动后台校验全部方案的派生缓存、闲置淘汰与保护名单、运行期两个方向的切换。
 //!
 //! 整棵目录树经便携标记重定向到临时目录（`WIND_INSTALL_ROOT` + `portable_mode`）：

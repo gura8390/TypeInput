@@ -14,7 +14,7 @@
 //!
 //! 本模块只管「查哪些、谁活下来」：取回的每一条都保证活过截断（纯拼音一次就能吐满
 //! `max_candidates`，追加在尾部会被整片截掉）。位次由协调器 `place_english_after_common_exact`
-//! 在全部排序之后统一定位。设计见 docs/architecture/engine-candidate-pipeline.md 的「6.1」。
+//! 在全部排序之后统一定位。设计见 docs/archive/architecture/engine-candidate-pipeline.md 的「6.1」。
 
 use crate::engine::Engine;
 use wind_candidate::Candidate;
@@ -174,7 +174,7 @@ pub fn lookup(english: &dyn Engine, input: &str, min_length: usize) -> Vec<Candi
 ///
 /// 调用方只按「中文侧有没有候选」二选一，不能再叠「有没有精确命中」：两个判据会在不同步的
 /// 那一键上让候选数突变。长度门槛同时放宽到 [`EMPTY_BASE_MIN_LENGTH`]。见
-/// docs/architecture/engine-candidate-pipeline.md 的「6.1.1」。
+/// docs/archive/architecture/engine-candidate-pipeline.md 的「6.1.1」。
 pub fn lookup_prefix_fallback(
     english: &dyn Engine,
     input: &str,

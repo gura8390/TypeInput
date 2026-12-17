@@ -26,7 +26,7 @@ namespace
 {
     // 纯修饰键（Shift/Ctrl/Alt）绝不能吃，哪怕被配成中英切换键：切换判定挂在 keyup 上，
     // 吃 keydown 换不来任何东西，却让宿主看不到修饰键（AutoCAD、Fusion 360 会因此卡顿，
-    // 见 docs/architecture/tsf-key-sink-host-notes.md）。CapsLock 不在此列：要吃掉才能压住大写副作用。
+    // 见 docs/archive/architecture/tsf-key-sink-host-notes.md）。CapsLock 不在此列：要吃掉才能压住大写副作用。
     // down 和 up 必须一致放行，只放行一边会让宿主看到卡死的修饰键。
     BOOL _IsPureModifierKey(WPARAM vk)
     {
@@ -721,7 +721,7 @@ STDAPI CKeyEventSink::OnTestKeyDown(ITfContext* pContext, WPARAM wParam, LPARAM 
 
     // Ctrl+Space（系统 IME 中英切换热键）：吃掉以免 Space 落进输入。模式切换不在这里发生：
     // 系统热键取反 OPENCLOSE compartment，CTextService::OnChange 按值语义采纳。否定过的做法
-    // 见 docs/architecture/tsf-openclose-compartment-semantics.md。
+    // 见 docs/archive/architecture/tsf-openclose-compartment-semantics.md。
     // 用户可关（`keys.ctrl_space_toggle`）：关闭时不吃、凭据不置位，键落到常规流程（IDE 代码提示要用）；
     // 系统热键那条由服务端拒绝翻转，见 CtrlSpacePolicy.h。
     if (wind::ctrlspace::ShouldInterceptCtrlSpace(_ctrlSpaceToggleEnabled.load(), (uint32_t)wParam, modifiers))
@@ -2625,7 +2625,7 @@ BOOL CKeyEventSink::_HandleServiceResponse(ResponseType* outType)
     case ResponseType::CommitThenDefer:
         {
             // direct_commit 顶码：立即真提交顶出文本，余码新组合延迟到本键 keyup（或兜底定时器）才开，
-            // 隔一拍消息泵躲开 diff 式宿主整锁合并。见 docs/design/top-commit-mode-design.md。
+            // 隔一拍消息泵躲开 diff 式宿主整锁合并。见 docs/archive/design/top-commit-mode-design.md。
             WIND_LOG_DEBUG_FMT(L"Processing CommitThenDefer: commit=%ls defer=%ls timeoutMs=%u\n",
                                response.text.c_str(), response.newComposition.c_str(),
                                response.holdTimeoutMs);
@@ -3224,7 +3224,7 @@ void CKeyEventSink::_CheckBarrierTimeout()
 
 // 直通 ime.pair 的推送落点（WM_PAIR_COMMIT 窗口消息回调，不在 OnKeyDown 调用栈里）。
 // 提交与左移都必须挪进按键上下文（合成提交键），不能在这里直接做：宿主插入点不会跟着更新，
-// 左移会把光标打到文档开头。见 docs/architecture/pair-commit-host-compat-notes.md 第八节。
+// 左移会把光标打到文档开头。见 docs/archive/architecture/pair-commit-host-compat-notes.md 第八节。
 void CKeyEventSink::HandlePairCommitPush(const std::wstring& text, uint32_t moveLeft)
 {
     WIND_LOG_DEBUG_FMT(L"HandlePairCommitPush: textLen=%zu, moveLeft=%u\n",

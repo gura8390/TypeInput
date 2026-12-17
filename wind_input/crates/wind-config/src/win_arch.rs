@@ -1,4 +1,4 @@
-//! Windows 包架构与原生架构：在线升级按它挑 x64 / ARM64 安装包（见 docs/design/windows-arm64.md）。
+//! Windows 包架构与原生架构：在线升级按它挑 x64 / ARM64 安装包（见 docs/archive/design/windows-arm64.md）。
 //!
 //! 两个量必须分开：
 //! - [`NativeArch`]：机器真实架构。ARM64 机器上的 x64 仿真进程也是 `Arm64`，

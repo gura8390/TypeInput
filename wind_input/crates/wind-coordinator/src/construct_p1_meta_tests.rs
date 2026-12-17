@@ -299,6 +299,7 @@ fn runtime_state_is_per_user_dir() {
 }
 
 /// 学词后台可能起了折回线程，它持着引擎（连同单写者锁）直到折完。
+#[cfg(unix)]
 fn wait_unlocked(state_dir: &Path) {
     let f = std::fs::File::open(state_dir.join("lock")).unwrap();
     for _ in 0..500 {
@@ -311,6 +312,7 @@ fn wait_unlocked(state_dir: &Path) {
 }
 
 /// 移动端：旧版派生目录迁入本机状态目录，日志里没折回的学习与设备标识都跟着走；迁不成就仍用旧目录。
+#[cfg(unix)]
 #[test]
 fn mobile_state_moves_out_of_user_dir() {
     let root = std::env::temp_dir().join(format!("wind_mobile_state-{}", std::process::id()));

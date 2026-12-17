@@ -28,7 +28,7 @@ pub(crate) const MENU_FOCUS_GUARD: std::time::Duration = std::time::Duration::fr
 ///
 /// 服务端最后一道兜底，不是正常关闭路径：addon 自己有同样时长的空闲计时，这里防的是它的
 /// `menu.dismiss` 报告丢了、`menu_open` 卡在 true 后方向键 / 回车 / Esc 永远被吞（见
-/// `docs/design/linux-port.md` §7）。判据放在下一个按键到来时，超时后的第一个键照常处理。
+/// `docs/archive/design/linux-port.md` §7）。判据放在下一个按键到来时，超时后的第一个键照常处理。
 #[cfg(ext_presenter)]
 pub(crate) const MENU_IDLE_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(60);
 

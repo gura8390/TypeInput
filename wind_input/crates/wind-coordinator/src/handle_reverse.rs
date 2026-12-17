@@ -1,4 +1,4 @@
-//! 反查模式（`ModeKind::Reverse`，docs/design/codetable-reverse-mode.md §3）。
+//! 反查模式（`ModeKind::Reverse`，docs/archive/design/codetable-reverse-mode.md §3）。
 //!
 //! 同生僻字模式先例：缓冲 / 光标 / 退格 / 选词 / 退出复用 special 族
 //! （`special_buffer` + `handle_special_key` + `exit_special_mode`），本文件只管

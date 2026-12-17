@@ -26,7 +26,7 @@ files = []
 
 # 反引号进辅助码（空缓冲时落普通标点），覆盖全局 backtick = "temp_pinyin"。
 # 分隔符的 auto 模式会避让此处已绑的键；要在双拼用分隔符，显式写
-# [engine.pinyin] separator = "quote"，见 docs/design/shuangpin-separator.md。
+# [engine.pinyin] separator = "quote"，见 docs/archive/design/shuangpin-separator.md。
 [key_actions]
 backtick = "aux_code"
 

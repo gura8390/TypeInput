@@ -32,12 +32,12 @@ $stageRoot = Join-Path $rel "_stage"
 function Copy-ReleaseCommon {
     param([string]$Src, [string]$Dst)
     New-Item -ItemType Directory -Force -Path $Dst | Out-Null
-    foreach ($f in 'wind_input.exe', 'wind_panel.exe', 'wind_rerank_worker.exe', 'wind_tsf.dll', '使用与MCP说明.md') {
+    foreach ($f in 'wind_input.exe', 'wind_panel.exe', 'wind_rerank_worker.exe', 'wind_tsf.dll', '使用与MCP说明.md', 'fetch-model.ps1') {
         $p = Join-Path $Src $f
         if (-not (Test-Path -LiteralPath $p)) { throw "dist 缺少 $f，请先运行 build.ps1 -Release" }
         Copy-Item -LiteralPath $p -Destination (Join-Path $Dst $f) -Force
     }
-    foreach ($d in 'data', 'runtime', 'models') {
+    foreach ($d in 'data', 'runtime', 'models', 'licenses') {
         $p = Join-Path $Src $d
         if (-not (Test-Path -LiteralPath $p)) { throw "dist 缺少 $d/，请先运行 build.ps1 -Release" }
         Copy-Item -LiteralPath $p -Destination (Join-Path $Dst $d) -Recurse -Force
@@ -98,6 +98,22 @@ $sums = foreach ($z in $zipInstaller, $zipPortable, $zipLite) {
     "$h  $(Split-Path -Leaf $z)"
 }
 $sums | Set-Content -LiteralPath (Join-Path $rel 'SHA256SUMS.txt') -Encoding ASCII
+
+# 更新检查清单：latest.json 随 GitHub Release 发布，check-update.ps1 读取。
+$assetList = foreach ($z in $zipInstaller, $zipPortable, $zipLite) {
+    $fi = Get-Item -LiteralPath $z
+    [ordered]@{
+        name = $fi.Name
+        size = $fi.Length
+        sha256 = (Get-FileHash -LiteralPath $z -Algorithm SHA256).Hash.ToLowerInvariant()
+    }
+}
+$latest = [ordered]@{
+    version = $version
+    tag = "v$version"
+    assets = @($assetList)
+} | ConvertTo-Json -Depth 5
+$latest | Set-Content -LiteralPath (Join-Path $rel 'latest.json') -Encoding UTF8
 
 # 5) 根目录中文命名副本
 if (-not $SkipRootCopies) {

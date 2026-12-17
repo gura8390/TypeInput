@@ -6,7 +6,7 @@
 //! 定制层 / 用户层。与同一份清单里的 `[schemas] hide` / `[themes] hide`（「这个东西在本
 //! 定制版里**不存在**」）刻意不同：定制者要关掉一个功能，应在 `data_custom/config.toml`
 //! 里把值设好，再在这里把它藏起来。把两件事合成一个开关，就会重演 `hidden` 与 `hide`
-//! 被混用的那个坑（见 `docs/design/data-custom-layer.md` 契约 5）。
+//! 被混用的那个坑（见 `docs/archive/design/data-custom-layer.md` 契约 5）。
 //!
 //! # 为什么住在 wind-config
 //!

@@ -1,7 +1,7 @@
 //! 按脚本把文本切成字体段：判定域的脚本表 + 两遍扫描的归属解析。
 //!
 //! 产出一组 [`FontRun`]，调用方按段调 `SetFontFamilyName`（DirectWrite）或等价接口。
-//! 背景与判据见 `docs/design/mongolian-vertical-candidates.md` 的 C 节。要点：
+//! 背景与判据见 `docs/archive/design/mongolian-vertical-candidates.md` 的 C 节。要点：
 //!
 //! - 与 `wind-candidate` 的 `charblock`（显示域）是两张表，不要合并：本表漏一块会让字用错
 //!   字体或在词中间切断成形，故按大段/平面兜底，不逐块列举。

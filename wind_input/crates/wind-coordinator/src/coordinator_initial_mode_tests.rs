@@ -297,7 +297,7 @@ fn out_of_scope_window_skips_initial_mode_but_desktop_does_not() {
     );
 
     // 拿不到窗口类：保持现状（explorer 新起 TSF 连接的头一个 focus_gained 就是这样，见
-    // docs/architecture/app-compat-host-notes.md 的「初始模式作用域」）。
+    // docs/archive/architecture/app-compat-host-notes.md 的「初始模式作用域」）。
     let c = build();
     c.handle_focus_gained(&focus(""));
     assert!(
@@ -609,7 +609,7 @@ fn ctx_lost_is_noise_for_icon_but_still_hides_toolbar() {
 /// 三个档位里只有罕见的两档该把图标覆盖成「英」。
 ///
 /// `NoEditContext` 是日常状态，翻图标就是图标自己在抖，依据见
-/// docs/design/mode-icon-label-config.md 的「不可输入态跟随英文标签」。
+/// docs/archive/design/mode-icon-label-config.md 的「不可输入态跟随英文标签」。
 /// `ctx_lost_is_noise_for_icon_but_still_hides_toolbar` 钉档位判定，这条钉呈现映射，两层都要。
 #[test]
 fn only_rare_blocks_show_english_on_icon() {

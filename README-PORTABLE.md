@@ -12,6 +12,8 @@
   - **提交态纯 Logprobs 重排**：整句按空格确认时，从底座 `sentence_pool` 提取 Top-5 整句候选计算条件对数概率择优上屏（不做自回归生成，只在既有候选中重排，不增删或改写文字），硬超时 300ms 兜底使用原生首选；
   - **闲置自动卸载**：默认停打长句 120 秒后 worker 自动退出释放模型内存（后台每 10 秒检查一次，实际约 120–130 秒；热态约 91 MB → 退出后 0 MB）；
 - **便携隔离与防复活卸载**：目录内含 `portable_mode` 标记不污染 `%APPDATA%`；卸载脚本会先写 `.ime_disabled` 标记再注销 TSF 与停服，杜绝已注入旧宿主把后台进程重新拉起。
+- **轻量包与按需模型**：`Lite-NoModel` 便携包不包含 491 MB 模型，保留 `runtime/llama/`；需要整句重排时在解压目录运行 `pwsh -File .\fetch-model.ps1`，按 SHA-256 校验后写入 `models/` 并重启服务。轻量包不含模型也可以正常打字与使用 MCP。
+- **MCP 安全**：可选设置 `WIND_MCP_TOKEN` 或 `localdata\mcp_token` 后，`POST /mcp` 需 `Authorization: Bearer <令牌>`；`ime_shutdown`、`ime_dict_delete_word`、`ime_dict_clear_user_words` 需传 `confirm=true`。健康探针保持开放。
 - **无悬浮窗 + 轻量控制面板**：停用常驻悬浮工具栏，原功能全部收进右下角输入法图标的右键菜单；「词库管理…」「设置…」「关于版本号」打开同目录 `wind_panel.exe` 的对应页签，安装时自动将 TypeInput 设为中文输入法列表第一项。
 
 ## 2. 使用方式

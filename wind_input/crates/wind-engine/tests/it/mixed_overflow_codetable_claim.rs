@@ -3,7 +3,7 @@
 //! 五笔混输下 `yijg`（唯一全码「就是」）再打任何一个字母，「就是」不得消失只剩拼音「以」。
 //! 超码长由 ⓪ 裁决，五笔 4 码封顶，问整串的逃生口（`has_full_input_match || has_longer_code`）恒假；
 //! 候选回捞与顶码两处共用 `codetable_owns_overflow`（「前 N 码是精确全码」且「拼音主张不了整串」等
-//! 四条判据），详见 docs/architecture/engine-candidate-pipeline.md 的「`codetable_owns_overflow` 的
+//! 四条判据），详见 docs/archive/architecture/engine-candidate-pipeline.md 的「`codetable_owns_overflow` 的
 //! 四条判据」。
 //!
 //! 全部用例走真 `PinyinEngine`（不用 fake）：判据的分水岭是 `is_possible_pinyin_sequence` 与候选
@@ -589,7 +589,7 @@ fn topcode_on_english_word_is_still_governed_by_the_english_guard() {
 ///
 /// 简拼必须是关的（`enable_pinyin_abbrev`，默认已是 `false`，显式写出以免默认值变了静默换分支）：
 /// 简拼开时 `cetya` 的简拼整句消费整串 ⇒ `pinyin_claims_overflow` 成立 ⇒ ⓪ 独立拦下顶码。这是有意
-/// 保留的边界（见 docs/architecture/engine-candidate-pipeline.md），别把这行当样板删掉。
+/// 保留的边界（见 docs/archive/architecture/engine-candidate-pipeline.md），别把这行当样板删掉。
 ///
 /// 缺 `build_dev/data` 时静默跳过（全仓惯例），判据是耗时与下方 eprintln。
 #[test]

@@ -1,5 +1,5 @@
 //! 皮肤预览：按主题渲染一帧候选窗并存成 PNG，不开窗口、不连服务。用于本机目视检查异形皮肤
-//! （设计 `docs/design/theme-skin-animation.md`）。
+//! （设计 `docs/archive/design/theme-skin-animation.md`）。
 //!
 //! ```text
 //! cargo run -p wind-ui --example skin_preview -- <主题目录> <主题名> <输出.png> [缩放] [vertical]

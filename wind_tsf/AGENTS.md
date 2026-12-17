@@ -4,7 +4,7 @@
 
 > 已并入 **WindInput** 仓库（`wind_tsf/`）。对端服务现为 **Rust 版** `wind_input`（原 Go 服务继任者）；
 > IPC 协议兼容（`include/BinaryProtocol.h` ↔ Rust `crates/wind-ipc`）。默认经 **MinGW 在 Linux 交叉编译**
-> （`Makefile` / `dev.sh tsf`），亦保留 MSVC/CMake 原生构建。迁移说明见 `../docs/redesign/tsf-migration.md`。
+> （`Makefile` / `dev.sh tsf`），亦保留 MSVC/CMake 原生构建。迁移说明见 `../docs/archive/redesign/tsf-migration.md`。
 > 下文历史性提到的 "Go service" 即指现在的 Rust 服务（协议未变）。
 
 ## Purpose
@@ -89,7 +89,7 @@ x64 / x86 包形态不变（x64 仍是单个 `wind_tsf.dll`）。
   现有产物名不匹配该规则，x64 / x86 行为不变。图标源仍取实现 DLL（转发器无资源）。
 - 测试：`tests/forwarder_path_test.cpp`（纯 C++17，g++ 可跑）。
 
-**转发器的搜索路径**（Win11 ARM 实测，详见 `../docs/design/windows-arm64.md`）：转发目标由加载器按标准搜索路径解析，
+**转发器的搜索路径**（Win11 ARM 实测，详见 `../docs/archive/design/windows-arm64.md`）：转发目标由加载器按标准搜索路径解析，
 COM 激活 / regsvr32 / `LoadLibraryEx(LOAD_WITH_ALTERED_SEARCH_PATH 或 SEARCH_DLL_LOAD_DIR)` 都能找到同目录的实现，
 纯 `LoadLibrary` 且宿主不在该目录时转发失败。转发器是纯转发、无法加固（放代码会让经典 x64 宿主加载不了），
 所以**直接加载转发器的代码必须用上述两种 flag**；探针见 `tests/win/forwarder_load_probe.c`。
@@ -244,7 +244,7 @@ When implementing features or fixes in wind_tsf:
 5. **Named pipes:** Connection is lazy (on-demand), with circuit breaker fallback
 6. **Edit sessions:** For TSF API calls (composition, caret position), must be called within RequestEditSession
 7. **HostWindow:** 只在 compat.toml 中 `host_render = true` 的进程中激活（由 Rust 服务通过 IPC 指令触发 Initialize）
-8. **UI-less（宿主自绘候选）:** `ITfCandidateListUIElement` 在宿主 `pbShow=FALSE` 时答真实快照（`CMD_UIELEMENT_QUERY` 拉取），否则答占位；`_uiElementShown` 记的是宿主意愿，EndUIElement 不得清它。见 `docs/design/game-compat-tsf-uielement.md`
+8. **UI-less（宿主自绘候选）:** `ITfCandidateListUIElement` 在宿主 `pbShow=FALSE` 时答真实快照（`CMD_UIELEMENT_QUERY` 拉取），否则答占位；`_uiElementShown` 记的是宿主意愿，EndUIElement 不得清它。见 `docs/archive/design/game-compat-tsf-uielement.md`
 
 ### Common Patterns
 

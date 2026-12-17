@@ -65,7 +65,7 @@ fn plain_file_entries_behave_as_before() {
 }
 
 /// `direct`（直接辅助码）的生效判据：`enabled` 是总闸、只认双拼、方案 tri-state 覆盖全局。
-/// 见 `docs/design/aux-code-direct.md` §7。
+/// 见 `docs/archive/design/aux-code-direct.md` §7。
 #[test]
 fn direct_requires_enabled_and_shuangpin() {
     let dir = std::env::temp_dir().join(format!("wind_aux_direct_{}", std::process::id()));

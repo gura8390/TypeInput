@@ -24,6 +24,10 @@ const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 const MAX_LEFT_CONTEXT_CHARS: usize = 20;
 /// 超过 10 秒无新上屏自动清空 `left_context`，避免跨段污染。
 const CONTEXT_EXPIRE_SECS: u64 = 10;
+/// 系统内存占用达到此百分比时，即使未到闲置时长也提前卸载 worker。
+const EARLY_UNLOAD_MEMORY_LOAD: u32 = 85;
+/// 使用电池时，worker 闲置超过此时长即卸载（比默认 120 秒更早）。
+const BATTERY_IDLE_UNLOAD_SECS: u64 = 30;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RerankConfig {
@@ -267,6 +271,7 @@ struct SharedState {
     model_loaded: bool,
     next_req_id: u64,
     last_warmup_at: Option<Instant>,
+    last_activity_at: Option<Instant>,
 }
 
 pub struct RerankService {
@@ -295,6 +300,7 @@ impl RerankService {
             model_loaded: false,
             next_req_id: 1,
             last_warmup_at: None,
+            last_activity_at: None,
         }));
 
         let (job_tx, job_rx) = mpsc::channel::<WorkerJob>();
@@ -359,11 +365,13 @@ impl RerankService {
     pub fn notify_syllable_count(&self, syllable_count: usize) {
         let should_warmup = {
             let mut s = self.shared.lock().unwrap_or_else(|e| e.into_inner());
-            if !s.cfg.enabled
-                || syllable_count < s.cfg.warmup_syllables
-                || s.model_loaded
-                || !s.cfg.assets_ready()
-            {
+            if !should_warmup(
+                s.cfg.enabled,
+                s.cfg.warmup_syllables,
+                syllable_count,
+                s.model_loaded,
+                s.cfg.assets_ready(),
+            ) {
                 false
             } else {
                 // 3 秒内不重复发预热信号
@@ -552,14 +560,33 @@ fn run_manager_loop(shared: Arc<Mutex<SharedState>>, job_rx: mpsc::Receiver<Work
         let job = match job_rx.recv_timeout(Duration::from_secs(10)) {
             Ok(j) => j,
             Err(mpsc::RecvTimeoutError::Timeout) => {
-                if let Some(w) = worker.as_mut()
-                    && !w.is_alive()
-                {
-                    worker = None;
+                let mut early_reason = None;
+                if let Some(w) = worker.as_mut() {
+                    if !w.is_alive() {
+                        worker = None;
+                        let mut s = shared.lock().unwrap_or_else(|e| e.into_inner());
+                        s.worker_alive = false;
+                        s.model_loaded = false;
+                        info!("外置 Transformer 重排 worker 已闲置退出，内存已释放");
+                    } else {
+                        let idle = {
+                            let s = shared.lock().unwrap_or_else(|e| e.into_inner());
+                            s.last_activity_at
+                                .map(|t| t.elapsed())
+                                .unwrap_or(Duration::ZERO)
+                        };
+                        early_reason =
+                            early_unload_reason(is_on_battery(), memory_load_percent(), idle);
+                    }
+                }
+                if let Some(reason) = early_reason {
+                    if let Some(w) = worker.take() {
+                        w.shutdown();
+                    }
                     let mut s = shared.lock().unwrap_or_else(|e| e.into_inner());
                     s.worker_alive = false;
                     s.model_loaded = false;
-                    info!("外置 Transformer 重排 worker 已闲置退出，内存已释放");
+                    info!(reason, "外置 Transformer 重排 worker 已提前卸载");
                 }
                 let mut s = shared.lock().unwrap_or_else(|e| e.into_inner());
                 if s.last_commit_at
@@ -581,6 +608,11 @@ fn run_manager_loop(shared: Arc<Mutex<SharedState>>, job_rx: mpsc::Receiver<Work
             let mut s = shared.lock().unwrap_or_else(|e| e.into_inner());
             s.worker_alive = false;
             s.model_loaded = false;
+        }
+
+        if matches!(&job, WorkerJob::Warmup | WorkerJob::Rerank { .. }) {
+            let mut s = shared.lock().unwrap_or_else(|e| e.into_inner());
+            s.last_activity_at = Some(Instant::now());
         }
 
         match job {
@@ -719,6 +751,88 @@ fn run_manager_loop(shared: Arc<Mutex<SharedState>>, job_rx: mpsc::Receiver<Work
             }
         }
     }
+}
+
+/// 预热判定：`warmup_syllables == 0` 或达到阈值但模型已加载时都不再触发。
+fn should_warmup(
+    enabled: bool,
+    warmup_syllables: usize,
+    syllable_count: usize,
+    model_loaded: bool,
+    assets_ready: bool,
+) -> bool {
+    enabled
+        && warmup_syllables > 0
+        && syllable_count >= warmup_syllables
+        && !model_loaded
+        && assets_ready
+}
+
+/// 低内存或电池供电且闲置时的提前卸载判据；返回原因用于日志。
+fn early_unload_reason(
+    on_battery: bool,
+    memory_load_percent: u32,
+    idle: Duration,
+) -> Option<&'static str> {
+    if memory_load_percent >= EARLY_UNLOAD_MEMORY_LOAD {
+        Some("系统内存占用较高")
+    } else if on_battery && idle >= Duration::from_secs(BATTERY_IDLE_UNLOAD_SECS) {
+        Some("电池供电且 worker 已闲置")
+    } else {
+        None
+    }
+}
+
+#[cfg(windows)]
+fn is_on_battery() -> bool {
+    #[repr(C)]
+    struct SystemPowerStatus {
+        ac_line_status: u8,
+        battery_flag: u8,
+        battery_life_percent: u8,
+        reserved1: u8,
+        battery_life_time: u32,
+        battery_full_life_time: u32,
+    }
+    #[link(name = "kernel32")]
+    unsafe extern "system" {
+        fn GetSystemPowerStatus(status: *mut SystemPowerStatus) -> i32;
+    }
+    let mut status = SystemPowerStatus {
+        ac_line_status: 255,
+        battery_flag: 0,
+        battery_life_percent: 255,
+        reserved1: 0,
+        battery_life_time: 0,
+        battery_full_life_time: 0,
+    };
+    (unsafe { GetSystemPowerStatus(&mut status) }) != 0 && status.ac_line_status == 0
+}
+
+#[cfg(not(windows))]
+fn is_on_battery() -> bool {
+    false
+}
+
+#[cfg(windows)]
+fn memory_load_percent() -> u32 {
+    use windows::Win32::System::SystemInformation::{GlobalMemoryStatusEx, MEMORYSTATUSEX};
+    let mut status = MEMORYSTATUSEX {
+        dwLength: std::mem::size_of::<MEMORYSTATUSEX>() as u32,
+        ..Default::default()
+    };
+    unsafe {
+        if GlobalMemoryStatusEx(&mut status).is_ok() {
+            status.dwMemoryLoad
+        } else {
+            0
+        }
+    }
+}
+
+#[cfg(not(windows))]
+fn memory_load_percent() -> u32 {
+    0
 }
 
 #[cfg(test)]

@@ -29,7 +29,7 @@ const SHADOW_Q: f32 = 4.0;
 const SHADOW_CACHE_CAP: usize = 32;
 
 /// 阴影蒙版缓存：蒙版表 + 最后取用时刻（闲置回收与图片缓存同一个
-/// [`crate::image_cache::IDLE_EVICT_AFTER`]，设计 `docs/design/memory-footprint.md` §7）。
+/// [`crate::image_cache::IDLE_EVICT_AFTER`]，设计 `docs/archive/design/memory-footprint.md` §7）。
 ///
 /// 条数上限只挡住「涨到多高」，挡不住「不用了也不落」（候选窗宽度几乎每帧在变、每个宽度
 /// 一条），故另有闲置回收。
@@ -681,7 +681,7 @@ pub struct View {
     ///
     /// 两向都要且允许嵌套：直立竖排是外层顺时针 + 每个字逆时针。[`View::paint_rotated`] 会把
     /// 底子搬进临时缓冲再搬回，嵌套时内层看到的仍是正确的背景。
-    /// 设计见 `docs/design/mongolian-vertical-candidates.md` 的「渲染：临时缓冲双向旋转」。
+    /// 设计见 `docs/archive/design/mongolian-vertical-candidates.md` 的「渲染：临时缓冲双向旋转」。
     pub rot: Rot,
     // 计算结果
     mw: f32,

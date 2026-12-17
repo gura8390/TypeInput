@@ -54,7 +54,7 @@ pub(crate) fn prefix_syllable_keep(boundary: u64, max_syllables: u32) -> bool {
 /// | `fe`（不成音节）| 0 | 位 0 恒置位，全放行 | 放行 |
 ///
 /// 代价：`yingu`→「因果」、`shaixu`→「筛选」同样被挡，须打完全拼。这是取舍不是算法缺陷，
-/// 不要再找「只挡单字、放行词」的判据。依据见 docs/architecture/candidate-sorting-rules.md
+/// 不要再找「只挡单字、放行词」的判据。依据见 docs/archive/architecture/candidate-sorting-rules.md
 /// 的「4.2 拼音引擎」词库层前缀判据一条。
 ///
 /// 两处放行：`boundary == 0`（无边界信息，同 [`prefix_syllable_keep`] 降级给引擎层）；

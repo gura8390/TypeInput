@@ -1,4 +1,4 @@
-//! macOS 式方向键（`design/macos-style-arrow-keys.md`）：`session_actions` 的
+//! macOS 式方向键（`docs/archive/design/macos-style-arrow-keys.md`）：`session_actions` 的
 //! `caret_left` / `caret_right` 两动词端到端。
 //!
 //! - `caret_left`：编码区光标左移（← 从末尾进入编辑编码），开头吞键，无会话放行；

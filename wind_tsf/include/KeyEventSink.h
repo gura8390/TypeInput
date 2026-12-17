@@ -280,7 +280,7 @@ private:
     ULONGLONG _pairStateTtlMs = 0;
     bool _IsJumpOutKey(UINT vk) const { return _jumpOutKeys.count(vk) > 0; }
 
-    // 软键盘布局之外的键：小键盘（docs/design/soft-keyboard.md §4.1，透传）。
+    // 软键盘布局之外的键：小键盘（docs/archive/design/soft-keyboard.md §4.1，透传）。
     //
     // 软键盘态下不得吃它们：Rust 侧 `vk_to_slot()` 只含主键区 47 键，吃了转发过去查不到键位，
     // 就是「吃了再吐」，严格宿主里数字凭空消失。不变量是 C++ 吃键集 ⊆ Rust 出字集。
@@ -351,7 +351,7 @@ private:
     // 由重放分支的 `!pfEaten` 守卫挡住，故不按全半角区分。数字键必须在列：hold 期间它被
     // session_select_or_page 吃掉后服务端回 PassThrough，漏列即「吃了再吐」。
     // Ctrl/Alt 组合由重放判据的 isCtrlAltCleanup 项覆盖（HoldReplayPolicy.h）。背景见
-    // docs/architecture/smart-symbol-compat-notes.md 的「HoldComposition 方案」。
+    // docs/archive/architecture/smart-symbol-compat-notes.md 的「HoldComposition 方案」。
     BOOL _IsHoldReplayKey(WPARAM wParam) const
     {
         if (wParam >= '0' && wParam <= '9')                 return TRUE; // 主键盘数字

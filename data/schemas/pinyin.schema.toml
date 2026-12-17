@@ -33,7 +33,7 @@ default = true
 base_order = 0
 
 # 扩展词库放在主词库目录的 ext/ 下，引擎自动识别、不必在此声明。下面登记随包附带的 16 张，
-# 只为给出名称与分组（group）。大库不随包，取舍见 docs/design/schema-dict-discovery.md §8；
+# 只为给出名称与分组（group）。大库不随包，取舍见 docs/archive/design/schema-dict-discovery.md §8；
 # 清单与 scripts/dev.sh 的 FROST_CELLS 同步。
 [[dictionaries]]
 id = "cell_exthot"

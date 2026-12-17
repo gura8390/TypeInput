@@ -3,7 +3,7 @@
 //!
 //! CapsLock 的锁定态在 TSF key event sink 之前就已翻转，TSF 里吃键压不住；事后回敲复原在竞态下
 //! 无解。LL 钩子回调发生在按键异步状态更新之前，是用户态唯一拦得住的位置。背景见
-//! docs/design/session-key-actions.md 的「CapsLock：不走 TSF，走全局低级键盘钩子」。
+//! docs/archive/design/session-key-actions.md 的「CapsLock：不走 TSF，走全局低级键盘钩子」。
 //!
 //! # 三条硬约束（违反了都是无声故障）
 //!
@@ -114,7 +114,7 @@ pub fn should_eat() -> bool {
 /// - up → 只看配对状态：欠着就吃并销账，没欠就放行，不问闸门。
 ///
 /// 代价：钩子超时被摘而丢过一个 up 时，下一次按下会被多吃一次，其 up 销账后自愈。
-/// 背景见 docs/design/session-key-actions.md 的「一次按下吃到底」。
+/// 背景见 docs/archive/design/session-key-actions.md 的「一次按下吃到底」。
 ///
 /// 生产调用只在 `#[cfg(windows)] mod imp` 里，非 Windows 编 lib 时无人调用；别改成
 /// `#[cfg(windows)]`，否则单测脱离不了平台。

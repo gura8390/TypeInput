@@ -254,7 +254,7 @@ impl Coordinator {
     /// （短码、高频音节）丢得越多，与方案类型无关。不能改成无条件大上限：上限会传进
     /// 拼音引擎的 O(n²) 查重，每键都付。准入下推（`ConvertOptions::admit`）只省查重成本，
     /// 补不回词库层 top-N 截掉的名额，故两者都要。实测数据见
-    /// docs/design/single-char-mode.md 的「「截断 → 过滤」在拼音上仍在」。
+    /// docs/archive/design/single-char-mode.md 的「「截断 → 过滤」在拼音上仍在」。
     fn refill_rare_if_short(&self, state: &mut State, schema: &str) {
         if !matches!(state.active, Some(ModeKind::RareChar)) {
             return;

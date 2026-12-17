@@ -13,7 +13,7 @@
 //! （[`Coordinator::preedit_in_app_effective`]）因此只把本模块的压制算进去，host-render 下
 //! 编码栏照画，若也强制嵌入就成了两处重复。
 //!
-//! 设计与外部规范见 `docs/design/game-compat-tsf-uielement.md`。
+//! 设计与外部规范见 `docs/archive/design/game-compat-tsf-uielement.md`。
 
 use crate::coordinator::{Coordinator, State};
 use std::sync::Mutex;
@@ -167,7 +167,7 @@ impl Coordinator {
     }
 
     /// 推断那条判据：宿主读走了候选串，且在 compat 里显式开启 `host_drawn_candidates = true`。
-    /// opt-in 的依据见 `docs/design/game-compat-tsf-uielement.md` §1.4「推断被证伪，改成 opt-in」。
+    /// opt-in 的依据见 `docs/archive/design/game-compat-tsf-uielement.md` §1.4「推断被证伪，改成 opt-in」。
     ///
     /// 查名用命中的那个 pid（见 [`Self::current_pid_in`]），不能走 `active_process_name()`：
     /// 它只认 `active_compat.pid`，游戏宿主常靠 `focus_pid` 才命中，查到上一个进程会让 opt-in

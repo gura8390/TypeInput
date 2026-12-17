@@ -4,7 +4,7 @@
 //! 声明与校验在 `wind-config`（`SCHEMA_OVERRIDES` 里 `fold = true` 的登记、
 //! `Schema::behavior().candidate_ui`），折叠在 `UiCandidateConfig::folded_with`；
 //! 本模块只负责「拿活跃方案的补丁、折叠、缓存」。设计见
-//! `docs/design/schema-scoped-behavior.md` 的「通用折叠」一节。
+//! `docs/archive/design/schema-scoped-behavior.md` 的「通用折叠」一节。
 //!
 //! # 归属：活跃方案
 //!

@@ -1,6 +1,6 @@
 //! 字符类的设置页读写：列类、改类属性、新建 / 删自建类、恢复默认、清理被它压住的逐条覆盖。
 //!
-//! 设计见 `docs/design/charset-classification.md`。用户层是 `data/charsets/<key>.yaml`
+//! 设计见 `docs/archive/design/charset-classification.md`。用户层是 `data/charsets/<key>.yaml`
 //! （`wind_store::charsets`）；要整份手改走词库页的「编辑文件」（`data.beginEdit`
 //! `kind: charsets`），载入时按默认校验。
 //!

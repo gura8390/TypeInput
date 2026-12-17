@@ -11,7 +11,7 @@
 //!
 //! `.st` 记下这份指纹是在哪组源状态（存在性、长度、mtime 等）下算出来的。判新鲜先 stat，
 //! 逐项相同就信 `.fp` 不读内容；否则算完整指纹，相等时把 `.st` 刷成当前状态。这里 mtime
-//! 只决定要不要重算指纹，不决定要不要重建。见 `docs/design/system-dict-cache-improvements.md` S1。
+//! 只决定要不要重算指纹，不决定要不要重建。见 `docs/archive/design/system-dict-cache-improvements.md` S1。
 
 use std::hash::Hasher;
 use std::path::{Path, PathBuf};
@@ -446,7 +446,7 @@ pub fn write_cache_fp(cache: &Path, sources: &[&Path], tag: &str) {
 // 「槽位」是逻辑缓存路径（如 `<cache>/<ns>/x.wdat`），实际文件是 `<ns>/x-<指纹前 12 位>.wdat`。
 // 同名不同内容的源各得各的文件，重建永远写新文件、不覆盖正被 mmap 的旧文件。`.st` 挂在
 // 槽位上（`x.wdat.st`），直接给出当前该指向的指纹；`.fp` 仍写在实际文件旁供 [`cache_digest`]。
-// 见 `docs/design/system-dict-cache-improvements.md` S2。
+// 见 `docs/archive/design/system-dict-cache-improvements.md` S2。
 
 /// 文件名里带的指纹长度（十六进制字符数）。48 位对「同一槽位下的几份变体」绰绰有余；
 /// 完整 64 位在 `.fp` 里。

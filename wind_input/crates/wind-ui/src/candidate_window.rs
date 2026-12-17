@@ -68,7 +68,7 @@ pub(crate) fn build_font_plan(
     //
     // 只靠系统回退不够：DirectWrite 的回退区间表漏映射新 emoji 码位；键帽序列的基字基准字体
     // 自己就有，回退不触发（见 `script::font_runs` 的回溯改写）。背景见
-    // `docs/design/emoji-suggestion.md`。代价：`U+2600..27BF` 的中性符号（☆ ✓）也跟着走，
+    // `docs/archive/design/emoji-suggestion.md`。代价：`U+2600..27BF` 的中性符号（☆ ✓）也跟着走，
     // 且 `font_runs` 在每个文本叶子上都要跑一遍（微秒级）。
     if cfg!(windows) && !assigned.iter().any(|(c, _)| *c == ScriptClass::Emoji) {
         assigned.push((ScriptClass::Emoji, vec![DEFAULT_EMOJI_FAMILY.to_string()]));
@@ -492,7 +492,7 @@ pub struct CandidateWindow {
     /// `Some((0, 0))` 是"已开启固定但尚未设定位置"，定位时落到屏幕默认锚点。
     fixed_pos: Option<(i32, i32)>,
     /// 展开态（多行网格）的版式；`None` = 普通单行 / 单列。每次 UpdateCandidates 同步。
-    /// 设计见 `docs/design/candidate-grid-expand.md`。
+    /// 设计见 `docs/archive/design/candidate-grid-expand.md`。
     grid: Option<wind_ui_types::CandidateGrid>,
     /// 展开态气泡是否附 Ctrl 固定提示行（`ui.tooltip.pin_hint`）。
     pin_hint_on: bool,

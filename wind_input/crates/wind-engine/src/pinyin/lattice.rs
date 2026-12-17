@@ -106,7 +106,7 @@ pub(crate) const WORD_PENALTY: f64 = 3.0;
 /// 歧义拆分的收益」的量级即可。
 ///
 /// 0.35 是刀刃值，改动前务必重跑 `pinyin_eval` 的定点（`lianzhengtixing` / `liandaoyan`），
-/// 依据见 `docs/design/pinyin-boundary-aware-lattice.md`。
+/// 依据见 `docs/archive/design/pinyin-boundary-aware-lattice.md`。
 pub(crate) const AMBIGUOUS_PENALTY: f64 = 0.35;
 
 /// 词图节点的**每模糊音节**对数惩罚，`ln(2)` ⇒ 概率域每个模糊音节乘 0.5。
@@ -218,7 +218,7 @@ pub(crate) const PARTIAL_FINAL_NODE_LIMIT: usize = 12;
 ///
 /// 取值是旧 unigram 表的总频次，与 `cn_dicts` 总权重差 0.41%。它与 [`WORD_PENALTY`] 共同构成
 /// 「每词固定罚」一个旋钮（`Σ ln(f/T) = Σ ln(f) − n·ln T`），换词库的漂移只等价于该罚值微调，
-/// 故不必随词库精确浮动。见 `docs/design/sentence-weight-same-axis.md` §4.1。
+/// 故不必随词库精确浮动。见 `docs/archive/design/sentence-weight-same-axis.md` §4.1。
 pub(crate) const DICT_TOTAL: f64 = 242_154_693.0;
 
 /// 节点对数概率打分（对齐 Go lattice calcLogProb + 惩罚/加成）。
@@ -256,7 +256,7 @@ fn score_node_inner(word: &str, code: &str, weight: i32, function_word_credit: b
 
     // 基础 logProb 直接由该词条（该读音）自己的词典权重算出，不查独立的 unigram 表：
     // 那是同一批词库的副本，按词取 max 会让多音字冷僻读音按常见读音计价。对齐 librime
-    // （词图打分直接用词条 weight）。见 `docs/design/sentence-weight-same-axis.md`。
+    // （词图打分直接用词条 weight）。见 `docs/archive/design/sentence-weight-same-axis.md`。
     let mut log_prob = if weight > 0 {
         (weight as f64 / DICT_TOTAL).ln()
     } else {

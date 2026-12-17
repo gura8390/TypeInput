@@ -1,4 +1,4 @@
-//! 分段着色的求色（设计 `docs/design/text-span-colors.md` §4.2、§6）。
+//! 分段着色的求色（设计 `docs/archive/design/text-span-colors.md` §4.2、§6）。
 //!
 //! 片段带的是「角色 / 颜色引用」而不是 RGBA：悬停态只有 UI 知道、明暗切换时 UI 拿手里的候选
 //! 直接重绘，所以颜色必须在每次画的时候按当前主题现求。求色是纯函数、只依赖本 crate 的

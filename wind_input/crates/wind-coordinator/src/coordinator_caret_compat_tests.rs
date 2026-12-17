@@ -77,7 +77,7 @@ fn tsf_default_pos_caret_skips_composition_start_distance_check() {
 }
 
 /// Illustrator 画布文字的形态：宿主报「没有插入点」，选区矩形 / 组合起点 / 组合矩形三者同值，
-/// 落在工作区右下角最后一个像素（见 `docs/architecture/caret-position-host-compat-notes.md`
+/// 落在工作区右下角最后一个像素（见 `docs/archive/architecture/caret-position-host-compat-notes.md`
 /// 的「非 TSF 坐标来源」）。`height` 由 DLL 合成后上报，本参数用来把这一点单独测出来。
 fn illustrator_default_pos(height: i32) -> CaretData {
     CaretData {
@@ -1922,7 +1922,7 @@ fn an_untrusted_host_still_relocks_to_the_caret() {
 /// 有组合矩形时，锚点取它的左下角——跨行自动落到最后一行行首。
 ///
 /// QQ、飞书、记事本跨行后 `compStart.y` 都停在上一行，只有矩形的 `bottom` 跟到当前行
-/// （见 `docs/architecture/caret-position-host-compat-notes.md` 的「组合矩形的三种形态」）。
+/// （见 `docs/archive/architecture/caret-position-host-compat-notes.md` 的「组合矩形的三种形态」）。
 #[test]
 fn composition_rect_anchors_to_the_last_line_start_across_hosts() {
     // (宿主, rect, caret, 旧 compStart)
@@ -2060,7 +2060,7 @@ fn composition_rect_left_stays_put_while_typing_on_one_line() {
 /// 上一条的反面：宿主把 `left` 报错时，同组合同行内不得跟着它走。
 ///
 /// Tabby（xterm.js）组合内容只增不减，`left` 却逐码右移，跟随就会让候选窗抖动（见
-/// `docs/architecture/caret-position-host-compat-notes.md` 的 H 类）。与上一条是一对：
+/// `docs/archive/architecture/caret-position-host-compat-notes.md` 的 H 类）。与上一条是一对：
 /// 只留任一条，把判据写成恒真或恒假都能绿。
 #[test]
 fn composition_rect_left_that_drifts_within_one_composition_is_pinned() {

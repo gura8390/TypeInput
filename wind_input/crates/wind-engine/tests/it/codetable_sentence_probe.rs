@@ -13,7 +13,7 @@
 //! 当前基线：全码 12/12、简码 10/12。简码剩下两条是真实歧义而非选错字（`qjkhlgw` 的二简「旬」与
 //! 「我」+「是」击键同形；`gwhvbrjfwh` 的「修好」是真实词组），要上下文模型或手动分隔符才能分辨，
 //! 不是调惩罚值能修的。「准确率不够」时先查词频量纲、再调惩罚值。见
-//! docs/design/codetable-sentence-input.md 的「11.9」「11.12」。
+//! docs/archive/design/codetable-sentence-input.md 的「11.9」「11.12」。
 
 use std::collections::HashMap;
 use std::path::PathBuf;

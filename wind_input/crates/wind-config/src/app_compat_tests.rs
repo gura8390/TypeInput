@@ -735,7 +735,7 @@ fn unknown_mode_in_toml_degrades_to_follow_global() {
 }
 
 /// 默认档位是产品决策，改动时必须显式过这一关；取舍见
-/// `docs/redesign/candidate-window-positioning.md` 第 6 层。
+/// `docs/archive/redesign/candidate-window-positioning.md` 第 6 层。
 #[test]
 fn default_mode_is_fast() {
     assert_eq!(FirstShowMode::default(), FirstShowMode::Fast);
@@ -827,7 +827,7 @@ fn process_without_scope_entry_is_unrestricted() {
 }
 
 /// 作用域内的进程，窗口类为空时必须保持现状（explorer 首个 focus_gained 拿不到窗口类），
-/// 见 docs/architecture/app-compat-host-notes.md 的「初始模式作用域」。
+/// 见 docs/archive/architecture/app-compat-host-notes.md 的「初始模式作用域」。
 #[test]
 fn empty_window_class_stays_outside_scope() {
     let c = AppCompat::from_parts(Vec::new(), sample_scope());

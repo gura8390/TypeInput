@@ -1,6 +1,6 @@
 //! 字符类的**判定结构**：把配置编译成可放上按键热路径的查表。
 //!
-//! 设计与全部取舍见 `docs/design/charset-classification.md`。本模块只做判定，
+//! 设计与全部取舍见 `docs/archive/design/charset-classification.md`。本模块只做判定，
 //! 不认识 TOML——配置的读取与三层合并在 `wind-config` 的 `charset_def`，
 //! 由 coordinator 把解析结果转成 [`ClassSpec`] 喂进来。
 //!

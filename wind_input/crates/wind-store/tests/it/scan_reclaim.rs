@@ -1,4 +1,4 @@
-//! 全表扫描之后的短档回收（`docs/design/memory-footprint.md` §6）。
+//! 全表扫描之后的短档回收（`docs/archive/design/memory-footprint.md` §6）。
 //!
 //! 扫描做完只置「有扫描待回收」标志，库空闲一小段（生产 3 秒）后由回收线程丢一次：
 //! - 请求驱动扫描（设置页翻页）：[`Store::mark_scan_pending`]——连续翻页不逐页回收；

@@ -4,7 +4,7 @@
 //! - `Modifiers` 用有序 `Vec`（非随机迭代的 map），debug 可复现、保留源顺序；
 //! - options bag 在解析期直接投影为 [`ModValue`]，免去 Go 的二次 evalModifierLiteral。
 //!
-//! 语法见 docs/redesign（对应 Go docs/design/command-bar-design.md §2）。
+//! 语法见 docs/redesign（对应 Go docs/archive/design/command-bar-design.md §2）。
 
 use std::fmt;
 

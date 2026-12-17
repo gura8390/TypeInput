@@ -1,4 +1,4 @@
-//! 码表通配输入（万能键）端到端验证（设计见 docs/design/codetable-wildcard.md §7）。
+//! 码表通配输入（万能键）端到端验证（设计见 docs/archive/design/codetable-wildcard.md §7）。
 //!
 //! 每条「开启通配」用例都配一条「关闭时同一操作」的对照——只测正向的话，
 //! 通配整个没接线、或某键本就这么表现，用例一样会绿。

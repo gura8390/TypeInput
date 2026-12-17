@@ -1,5 +1,5 @@
 //! 连续辅助码（`ConvertOptions::aux_continuous`）评测。不是门禁，是测量工具；设计见
-//! `docs/design/aux-code-continuous.md` §6、§9 与附录「P2 评测」。
+//! `docs/archive/design/aux-code-continuous.md` §6、§9 与附录「P2 评测」。
 //!
 //! 语料两份：A = `pinyin_sentence_corpus.tsv` 的整句（筛法同 `shuangpin_raw_parity`），B =
 //! `tests/aux_continuous_corpus_b.txt`（与 A 不重叠，用来独立验证裕度与 λ）。每句按布局转成击键，

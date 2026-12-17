@@ -8,7 +8,7 @@
 // ============================================================================
 //
 // seqChar = 「输入序列里最近进文档的那个字符」的代表值，0 = 不可知。服务端据此判中英/数字
-// 交界补空格、英文后智能标点（设计见 docs/design/auto-spacing-and-latin-smart-punct.md）。
+// 交界补空格、英文后智能标点（设计见 docs/archive/design/auto-spacing-and-latin-smart-punct.md）。
 //
 // 与 `_lastPassthroughDigit`（SmartPunctPrevChar.h）同一原则：**只认输入法自己看得见的输入
 // 序列**，不认文档现读——「刚刚打了什么」是用户意图，「光标前碰巧是什么」不是。分工也相同：

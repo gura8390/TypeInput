@@ -1,4 +1,4 @@
-//! 会话动作的统一收尾（落点指引 P6，见 `docs/architecture/feature-placement-guide.md` §4.3 / §5.2）。
+//! 会话动作的统一收尾（落点指引 P6，见 `docs/archive/architecture/feature-placement-guide.md` §4.3 / §5.2）。
 //!
 //! 上屏 / 组合动作的来源见 [`ActionOrigin`]；直接推文本的命令栏、软键盘点击、配对符号经
 //! [`Coordinator::push_commit_text_from`] 进来。切方案时上屏与 DLL 排水不在表内，见落点指引 §4.3。

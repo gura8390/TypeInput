@@ -1,5 +1,5 @@
-//! 正确拼音提示的显示正文（设计 `docs/design/fuzzy-pinyin-hint.md` §5.2、
-//! `docs/design/pinyin-correction-and-hints.md` §7）：把候选的 `meta.pinyin_hints`（引擎文字的
+//! 正确拼音提示的显示正文（设计 `docs/archive/design/fuzzy-pinyin-hint.md` §5.2、
+//! `docs/archive/design/pinyin-correction-and-hints.md` §7）：把候选的 `meta.pinyin_hints`（引擎文字的
 //! 字下标）按来源勾选过滤、换算到显示文字上，插成「苹(ping)果」。
 //!
 //! 宁漏不错：显示文字与引擎文字对不上（简繁转换改了字数、截断截掉了被标的字）就不标。

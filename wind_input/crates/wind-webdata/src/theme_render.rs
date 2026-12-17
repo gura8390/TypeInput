@@ -2,7 +2,7 @@
 //!
 //! 出图走协调器的 [`wind_coordinator::web_host::WebDataHost::request_candidate_preview`]（UI 线程用实时候选窗的文字后端与外观
 //! 覆盖画），本模块只管：参数、主题来源（已装 / 主题包 / TOML 文本）、缓存键、缓存目录与清理、
-//! 在途上限。协议与阈值见 `docs/design/wind-scene-extraction.md` §7。
+//! 在途上限。协议与阈值见 `docs/archive/design/wind-scene-extraction.md` §7。
 //!
 //! 缓存键（128 位 SipHash，十六进制）覆盖：渲染器版本常量、crate 版本与构建标识
 //! （[`set_preview_build_id`]）、外观指纹、明暗、横竖、缩放，以及主题 base 链上每个目录的文件

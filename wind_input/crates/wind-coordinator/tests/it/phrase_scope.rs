@@ -1,6 +1,6 @@
 //! 方案级短语加载（`[phrases]`）的端到端测试。
 //!
-//! 设计见 `docs/design/schema-scoped-behavior.md` §6。
+//! 设计见 `docs/archive/design/schema-scoped-behavior.md` §6。
 //!
 //! 要钉住的是「六个消费点一个都没漏」：两处候选生成（`lookup` / `lookup_prefix`）、两处
 //! 「这个码位归短语管」的判据（`phrase_owns_code` 内含 `has_exact_code` + `has_longer_code`、

@@ -1246,7 +1246,7 @@ impl MessageHandler for Coordinator {
             //
             // 只处理纯修饰键：有字符的键归 keydown 的 try_activate_mode 管（英文模式下
             // 必须让它出字），两条路各管一半、不重叠。判据是键的形态而非动词类别，
-            // 见 docs/design/schema-key-actions.md §4.1。
+            // 见 docs/archive/design/schema-key-actions.md §4.1。
             if keymap::is_pure_modifier_vk(data.key_code)
                 && let Some(act) = self.handle_bound_modifier_key_up(data.key_code)
             {
@@ -1293,7 +1293,7 @@ impl MessageHandler for Coordinator {
         // ── 右键菜单打开时：方向键/回车/ESC 由菜单消费（优先于一切）──
         // 菜单由服务自绘的两种形态：Windows 进程内窗口、光栅帧交宿主（macOS `.app` / Linux
         // addon）贴图（同一份 `popup_menu`）。宿主形态下 menu_open 一旦被置真而窗口没了，输入会被
-        // 永久吞键卡死，各条关闭路径与自愈见 docs/design/linux-port.md §7。
+        // 永久吞键卡死，各条关闭路径与自愈见 docs/archive/design/linux-port.md §7。
         if self.is_menu_open() && self.forward_menu_key(data.key_code) {
             return KeyAction::Consumed;
         }
@@ -1591,7 +1591,7 @@ impl MessageHandler for Coordinator {
         // 非字母码元闸门：本方案把某个数字/符号配成了码元（如 `a-z0-9` 要打 `Win10`、
         // `a-x/` 要打含 `/` 的词条）→ 进缓冲，抢在以词定字/翻页/数字选词/标点流水线之前。
         //
-        // 位置即契约（见 docs/design/codetable-input-chars.md「组码中码元优先，空缓冲让位」）：
+        // 位置即契约（见 docs/archive/design/codetable-input-chars.md「组码中码元优先，空缓冲让位」）：
         // 置于模式激活与 URL 夺取之后，故空缓冲下的引导键、临拼/临英触发键、URL 前缀
         // 一概不受影响；置于下方各闸门之前，故组码中这些键归码表而非选词/翻页。
         //
@@ -2669,7 +2669,7 @@ impl MessageHandler for Coordinator {
             "handle_focus_gained",
         );
         // 组合起点锚定作废：焦点事件意味着换了 docMgr，组合还在但宿主位置可能整体迁移（表格宿主
-        // 在单元格与编辑栏间切换，见 docs/architecture/caret-position-host-compat-notes.md 的
+        // 在单元格与编辑栏间切换，见 docs/archive/architecture/caret-position-host-compat-notes.md 的
         // 「A 类」）。不作废则 reshow 仍下发锁死的旧起点，候选窗钉在旧位置；清掉后由下一帧重锁。
         *self
             .composition_start
@@ -2692,7 +2692,7 @@ impl MessageHandler for Coordinator {
             .lock()
             .unwrap_or_else(|e| e.into_inner()) = (0, 0, false);
         // `shown_anchor` 刻意不清：焦点切换不会抹掉屏幕上的候选窗，清掉会让 reshow 判据失去
-        // 唯一基准。它只在 `reset_first_show` 作废（见 docs/architecture/caret-position-host-compat-notes.md
+        // 唯一基准。它只在 `reset_first_show` 作废（见 docs/archive/architecture/caret-position-host-compat-notes.md
         // 的「核心模型」）。
         // 坐标缓存作废：焦点事件随包携带的坐标多半在宿主 reflow 之前，可作兜底显示位置，
         // 但不够格让 fast 档跳过等待。
@@ -3222,7 +3222,7 @@ impl MessageHandler for Coordinator {
                 if cur { "中" } else { "英" }
             );
             // 必须再异步推一次状态，不能只靠同步回包：同步回包的回写发生在 `OnChange` 调用栈里，
-            // 会被「值相同就不写」的守卫跳过（见 docs/architecture/tsf-openclose-compartment-semantics.md
+            // 会被「值相同就不写」的守卫跳过（见 docs/archive/architecture/tsf-openclose-compartment-semantics.md
             // §3.2），compartment 与真实模式脱节，下一次 Ctrl+Space 就成了 no-op。
             // `UpdateFullStatus` 在 WM_UPDATE_STATUS 上下文里无条件回写，读到的是落定值。
             self.push_state_update();
@@ -3331,7 +3331,7 @@ impl MessageHandler for Coordinator {
         if data.height == 0 {
             return;
         }
-        // 应用兼容规则 caret_use_top（见 docs/architecture/caret-position-host-compat-notes.md
+        // 应用兼容规则 caret_use_top（见 docs/archive/architecture/caret-position-host-compat-notes.md
         // 的「B 类」）：改用稳定的 rect.top 定位，Y -= height，组合起点 Y 同步上移。
         // height 不能压成 1：上方显示时 wind-ui 用 caret_y - height 推正文顶端，压成 1 会让候选窗
         // 压住正文；故保留真实行高并对退化帧取下限（宁大勿小）。后续逻辑都基于变换后的本地副本。
@@ -3419,7 +3419,7 @@ impl MessageHandler for Coordinator {
             // 两个日常入口，置位却只有组合期权威 caret_update 一个，而 fast 档的组合常等不到它，
             // 一旦被清每个组合都会 arm 600ms 长兜底。
             //
-            // 限 TSF 通道：`gui_caret` 不够格让 fast 档跳过等待（见 docs/architecture/
+            // 限 TSF 通道：`gui_caret` 不够格让 fast 档跳过等待（见 docs/archive/architecture/
             // caret-position-host-compat-notes.md 的「非 TSF 坐标来源」）。与上面无条件置位的
             // `caret_cache_is_idle_report` 口径刻意不同：那个问出身，本字段问能否直接拿来定位。
             if wind_ipc::protocol::caret_source::is_tsf(data.source) {
@@ -3437,7 +3437,7 @@ impl MessageHandler for Coordinator {
         }
         // `stale_probe_guard` 宿主的组合期坐标整条来源都不可信（见 `handle_caret_probe` 的同名
         // 判据），普通 caret_update 同源，必须一并挡掉并还原缓存，空闲坐标继续当锚点（见
-        // docs/architecture/caret-position-host-compat-notes.md 的「B 类」）。没有空闲上报时不生效。
+        // docs/archive/architecture/caret-position-host-compat-notes.md 的「B 类」）。没有空闲上报时不生效。
         if wind_ipc::protocol::caret_source::is_tsf(data.source)
             && active_compat.stale_probe_guard
             && self
@@ -3473,7 +3473,7 @@ impl MessageHandler for Coordinator {
             }
             prev
         };
-        // 组合矩形的用法、可信判据与几种形态见 docs/architecture/caret-position-host-compat-notes.md
+        // 组合矩形的用法、可信判据与几种形态见 docs/archive/architecture/caret-position-host-compat-notes.md
         // 的「组合矩形的三种形态」。可信时锚点直接取左下角，跨行时自动落到最后一行行首；
         // compStart 跨行后仍停在第一行。
         //
@@ -3529,7 +3529,7 @@ impl MessageHandler for Coordinator {
         self.stash_overlay_frame(data);
         if let Some((ax, ay)) = rect_anchor {
             // 同一组合、同一行里，矩形只给一次锚点：有的宿主 `left` 随组合变长而右移（H 类 Tabby，
-            // 见 docs/architecture/caret-position-host-compat-notes.md）。对 `left` 稳定的宿主这是
+            // 见 docs/archive/architecture/caret-position-host-compat-notes.md）。对 `left` 稳定的宿主这是
             // no-op，故做成全局。跨行（`ay` 变了）必须放行，那正是矩形路径的价值。
             //
             // 锁用独立的 `locked_rect_anchor` 而不是 `cs.2`：新组合第一帧的 compStart 常是陈旧值，
@@ -3640,7 +3640,7 @@ impl MessageHandler for Coordinator {
         // 可以放心拿它首显（见 caret_cache_verified 的字段注释）。
         //
         // `TSF_DEFAULT_POS` 例外：它按定义是「宿主不知道插入点在哪」，不能标记缓存对应当前插入点，
-        // 否则下一次组合走短兜底，先在旧位置闪一下再跳（见 docs/architecture/
+        // 否则下一次组合走短兜底，先在旧位置闪一下再跳（见 docs/archive/architecture/
         // caret-position-host-compat-notes.md 的「非 TSF 坐标来源」）。必须双向赋值：state 已被
         // 本帧改写成默认位置，上一帧留下的 true 也不再成立。`GUI_CARET` 在本站点仍置真。
         //
@@ -3689,7 +3689,7 @@ impl MessageHandler for Coordinator {
             // 基准用 `caret_baseline`（上一次被认可的插入点），既不用坐标缓存也不用 `shown_anchor`：
             // 缓存会被 probe 抢先刷新，比较恒得「没变化」，错位无法自愈；`shown_anchor` 会把 settle
             // 吸收的偏差永久留下，下一帧 tol 掉回 3px 时候选窗自己挪一格。三个量的分工见
-            // docs/architecture/caret-position-host-compat-notes.md 的「核心模型」。缓存仅在基准
+            // docs/archive/architecture/caret-position-host-compat-notes.md 的「核心模型」。缓存仅在基准
             // 未建立时兜底（本分支前提是候选窗已显示，理论上走不到）。
             let (base_x, base_y) = {
                 let b = self
@@ -3767,7 +3767,7 @@ impl MessageHandler for Coordinator {
             // 大偏移逃生阀：「组合起点本组合内不再更新」的出口。首显位置整个是错的（陈旧的空闲
             // 上报、上一个单元格）时，不重锁就永远回不来。判据是偏差的量级（> 3 倍行高），与方向
             // 无关；不能改成「reported compStart 非零就信它」，多个宿主的 compStart 陈旧或坐标系混用。
-            // 已知盲区与 QQNT 的 pair guard 例外见 docs/architecture/caret-position-host-compat-notes.md
+            // 已知盲区与 QQNT 的 pair guard 例外见 docs/archive/architecture/caret-position-host-compat-notes.md
             // 的「组合矩形的三种形态」与「E 类」。
             //
             // 有可信组合矩形、本帧整个退化、或插入点形态宿主时整段跳过：矩形本身就是起点的信息来源，
@@ -3872,7 +3872,7 @@ impl MessageHandler for Coordinator {
     fn handle_caret_probe(&self, data: &CaretData) {
         // reflow 前探测（组合刚启动时 C++ 的异步取值）：绝不作首显的位置来源，只刷新缓存 +
         // 记下「本轮重排前在哪」当否决基准（见 `last_pre_reflow_probe`）。两者都不改变首显时机，
-        // 故放在档位门之前：`wait` 档宿主同样需要（见 docs/architecture/
+        // 故放在档位门之前：`wait` 档宿主同样需要（见 docs/archive/architecture/
         // caret-position-host-compat-notes.md 的「C 类」）。
         if data.source == wind_ipc::protocol::caret_source::PRE_REFLOW {
             let absorbed = self.absorb_probe_coords(data);
@@ -4043,7 +4043,7 @@ impl MessageHandler for Coordinator {
         if has_base && data.x == lx && data.y == ly {
             // 等待不变，但缓存若是非 TSF 域（GUI caret / last_known）就先换成这份 probe：兜底到期时
             // 用的是缓存，TSF 域的旧值再旧也比跨窗口的 GUI caret 可信（Java 被动客户端即此，见
-            // docs/architecture/caret-position-host-compat-notes.md 的「非 TSF 坐标来源」）。
+            // docs/archive/architecture/caret-position-host-compat-notes.md 的「非 TSF 坐标来源」）。
             // 只换非 TSF 缓存：TSF 域的空闲上报才是对的那个，本分支的前提正是 probe 可能停在上一轮。
             let cache_is_tsf = {
                 let s = self.state.lock().unwrap_or_else(|e| e.into_inner());

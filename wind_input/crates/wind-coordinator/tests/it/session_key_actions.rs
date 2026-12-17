@@ -1,7 +1,7 @@
 //! 会话态按键功能表（`keys.session_actions`）的端到端测试。
 //!
 //! 覆盖两个用户诉求：Tab 向下翻页、CapsLock 向上翻页。
-//! 设计见 `docs/design/session-key-actions.md`。
+//! 设计见 `docs/archive/design/session-key-actions.md`。
 //!
 //! 依赖词库的用例以 `if !has_schemas() { return; }` 开头，缺 `build_dev/data` 时静默跳过
 //! 且计数照绿（判据是耗时 0.0x s）。

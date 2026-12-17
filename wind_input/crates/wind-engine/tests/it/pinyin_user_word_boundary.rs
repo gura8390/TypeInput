@@ -3,7 +3,7 @@
 //! 边界从用户词表（redb 24B value）出发，要穿过 `record_to_candidate` → `convert` 才能到达
 //! 候选，中途任何一处重建 `Candidate`（如 `..Default::default()` 收尾）都会把它丢掉。丢了不报错，
 //! 只会让双拼边界校验、长词上浮判据、自动造词沿用边界静默走「无边界」分支。
-//! 见 docs/design/pinyin-code-domains.md §3 L2。
+//! 见 docs/archive/design/pinyin-code-domains.md §3 L2。
 //!
 //! 词典缺失时自动跳过。
 

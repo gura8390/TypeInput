@@ -2,7 +2,7 @@
 //!
 //! 写入 `HKCU\Software\Microsoft\CTF\DirectSwitchHotkeys` 后由 ctfmon 原生处理按键，把前台
 //! 应用的输入法切到本 TIP；本进程不参与按键分发。值格式、Win10/Win11 差异、根键新建后可能要
-//! 重登才生效等宿主行为见 `docs/architecture/direct-switch-hotkeys.md`。
+//! 重登才生效等宿主行为见 `docs/archive/architecture/direct-switch-hotkeys.md`。
 //!
 //! `PreservedKeyId` 必须无条件写：Win10 缺它整条无效，Win11 忽略。别因「Win11 上不写也能用」
 //! 删掉它。

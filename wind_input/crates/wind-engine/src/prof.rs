@@ -2,7 +2,7 @@
 //!
 //! 未开 feature 时 [`span`] / [`count`] / [`fine`] 都是空操作、[`take`] 恒空，不进生产热路径。
 //! 计数按线程累加，评测工具在一遍计时前后 [`take`] 取走。设计见
-//! `docs/design/aux-code-continuous.md` 附录「P3 耗时」。
+//! `docs/archive/design/aux-code-continuous.md` 附录「P3 耗时」。
 
 /// 计时阶段。
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

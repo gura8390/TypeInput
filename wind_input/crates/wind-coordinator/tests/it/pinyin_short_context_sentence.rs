@@ -3,7 +3,7 @@
 //! 要治的病：双拼 `zdm` / 全拼 `zaim` 首选是「在美国」而非「在吗」。「在吗」词条 w=0，被降到
 //! 前缀层，而它与 `zhonghuar` 的「种花人」在 (weight, distance) 上同形、规则层无从区分；
 //! 出路是让 Viterbi 用单字拼出残码整句，绕开词条 w=0。判据与取值依据见
-//! docs/architecture/candidate-sorting-rules.md 的「拼音常量的取值依据」。
+//! docs/archive/architecture/candidate-sorting-rules.md 的「拼音常量的取值依据」。
 //!
 //! 双拼转换后的 `query` 与全拼相同，两种方案同时锁。须在协调器级测：残码相关顺序由
 //! `candidate_display_order` 决定，引擎的 `sort_by` 不看 `consumed_length`。

@@ -18,7 +18,7 @@
 //! - 全码还是最短码：`*_full` 打每个单元最长的码，`*_short` 打最短的（五笔用户的简码习惯）。
 //!
 //! 两个维度都是理想化的，数字只适合横向比较（改动前后、参数之间），不能当真实准确率报。
-//! 基线见 `docs/design/codetable-sentence-input.md` 的「12.2 结果」。
+//! 基线见 `docs/archive/design/codetable-sentence-input.md` 的「12.2 结果」。
 
 use std::collections::HashMap;
 use std::path::PathBuf;

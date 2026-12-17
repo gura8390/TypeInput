@@ -1,6 +1,6 @@
 //! 英文方案与临时英文的头部候选（输入原文 + 大小写变形）端到端测试。
 //!
-//! 设计见 `docs/design/schema-scoped-behavior.md` §5。
+//! 设计见 `docs/archive/design/schema-scoped-behavior.md` §5。
 //!
 //! 钉住三件事：
 //!

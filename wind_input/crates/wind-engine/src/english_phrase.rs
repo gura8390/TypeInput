@@ -6,7 +6,7 @@
 //! 查询读 `text` 不读 `code`：词库里有「共同前缀式」编码（`iPhone 15 Pro Max` → `iphone`），
 //! code 不含后段词，词边界只在 text 的空格里。代价是不能靠 Trie 剪枝，故索引按首词排序、
 //! 查询两次二分切出窗口（[`PhraseSegIndex::first_word_range`]，量级见
-//! `bench_window_vs_full_scan`）。设计见 `docs/architecture/engine-candidate-pipeline.md` §6.1。
+//! `bench_window_vs_full_scan`）。设计见 `docs/archive/architecture/engine-candidate-pipeline.md` §6.1。
 
 use wind_candidate::{Candidate, CandidateSource};
 
@@ -657,7 +657,7 @@ fn lower(s: &str) -> String {
 /// 要不要付全表扫描，预热决定在哪条线程上付（不预热就落在第一次按分词符时）。预热没跑完
 /// 就打到了，按键线程自己建，最坏与不预热持平。
 ///
-/// 落盘（`docs/design/memory-footprint.md` S5）：给了缓存目录（[`Self::with_cache_dir`]）后，
+/// 落盘（`docs/archive/design/memory-footprint.md` S5）：给了缓存目录（[`Self::with_cache_dir`]）后，
 /// `get` 先按当前启用词库集合的指纹找 `<dir>/phrase-<指纹>.wphr`，命中直接打开（大于
 /// [`PHRASE_INDEX_RESIDENT_MAX`] 走 mmap），不命中才全表扫、写盘、再从盘上打开。
 ///

@@ -36,7 +36,7 @@ impl DictFormat {
 /// 编码归一化策略。
 ///
 /// ★ **为什么由调用方传入而不是在这里判引擎**：`wind-store` 拿不到 `engine_mgr`
-/// （落库规则须对两类方案通用，见 `docs/design/pinyin-code-domains.md`）。故本层只认识
+/// （落库规则须对两类方案通用，见 `docs/archive/design/pinyin-code-domains.md`）。故本层只认识
 /// 「策略」，不认识「引擎」——由 `wind-webdata` 按目标方案的引擎类型挑一个常量传进来。
 #[derive(Debug, Clone, Copy)]
 pub struct CodePolicy {

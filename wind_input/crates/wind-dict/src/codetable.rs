@@ -40,7 +40,7 @@ fn syllable_boundary_mask(spaced_code: &str) -> u64 {
 
 /// 正文的列序。文件级属性：同一词库所有行的列序必然一致，故只判定一次、全文固定。
 /// 逐行猜会把纯 ASCII 词条（`@`、`$CC(…)`）当成码而整列对调，见
-/// docs/architecture/rime-dict-loading.md 的「3.2 列规格判定」。
+/// docs/archive/architecture/rime-dict-loading.md 的「3.2 列规格判定」。
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 pub(crate) enum ColumnLayout {
     /// `text\tcode\tweight`（拼音、符号、快符词库）。缺声明且探测无结论时的默认。
@@ -81,7 +81,7 @@ fn is_code_shape(s: &str) -> bool {
 ///
 /// 取值逐字段处理（见 [`parse_rime_line`]）：CodeFirst 布局下末列是 text，行尾空白可能就是
 /// 词条内容（蒙古文 toli 词库以空格作词间分隔）；前导同理不剥（「全角空格」词条）。
-/// 见 docs/architecture/rime-dict-loading.md 的「空白语义」。
+/// 见 docs/archive/architecture/rime-dict-loading.md 的「空白语义」。
 fn trim_line_end(line: &str) -> &str {
     line.trim_end()
 }
@@ -196,7 +196,7 @@ pub(crate) struct ColumnSpec {
     /// 的拼音库；列顺序兜底无空格的单音节拼音（`好\thao` 的 `0b1` 是真信息）。
     /// 残留缺口：`[text, weight, code, stem]` 的形码库仍会被判为有音节，码表引擎不消费
     /// boundary 故无损害；根治须把 schema 的 `dict_type` 传进解析层。见
-    /// docs/architecture/rime-dict-loading.md 的 R4。
+    /// docs/archive/architecture/rime-dict-loading.md 的 R4。
     has_syllables: bool,
 }
 
@@ -493,7 +493,7 @@ impl ParseStats {
     }
 
     /// 权重值域诊断：约定是 `0~10000`（与短语权重同轴，见
-    /// `docs/design/dict-weight-normalization.md`），超范围会让「短语 vs 码表」的权重比较失真。
+    /// `docs/archive/design/dict-weight-normalization.md`），超范围会让「短语 vs 码表」的权重比较失真。
     ///
     /// 只告警、不改值。变换按库 opt-in（`[dictionaries.weight_spec]`），见设计文档 §3.2。
     fn log_weight_range(&self, path: &Path) {

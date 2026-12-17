@@ -2,7 +2,7 @@
 //! `code = *` 的删除行），所有前缀、补全都不再出；输入原文那一条不受屏蔽、回车照常上屏。
 //! 大小写不归一（`ok` 与 `OK` 是两个词）。混在拼音 / 码表 / 混输里的英文不读这个屏蔽集。
 //! 另含英文删除 / 置顶在大小写跟随下的落键修正、混入英文的用户词删除。
-//! 设计见 docs/design/system-dict-patch-and-candidate-adjust.md §4a、§8 第 11 条。
+//! 设计见 docs/archive/design/system-dict-patch-and-candidate-adjust.md §4a、§8 第 11 条。
 //!
 //! 每条用例先断言删除前候选确实在。词库候选与头部原文候选靠编码区分：头部候选无码。
 //!

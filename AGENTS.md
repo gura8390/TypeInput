@@ -15,8 +15,8 @@
 | `wind_input/apps/installer/` | 原生 Windows 安装/卸载程序 `TypeInputSetup.exe`（支持 `--silent --install/--uninstall`） |
 | `wind_tsf/` | C++17 TSF DLL `wind_tsf.dll`（基于上游，产品名/图标/语言栏提示已 TypeInput 化） |
 | `data/` | 默认 `config.toml`、小鹤双拼/全拼/英文方案、白霜词库与 `msime` 主题 |
-| `scripts/` | `test_mcp_e2e.ps1`、`benchmark.ps1`；部分上游脚本保留但不参与精简版构建 |
-| `docs/` | `VERSION` 为版本唯一真源；`docs/README.md` 说明文档定位；其余为上游历史设计资料 |
+| `scripts/` | MCP 冒烟/端到端、安装回归、基准、打包、模型下载、签名与更新检查脚本；部分上游脚本保留但不参与精简版构建 |
+| `docs/` | `VERSION` 为版本唯一真源；`docs/README.md` 说明文档定位；上游历史设计资料归档在 `docs/archive/` |
 | `dist/`、`release_assets/` | 构建/打包产物（不入库） |
 
 ### 精简范围（不要重新引入）
@@ -53,15 +53,16 @@
 所有命令在仓库根目录执行；PowerShell 脚本是 UTF-8 无 BOM，**用 pwsh 7**
 （`pwsh -NoProfile -File .\build.ps1 -Release`），不要用 Windows PowerShell 5.1。
 
-- `pwsh -File .\build.ps1 -Release`：编译 TSF（CMake/Ninja）+ `wind_service` / `wind_rerank_worker` /
-  `wind_panel`（release），组装 `dist/`（含 `data/`、`runtime/`、`models/`、使用说明）。
+- `pwsh -File .\build.ps1 -Release -Installer`：编译 TSF（CMake/Ninja）+ `wind_service` / `wind_rerank_worker` /
+  `wind_panel` / `wind_installer`（release），组装 `dist/`（含 `data/`、`runtime/`、`models/`、`licenses/`、使用说明与 `fetch-model.ps1`）。
   脚本内部会加载本机 MSVC x64 与 Windows SDK 环境；需要 `C:\BuildTools\VC\Auxiliary\Build\vcvars64.bat`
   或等价 VS Build Tools，以及本地 Windows SDK（路径见脚本）。只停止从 `dist/` 运行的实例，
   不误杀 `C:\Program Files\TypeInput` 的已安装服务。
 - `pwsh -File .\build.ps1 -Check`：对 `wind_service`、`wind_rerank_worker`、`wind_panel` 做 cargo check。
-- **TSF 头文件依赖**：当前中文环境下 CMake/Ninja 生成的 `msvc_deps_prefix` 可能乱码，导致只改
-  `wind_tsf/include/*.h`（例如 `Globals.h` 的产品名）时 Ninja 不重编引用它的 `.cpp`。改动 TSF
-  头文件后请删除 `build/tsf-x64` 重新配置构建，并确认新 DLL 中不含旧名称。
+- `pwsh -File .\build.ps1 -Test`：`cargo test --workspace --lib`（使用同一套 MSVC/SDK 环境）。
+- **TSF 头文件依赖**：`build.ps1` 会探测 `cl /showIncludes` 的真实前缀，并修正 CMake 在 UTF-8
+  代码页下生成的 `msvc_deps_prefix`；不要绕过 `build.ps1` 直接跑 Ninja，否则中文环境可能丢失头文件依赖、
+  改了 `Globals.h` 却不重编 `Register.cpp`（历史上曾导致 TSF 注册名滞后）。
 - 全量检查（含所有 crate 与测试目标，需先具备 MSVC/SDK 环境）：
   `cargo check --workspace --all-targets`（在 `wind_input/` 下）。
 - MCP 端到端：`pwsh -File .\scripts\test_mcp_e2e.ps1`，它用 `dist/` 启动隔离的便携实例，
@@ -72,14 +73,24 @@
   会临时把 `idle_unload_secs` 改为 5 秒并在结束时恢复。基准期间避免其他重负载与同时打字。
 - 安装/更新本机：安装器支持 `TypeInputSetup.exe --silent --install [--dir ...] [--no-autostart] [--no-launch]`
   与 `--silent --uninstall [--purge-user-data]`，需要管理员令牌（UAC）。
+  不要直接运行 `wind_input\target\release\TypeInputSetup.exe` 做安装（同级没有 `payload/`，且会命中
+  Cargo 构建目录保护）；请用 `release_assets\TypeInput-v<版本>-Windows-x64-Installer\` 里的安装器，
+  或解压 `Installer.zip` 后再运行。
 - MCP 默认端点 `http://127.0.0.1:17325/mcp`（`GET /health`），仅绑定 `127.0.0.1`；
   环境变量 `WIND_MCP_PORT` 可改端口或设为 `0` 关闭。
+- MCP 可选访问令牌：环境变量 `WIND_MCP_TOKEN` 或 `%LOCALAPPDATA%\WindInput\mcp_token`
+  （便携版 `localdata/mcp_token`）；`ime_shutdown`、`ime_dict_delete_word`、`ime_dict_clear_user_words`
+  必须传 `confirm=true`。写操作审计日志只记录工具名与成败。
+- 发布与签名：`docs/RELEASING.md`、`docs/SIGNING.md`；CI 在 `.github/workflows/ci.yml`。
 
 ### 测试注意
 
-- 仓库经过大幅裁剪，部分上游单测依赖已不存在的 `data/schemas/stroke.schema.toml`、
-  上游 `wubi86` 默认方案或旧版 `data/config.toml` 取值（如 `dict_cache_policy = "lock"`），
-  这些既有的基线失败与当前功能无关，不要为了让它们变绿而改回上游默认配置。
+- `build.ps1 -Test`（`cargo test --workspace --lib`）应保持全绿。精简分支已移除依赖
+  已裁剪数据（笔画方案、五笔码表、首右形码表等）的测试，并把代码默认值与 `data/config.toml`
+  对齐（默认小鹤双拼、`schema.dict_cache_policy = "off"`）；新增测试需要数据时用合成夹具，
+  不要依赖上游旧默认值。
+- 测试里的文本比较先统一换行（`\r\n` → `\n`），不要假设工作区是 LF；移动端派生目录迁移仅在
+  Unix 上运行（`state_relocate` 与对应协调器测试按平台门控），避免 Windows 锁语义造成误报。
 - 修改 Rust 后必须运行 `cargo fmt`（workspace）并把纯格式改动与逻辑改动分开提交。
 - 候选/引擎/协调器相关改动至少运行对应 crate 的相关单测与 `scripts/test_mcp_e2e.ps1`。
 

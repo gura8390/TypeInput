@@ -1,5 +1,5 @@
 //! 按词查编码统一入口的接线验证：系统层（反查索引）+ 用户层（用户词），见
-//! `docs/design/text-code-lookup.md`。夹具自造一个小码表方案，不依赖 build_dev/data。
+//! `docs/archive/design/text-code-lookup.md`。夹具自造一个小码表方案，不依赖 build_dev/data。
 
 use std::path::PathBuf;
 use std::sync::Arc;

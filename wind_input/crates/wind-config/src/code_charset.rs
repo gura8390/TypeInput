@@ -3,7 +3,7 @@
 //! 方案声明哪些字符构成「输入码」——决定一次按键是进输入缓冲，还是作标点/选词/上屏/透传。
 //! 例：五笔标准 `a-x`；某库还含 `/test` 这类词条 → 配 `a-x/`；要打 `Win10` 这类词条 → `a-z0-9`。
 //!
-//! 设计与优先级契约见 `docs/design/codetable-input-chars.md`。
+//! 设计与优先级契约见 `docs/archive/design/codetable-input-chars.md`。
 //!
 //! ## 全集与首码集
 //!

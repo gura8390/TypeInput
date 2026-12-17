@@ -4,7 +4,7 @@
 //! `data/config.toml` 反向对照。CLI、core 端校验、设置 UI 均由此注册表派生。
 //!
 //! 只描述 config 类（用户可改配置），运行状态与分发数据不在此（「数据三分准则」见
-//! `docs/architecture/config-design-rules.md`）；键名映射见 `docs/config-key-migration.md`。
+//! `docs/archive/architecture/config-design-rules.md`）；键名映射见 `docs/config-key-migration.md`。
 
 use crate::config::Config;
 
@@ -87,7 +87,7 @@ const NUMBER_OVERFLOW_VALUES: &[&str] =
 const PAGE_KEY_OVERFLOW_VALUES: &[&str] = &["ignore", "commit_and_input"];
 
 /// 空码（缓冲非空但无候选）时回车/空格怎么处置这串废码：`commit` 上屏原码 / `clear` 丢弃。
-/// 见 `docs/design/enter-behavior-clear-semantics.md`。登记成 `Enum` 而非 `Str`，设置端的
+/// 见 `docs/archive/design/enter-behavior-clear-semantics.md`。登记成 `Enum` 而非 `Str`，设置端的
 /// 守门测试才能比对值域。
 const EMPTY_CODE_BEHAVIOR_VALUES: &[&str] = &["commit", "clear"];
 
@@ -387,7 +387,7 @@ static REGISTRY: &[ConfigField] = &[
     f("input.commit_newline", Enum(NEWLINE_STYLE_VALUES)),
     f("input.english_case_cycle_key", Str),
     f("input.alt_commit", Enum(ALT_COMMIT_VALUES)),
-    // 检索范围放宽（智能档增强，见 docs/design/smart-filter-scope-relax.md）
+    // 检索范围放宽（智能档增强，见 docs/archive/design/smart-filter-scope-relax.md）
     f("input.scope_relax.page_end_key", Bool),
     f("input.scope_relax.prefix", Str),
     f("input.scope_relax.always_append", Bool),
@@ -948,7 +948,7 @@ pub struct SchemeAlias {
 /// `schema.english.*`）是「当前方案对应设置」的别名；返回它在方案文件里的落点，不是别名则 `None`。
 /// 指向哪个方案由 `EngineManager::scheme_alias_target` 定。
 ///
-/// 模糊音是拼音族共用的真全局项，不在此列。设计见 `docs/design/scheme-settings-flatten.md` §4。
+/// 模糊音是拼音族共用的真全局项，不在此列。设计见 `docs/archive/design/scheme-settings-flatten.md` §4。
 pub fn scheme_alias(key: &str) -> Option<SchemeAlias> {
     const MAP: [(&str, SchemeKind, &str); 5] = [
         (

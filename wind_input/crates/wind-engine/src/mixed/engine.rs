@@ -2,8 +2,8 @@
 //!
 //! 合并后按[截断优先级档](MixedEngine::truncation_tier)稳定排序、按文本去重、带保底配额截断；
 //! 不改 weight，最终显示序由协调器重排。输入短于 `min_pinyin_length` 时仅码表；超码长走
-//! `convert_overflow`。设计见 `docs/architecture/engine-candidate-pipeline.md` §7 与
-//! `docs/design/mixed-source-tier-quota.md`。
+//! `convert_overflow`。设计见 `docs/archive/architecture/engine-candidate-pipeline.md` §7 与
+//! `docs/archive/design/mixed-source-tier-quota.md`。
 
 use crate::engine::{ConvertOptions, ConvertResult, Engine, EngineType};
 use std::sync::Arc;
@@ -39,7 +39,7 @@ impl MixedEngine {
     /// | 3 | 拼音、英文前缀 |
     ///
     /// 档位不写进 weight（真实词频与类别偏置挤在同一个 `i32` 会吃掉量程、泄漏到显示序），
-    /// 见 `docs/design/mixed-source-tier-quota.md`。
+    /// 见 `docs/archive/design/mixed-source-tier-quota.md`。
     ///
     /// 档 1 在本引擎恒不可达：短语由协调器在引擎返回之后合并，引擎内无生产代码置位
     /// `is_phrase`。保留它零成本且语义正确。
@@ -373,7 +373,7 @@ impl MixedEngine {
     /// 判给码表毫无依据，候选留空让用户上屏原码）。第四条对顶码通路无影响。
     ///
     /// 判据落在前 N 码而非整串：定长码表（五笔 4 码封顶）里不存在更长的词条，问整串的长码特例
-    /// 对五笔恒假。详见 `docs/architecture/engine-candidate-pipeline.md` §7.4。
+    /// 对五笔恒假。详见 `docs/archive/architecture/engine-candidate-pipeline.md` §7.4。
     fn codetable_owns_overflow(&self, input: &str) -> bool {
         if self.max_code_len == 0 {
             return false;

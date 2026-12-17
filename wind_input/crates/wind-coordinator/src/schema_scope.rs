@@ -1,7 +1,7 @@
 //! 方案级行为覆盖（`[punct]` / `[candidate]` / `[phrases]`）的代际同步点。
 //!
 //! 规则：方案意图是默认值；用户在该方案期间手动改的值胜出，但只在当前代际内有效。
-//! 设计与取舍见 `docs/design/schema-scoped-behavior.md` §4。
+//! 设计与取舍见 `docs/archive/design/schema-scoped-behavior.md` §4。
 //!
 //! 用代际而非「切方案时设一次」：切方案路径有多条（含启动载入），命令式写法漏一条即永久失效；
 //! 惰性同步漏调一处只是晚一拍，下一次按键必经 `handle_key_event`。

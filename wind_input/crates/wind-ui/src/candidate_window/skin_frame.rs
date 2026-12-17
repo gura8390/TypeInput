@@ -1,6 +1,6 @@
 //! 候选窗异形皮肤的窗口侧接线：动画时钟、装饰事件（打字 / 上屏 / 翻页 / 中英）与动画开关。
 //! 几何求值、布局外扩、绘制、对齐点换算在 [`wind_scene::candidate`]。
-//! 设计见 `docs/design/theme-skin-animation.md` §3–§5。
+//! 设计见 `docs/archive/design/theme-skin-animation.md` §3–§5。
 
 use super::CandidateWindow;
 use super::scene::AnimClock;

@@ -1,6 +1,6 @@
 //! 状态气泡定位（C2-33 / GH#148）：定位方式按应用覆盖、坐标不可信时的兜底、焦点气泡的锚点超时。
 //!
-//! 设计见 `docs/design/per-app-overrides.md`「④ 状态气泡定位」。
+//! 设计见 `docs/archive/design/per-app-overrides.md`「④ 状态气泡定位」。
 //!
 //! - **读取**只经 [`Coordinator::status_position`]：规则（`compat.toml` 的
 //!   `status_position_mode`）优先，否则全局 `ui.status.position_mode`。方式与坐标**同层取**

@@ -269,7 +269,7 @@ impl SoftKeyboardTable {
         }
     }
 
-    /// 合并用户覆盖文件。**三态语义**（见 `docs/design/soft-keyboard.md` §2.3）：
+    /// 合并用户覆盖文件。**三态语义**（见 `docs/archive/design/soft-keyboard.md` §2.3）：
     ///
     /// | 用户写了什么 | 语义 |
     /// |---|---|

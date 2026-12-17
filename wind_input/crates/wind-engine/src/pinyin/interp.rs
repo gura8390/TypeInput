@@ -1,6 +1,6 @@
 //! 音节在三个编码域里的位置对齐。
 //!
-//! 拼音输入涉及三个编码域（见 `docs/design/pinyin-code-domains.md` §2）：
+//! 拼音输入涉及三个编码域（见 `docs/archive/design/pinyin-code-domains.md` §2）：
 //!
 //! ```text
 //!   raw （击键域）    用户实际敲进去的字节：双拼 siyr、带分隔符 xi'an、简拼 xan

@@ -28,6 +28,13 @@ $Inv = [System.Globalization.CultureInfo]::InvariantCulture
 $script:McpUrl = "http://127.0.0.1:$Port/mcp"
 $script:HealthUrl = "http://127.0.0.1:$Port/health"
 $script:ReqId = 1
+$script:McpToken = $env:WIND_MCP_TOKEN
+if (-not $script:McpToken) {
+    $tokenFile = Join-Path $env:LOCALAPPDATA 'WindInput\mcp_token'
+    if (Test-Path -LiteralPath $tokenFile) {
+        $script:McpToken = (Get-Content -LiteralPath $tokenFile -Raw).Trim()
+    }
+}
 
 function Invoke-Mcp {
     param([string]$Method, [hashtable]$Params = @{})
@@ -35,9 +42,11 @@ function Invoke-Mcp {
     $script:ReqId++
     $payload = @{ jsonrpc = '2.0'; id = $id; method = $Method; params = $Params } |
         ConvertTo-Json -Depth 12 -Compress
+    $headers = @{ Accept = 'application/json, text/event-stream' }
+    if ($script:McpToken) { $headers.Authorization = "Bearer $($script:McpToken)" }
     $resp = Invoke-WebRequest -Uri $script:McpUrl -Method Post `
         -ContentType 'application/json; charset=utf-8' `
-        -Headers @{ Accept = 'application/json, text/event-stream' } `
+        -Headers $headers `
         -Body ([System.Text.Encoding]::UTF8.GetBytes($payload)) -UseBasicParsing -TimeoutSec 120
     return ($resp.Content | ConvertFrom-Json -Depth 20)
 }

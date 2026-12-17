@@ -1,6 +1,6 @@
 //! 求解率评测：层 4 单独决策时的成功率与正确率。
 //!
-//! 对应 `docs/design/pinyin-entry-boundary-contract.md` §9 第 2 项：拿求解率决定 §5 的默认选项与文案。
+//! 对应 `docs/archive/design/pinyin-entry-boundary-contract.md` §9 第 2 项：拿求解率决定 §5 的默认选项与文案。
 //!
 //! 必须绕开层 2：`Engine::resolve_boundary` 的层 2 是词典点查，样本取自词典，每条都能查到自己，
 //! 测的就不是「用户导入一批生词时能不能解出边界」。本文件直接调 [`generate::boundary_by_char_count`]

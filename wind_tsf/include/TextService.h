@@ -475,7 +475,7 @@ private:
     DWORD _uiUpdatedFlags;  // 上次 UpdateUIElement 相对前一快照的变化位（TF_CLUIE_*），GetUpdatedFlags 回答
     // 快照相对服务端候选状态是否已过期。候选变了但宿主没声明接管时只置位、不拉取；
     // 真有宿主来读 getter 时才补拉一次（见 _EnsureUiSnapshotFresh）。只 UpdateUIElement 不刷快照，
-    // 宿主读到的就是上一帧（见 docs/design/game-compat-tsf-uielement.md §1.4）。
+    // 宿主读到的就是上一帧（见 docs/archive/design/game-compat-tsf-uielement.md §1.4）。
     BOOL  _uiSnapshotDirty;
     // 宿主虽未声明接管（pbShow=TRUE），但确实来读过候选串。sticky：一旦读过就认定
     // 它在画，本次激活期间不再翻回。判定点见 _NoteHostReadCandidates。
@@ -492,7 +492,7 @@ private:
     // GetTextExt 会把渲染线程拖死。只看声明（_uiHostDraws / _uiLessThread），不看读取闩：core
     // 默认不据闩收窗，那些宿主仍弹我们的候选窗、仍需坐标。
     // 已知缺口（刻意留着）：推断生效、core 已收窗时这里仍照常探 caret；补法是加 core→DLL 的
-    // 「本进程已被收窗」推送。见 docs/design/game-compat-tsf-uielement.md §1.4 的「两条刻意留着的缺口」。
+    // 「本进程已被收窗」推送。见 docs/archive/design/game-compat-tsf-uielement.md §1.4 的「两条刻意留着的缺口」。
     BOOL  _CaretQuerySuppressed() const { return _uiLessThread || _uiHostDraws; }
     // getter 答快照还是占位。
     //
@@ -520,7 +520,7 @@ private:
     // 取元信息的 getter 里那句补拉当前不可达（脏位只在未认定在画时置起，合闩前必先补拉清脏），
     // 留作防御；入口每次调 `InvariantBroken`，破了记 WARN。别改成 constexpr 常量 + 单测断言，
     // 那与本文件无耦合、破了也不红。也别写成「闩合上后所有 getter 都补拉」：同源来自急刷，
-    // 合闩那一次读取序列里本就不成立（见 docs/design/game-compat-tsf-uielement.md §1.4）。
+    // 合闩那一次读取序列里本就不成立（见 docs/archive/design/game-compat-tsf-uielement.md §1.4）。
     void  _EnsureUiSnapshotFresh(BOOL contentRead = FALSE);
     // 宿主读了候选串 → 置 sticky 闩并立刻报服务端（它据此收掉我们自己的候选窗）。
     void  _NoteHostReadCandidates();
@@ -575,7 +575,7 @@ private:
     // 本进程是否是前台窗口所属进程（GetForegroundWindow 的 pid == 自己）。仅用于热键注册门卫：
     // 多个 IME 实例争抢同一组全局热键会得 ERROR_HOTKEY_ALREADY_REGISTERED，前台应用反而收不到。
     // 与 _hasThreadFocus 必须分开：多进程宿主里前台窗口属于渲染进程，两个判据期望相反。
-    // 见 docs/architecture/tsf-docmgr-focus-semantics.md §3.5。
+    // 见 docs/archive/architecture/tsf-docmgr-focus-semantics.md §3.5。
     BOOL  _isProcessForeground;
 
     BOOL _InitHotkeyWindow();         // 创建窗口类 + 隐藏窗口
@@ -625,7 +625,7 @@ private:
     ITfDocumentMgr* _pLastActiveDocMgr;
     // 上一次获焦的 DocMgr，含 locked/transient（XamlIsland），只回答「是不是同一个 doc 在抖」。
     // 不能复用 _pLastActiveDocMgr：它刻意排除 transient，transient 抖回来会被判成换文档、终止
-    // 组合，preedit 留在宿主里（docs/architecture/tsf-docmgr-focus-semantics.md §3.1）。
+    // 组合，preedit 留在宿主里（docs/archive/architecture/tsf-docmgr-focus-semantics.md §3.1）。
     // 同样 AddRef 保活。
     ITfDocumentMgr* _pLastFocusedDocMgr;
     // focus_lost 已发出且尚未被 focus_gained 复位。SendFocusLost 不幂等，清理又有三条入口，故需去重。

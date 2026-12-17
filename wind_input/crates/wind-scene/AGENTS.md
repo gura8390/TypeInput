@@ -5,7 +5,7 @@
 
 ## Purpose
 候选窗等浮层渲染的平台无关部分：View 盒模型、图片缓存、异形皮肤、文字公共类型与 `TextBackend` trait。
-从 wind-ui 逐步抽出（P3，方案见 `docs/design/wind-scene-extraction.md`），wind-ui 以 `pub use` 保留原路径。
+从 wind-ui 逐步抽出（P3，方案见 `docs/archive/design/wind-scene-extraction.md`），wind-ui 以 `pub use` 保留原路径。
 
 ## Key Files
 | File | Description |

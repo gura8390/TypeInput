@@ -1,6 +1,6 @@
 //! 混合简拼端到端：同一串里混用声母与完整音节（`nhao` = n + hao、`nih` = ni + h）。
 //!
-//! 设计文档 `docs/design/pinyin-mixed-abbrev.md`。
+//! 设计文档 `docs/archive/design/pinyin-mixed-abbrev.md`。
 //!
 //! 自带 wdat 夹具，不依赖 `build_dev/data`：简拼索引只有 mmap 词典才有（内存词典返回空），
 //! 而依赖真实词库的测试在该目录缺失时会静默跳过。走 `CachedDict::load_at` 的 wdat-only 模式，

@@ -317,7 +317,7 @@ impl StatusTip {
         self.visible.set(true);
     }
 
-    /// 候选窗的屏幕矩形（`None` = 没显示）。跟随光标落位时避让它，见 `docs/design/status-tip-avoid-candidates.md`。
+    /// 候选窗的屏幕矩形（`None` = 没显示）。跟随光标落位时避让它，见 `docs/archive/design/status-tip-avoid-candidates.md`。
     pub fn set_candidate_rect(&mut self, r: Option<Rect4>) {
         self.cand_rect = r;
     }
@@ -934,7 +934,7 @@ fn fixed_anchor(fx: i32, fy: i32, caret_x: i32, caret_y: i32, cw: u32, ch: u32) 
     crate::sys::clamp_to_work_area(ax, ay, cw, ch)
 }
 
-/// 跟随光标的落位（纯几何），返回内容盒左上。规则见 `docs/design/status-tip-avoid-candidates.md`：
+/// 跟随光标的落位（纯几何），返回内容盒左上。规则见 `docs/archive/design/status-tip-avoid-candidates.md`：
 /// 依次试「首选侧 → 光标另一侧 → 候选窗外侧」，取第一个放得下（不出 `bounds`）且不与候选窗
 /// `cand` 相交的；都不行退回首选侧并钳进 `bounds`（下方放不下翻上方、两边都放不下贴下沿，
 /// 与引入避让前一致）。`x` 已含水平偏移；`off_y` 只加在首选侧。`bounds` 为 `None`（外部宿主

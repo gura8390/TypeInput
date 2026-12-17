@@ -231,7 +231,7 @@ impl Coordinator {
 
     /// 末页再按向后翻页键 → 临时放宽检索范围为「全部字符」，重建候选并翻到新增的那页。
     ///
-    /// 设计见 `docs/design/smart-filter-scope-relax.md` §5。这是三类引擎**通用的主入口**：
+    /// 设计见 `docs/archive/design/smart-filter-scope-relax.md` §5。这是三类引擎**通用的主入口**：
     /// 码表候选少、翻两下就到底；拼音候选多，但用户找生僻字本就会一路翻页，翻到底同样是
     /// 明确信号。挂在既有的「翻不动就返回 false」分支上，不占任何键位。
     ///

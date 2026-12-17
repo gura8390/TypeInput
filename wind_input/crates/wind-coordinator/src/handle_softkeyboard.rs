@@ -2,7 +2,7 @@
 //!
 //! 软键盘不组码、不产候选、不进 [`ModeKind`](crate::pipeline::ModeKind)，只把键位换成符号，
 //! 与 `State.active` 正交，状态也不住在 `State` 里（见 `Coordinator::softkeyboard_active`）。
-//! 设计见 `docs/design/soft-keyboard.md`。
+//! 设计见 `docs/archive/design/soft-keyboard.md`。
 //!
 //! # 两种面
 //!

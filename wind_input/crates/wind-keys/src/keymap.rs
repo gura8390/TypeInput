@@ -81,7 +81,7 @@ pub struct SessionKey {
 /// 只收「有会话时确实需要重新绑定」的键。刻意不收 `enter` / `space` / `backspace`：
 /// 它们各自已有专属的策略参数（`input.enter_behavior` / `input.space_on_empty_behavior` /
 /// 退格粒度），那是枚举形状而非绑定形状，混进本表会形成两个真相源。理由见
-/// docs/design/session-key-actions.md §6.1。
+/// docs/archive/design/session-key-actions.md §6.1。
 const SESSION_FUNCTION_KEYS: &[(&str, u32)] = &[
     ("tab", VK_TAB),
     ("pageup", VK_PRIOR),
@@ -162,7 +162,7 @@ pub fn session_key_name_to_vk(name: &str) -> Option<SessionKey> {
 ///
 /// 这批键绑任何功能都只能走 keyup 轻敲：keydown 不能吃（吃掉会让 AutoCAD 看不到修饰键）、
 /// keydown 上判定会让 `Ctrl+A` 的第一下误触发、宿主对按住的键重复发 keydown 会连续触发。
-/// 详见 docs/design/schema-key-actions.md §4.4。
+/// 详见 docs/archive/design/schema-key-actions.md §4.4。
 ///
 /// CapsLock 与那四个修饰键不连号，故不能用 `VK_LSHIFT..=VK_RCONTROL` 区间判定
 /// ——那样写会把 CapsLock 漏成「可走 keydown」，而 C++ 侧压根不发它的 keydown。

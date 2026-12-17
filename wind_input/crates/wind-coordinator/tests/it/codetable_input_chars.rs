@@ -1,5 +1,5 @@
 //! 码元字符集 `input_chars` / `leading_chars` 的端到端验证
-//! （设计见 docs/design/codetable-input-chars.md）。
+//! （设计见 docs/archive/design/codetable-input-chars.md）。
 //!
 //! 五笔 86 的码元是 a-y，故用 `input_chars = "a-x"` 排除 `y`：`y` 在默认配置下是正常码元（`ay`
 //! 有候选），同一操作仅因字符集不同而走向两条路。

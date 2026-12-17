@@ -4,7 +4,7 @@
 //! 该档位只在协调器 `candidate_display_order` 施加一次，故必须在协调器级测。引擎 `sort_by`
 //! 不加（紧随的 `truncate` 会把降级变成销毁）；`freq_rerank` 不重复加（会变成词频也翻不过的
 //! 硬约束）。权重折扣 `COMPLETION_WEIGHT_DISCOUNT` 压不过词频差，是本档位存在的理由，
-//! 详见 `wind_candidate::cmp_completion_extra` 与 docs/architecture/candidate-sorting-rules.md。
+//! 详见 `wind_candidate::cmp_completion_extra` 与 docs/archive/architecture/candidate-sorting-rules.md。
 
 use std::path::PathBuf;
 use wind_bridge::handler::{KeyEventData, MessageHandler};

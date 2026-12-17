@@ -1,6 +1,6 @@
 //! 按键解析层：把分层、分作用域的按键配置解析成消费点能直接用的单一视图。
 //!
-//! 设计见 `docs/design/key-resolver-unification.md`。本模块是该文档 §7 第 1 步的落点。
+//! 设计见 `docs/archive/design/key-resolver-unification.md`。本模块是该文档 §7 第 1 步的落点。
 //!
 //! ## 为什么这层必须在 `wind-coordinator`
 //!

@@ -1763,7 +1763,7 @@ impl Coordinator {
     ///
     /// 回程不做进 [`Self::switch_schema_by_id`]：那个函数还服务菜单/工具栏/RPC，那些地方切过去就是
     /// 切过去。回程记来源而不是在配置里写死目标：`拼音→英文→拼音`、`五笔→英文→五笔` 都成立（见
-    /// docs/design/schema-key-actions.md §5）。`trigger_vk` = 触发本次切换的键（0 = 全局热键等），
+    /// docs/archive/design/schema-key-actions.md §5）。`trigger_vk` = 触发本次切换的键（0 = 全局热键等），
     /// 记下它回程才不依赖目标方案的配置，见 [`Self::schema_toggle_key_authorized`]。
     ///
     /// 「已在目标方案」时先问「此刻还完好停在上次送达的落点上吗」：代际不等 ⇒ 来源作废、不动作；
@@ -2425,7 +2425,7 @@ impl Coordinator {
                 }
                 // 取数上限与每成员配额是两件事：配额（[`MIX_MEMBER_QUOTA`]）要小，取数窗口要大（词频重排
                 // 与候选调整只在取到的切片内工作）。取数按引擎类型分级、封顶 [`MIX_MEMBER_FETCH_CAP`]，
-                // 段内重排之后才截到配额。见 docs/architecture/engine-candidate-pipeline.md §10.1。
+                // 段内重排之后才截到配额。见 docs/archive/architecture/engine-candidate-pipeline.md §10.1。
                 //
                 // 与上面生僻字成员那一支刻意不同，别改成条件重取：那里的缺口是过滤后还剩几条，这里的重排
                 // 窗口与幸存条数无关，没取到的词就没得排。
@@ -2447,7 +2447,7 @@ impl Coordinator {
                 // 顺序。隐藏（`deleted`）在任何粒度上都成立。拼音族成员经 `data_schema_id` 折叠到 `"pinyin"`。
                 //
                 // 已知局限：本段在 `finalize_candidates` 之前，含特殊语法的词条匹配到的是未展开的源码形态。
-                // 检索范围过滤刻意不在此接（与生僻字成员冲突）。见 docs/architecture/engine-candidate-pipeline.md §10.1。
+                // 检索范围过滤刻意不在此接（与生僻字成员冲突）。见 docs/archive/architecture/engine-candidate-pipeline.md §10.1。
                 let shadow_code = if result.shadow_code.is_empty() {
                     state.mix_buffer.clone()
                 } else {

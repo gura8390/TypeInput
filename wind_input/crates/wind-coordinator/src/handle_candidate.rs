@@ -71,7 +71,7 @@ pub(crate) use wind_candidate::candidate_display_order;
 /// `pinyin_words_lead`（只在拼音方案为 `Some`）：开头段为空、首选是吃满整串的高频拼音
 /// 词库词时让过它这一条，判据见 [`pinyin_head_word_outranks_english`]。
 /// `positions` 是完整单词 / 前缀补全英文的位次下限（1 起，只会让英文更靠后），
-/// `(1, 1)` = 不限。规则全貌见 docs/architecture/engine-candidate-pipeline.md 的
+/// `(1, 1)` = 不限。规则全貌见 docs/archive/architecture/engine-candidate-pipeline.md 的
 /// 「6.1.2 英文候选的位次由协调器决定」。
 pub(crate) fn place_english_after_common_exact(
     candidates: &mut Vec<Candidate>,
@@ -176,7 +176,7 @@ pub(crate) type EnglishUsedFn<'a> = dyn Fn(&[Candidate]) -> bool + 'a;
 /// 拼音首选让英文的词频门槛（拼音系统词库权重）。
 ///
 /// 只在拼音词库内比，英文与拼音权重是两套量纲。取值依据见
-/// docs/architecture/engine-candidate-pipeline.md 的「6.1.2」。
+/// docs/archive/architecture/engine-candidate-pipeline.md 的「6.1.2」。
 pub(crate) const PINYIN_HEAD_WORD_MIN_WEIGHT: i32 = 3000;
 
 /// 拼音首选这条够不够格让英文让位：非引擎合成，且是用户词或系统词库权重够高的词。
@@ -335,7 +335,7 @@ fn sole_non_emoji(candidates: &[Candidate]) -> Option<&Candidate> {
 /// emoji 去重键：剥掉 U+FE0F（变体选择符 16，要求 emoji 呈现）。
 ///
 /// 上游表里过半符号带尾随 FE0F，同一符号两种写法会挤占 `max_per_word` 配额。只用来比、
-/// 不改写输出：FE0F 决定彩色还是文本字形，谁先到用谁（见 `docs/design/text-mapping-tables.md` §2.3）。
+/// 不改写输出：FE0F 决定彩色还是文本字形，谁先到用谁（见 `docs/archive/design/text-mapping-tables.md` §2.3）。
 pub(crate) fn emoji_dedup_key(s: &str) -> String {
     s.replace('\u{FE0F}', "")
 }
@@ -772,7 +772,7 @@ impl Coordinator {
     /// 按候选文本查 emoji 表，把命中的 emoji 作为候选插入（`[input.emoji]`）。
     ///
     /// 钉在候选管线的最末端：前面每一步都会误伤它（去重、`apply_filter` 整批滤掉、
-    /// 词频永久顶前、shadow 打乱顺序），见 `docs/design/emoji-suggestion.md` §3.2。
+    /// 词频永久顶前、shadow 打乱顺序），见 `docs/archive/design/emoji-suggestion.md` §3.2。
     ///
     /// 本函数只增不改：不动既有候选的顺序与内容，`after` 档恒插在宿主之后，首选永远不被顶替。
     /// 非首选候选配 emoji 靠放大 `max_hosts`；刻意不做「跟随高亮」：列表长度随导航变化会与
@@ -837,7 +837,7 @@ impl Coordinator {
     /// 用过的候选按策略上浮、未用候选保持权重序。
     ///
     /// 码表 / 混输按 `freq_strategy` 走 used-first（`step` 累积次数、`top` 最近使用）或位置提升，
-    /// 拼音走位置提升（docs/design/freq-rerank-model.md）。主开关关闭则完全不重排。
+    /// 拼音走位置提升（docs/archive/design/freq-rerank-model.md）。主开关关闭则完全不重排。
     ///
     /// `schema_override` 指定生效方案（特殊模式用；`None` = 活跃方案）。读端方案必须与写端
     /// [`Self::record_selection_in`] 取自同一处（[`Self::effective_data_schema`]），否则记账成功
@@ -1215,7 +1215,7 @@ impl Coordinator {
 
     /// 词库候选 value 内嵌特殊语法（`$CC` 命令 / `$Y` 模板 / `$AA`·`$SS` 组 / `{..}` 插值）的
     /// 统一展开汇聚点。所有候选生成路径在写入 `state.candidates` 前均须过此点（对齐 Go
-    /// `dict.ValueExpander`；见 docs/redesign/unified-candidate-value-expansion.md）。
+    /// `dict.ValueExpander`；见 docs/archive/redesign/unified-candidate-value-expansion.md）。
     ///
     /// - `$CC` → 标 `is_command`（选中由 `select_candidate`、顶屏由 `top_commit_command_guard` 执行）；
     /// - `$AA`/`$SS` 组 → 精确码时逐成员炸开；前缀（候选码更长）时折叠为单个组名候选
@@ -1575,7 +1575,7 @@ impl Coordinator {
                     // 短语自身权重，不加类别硬顶：全仓自产权重在同一条轴上（短语默认 1000、五笔主库
                     // 约定上界 10000），与码表精确候选可直接比。前提是码表权重守约：未归一的导入方案会让短语
                     // 全线沉底且无报错，护栏在 `wind_dict::SystemDictLayer::effective_weight`。各模式的实际
-                    // 裁决者见 docs/architecture/candidate-sorting-rules.md 的「5.1」。
+                    // 裁决者见 docs/archive/architecture/candidate-sorting-rules.md 的「5.1」。
                     weight: hit.weight,
                     is_phrase: true,
                     // $CC 命令短语：phrase_template 暂存命令源，选中时由 commit_selected 执行动作。
@@ -2125,7 +2125,7 @@ impl Coordinator {
     /// 「引擎已决定上屏」之后作二道闸，不可每键必查。
     pub(crate) fn phrase_owns_code(&self, state: &State, input: &str) -> bool {
         // 这里最不能漏方案级作用域：漏了它，候选里不出短语，顶码与自动上屏却仍被否决，
-        // 打字卡住且零日志。见 `docs/design/schema-scoped-behavior.md` §6.3。
+        // 打字卡住且零日志。见 `docs/archive/design/schema-scoped-behavior.md` §6.3。
         let spec = self.phrase_spec_of(state);
         let scope = crate::schema_scope::phrase_scope(&spec);
         let phrases = self.phrases.read().unwrap_or_else(|e| e.into_inner());
@@ -3908,7 +3908,7 @@ impl Coordinator {
                 None
             };
             // 6a-draft：选中草稿候选 → 跃迁进临时词库（「用过即转正」的第一跳）。过滤在使用端
-            // 不在产生端，是滑窗模型敢产出大量杂词的前提。见 `docs/design/auto-phrase-draft-layer.md` §6。
+            // 不在产生端，是滑窗模型敢产出大量杂词的前提。见 `docs/archive/design/auto-phrase-draft-layer.md` §6。
             let promoted_draft = learn
                 && cand.is_draft
                 && self.promote_draft_on_commit(&code, &cand.text, cand.boundary);

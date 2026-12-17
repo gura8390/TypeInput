@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """把 ARM64 包的升级元数据并入 Windows 的 latest[-dev].json（新增 exes.arm64），不动 x64 顶层字段。
 
-契约见 docs/design/windows-arm64.md「升级元数据」：x64 顶层 exeUrl / sha256 / size 不变，
+契约见 docs/archive/design/windows-arm64.md「升级元数据」：x64 顶层 exeUrl / sha256 / size 不变，
 新增可选映射 exes.<架构> = {url, sha256, size}（形状同 Linux latest-linux.json 的 debs.<架构>）。
 
 两种用法（输出都默认写回 --base 指定的文件的另一个路径 -o，缺省打印到 stdout）：
@@ -17,7 +17,7 @@
   · sha256 必须是 64 位十六进制，size 必须是正整数；由安装包生成时 sidecar 必须与实际哈希一致
   · base 必须已有 x64 的 exeUrl / sha256 / size（ARM64 包不能单独成清单）
 
-beta 子对象（docs/design/beta-channel.md §3.1）：顶层始终描述最新正式版，测试版只写在 `beta` 键里。
+beta 子对象（docs/archive/design/beta-channel.md §3.1）：顶层始终描述最新正式版，测试版只写在 `beta` 键里。
   3. 写入 / 清除 / 随正式版保留 beta（互斥，输出规则同上）
        merge_update_manifest.py --base latest.json --beta-fragment beta.json -o latest.json
        merge_update_manifest.py --base latest.json --drop-beta-le 0.136.0 -o latest.json

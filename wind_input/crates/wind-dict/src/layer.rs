@@ -5,7 +5,7 @@ use wind_candidate::{Candidate, better};
 
 /// 词典层类型（数值越小优先级越高）。
 /// 注：Shadow（置顶/删除）不是查询层，而是 ShadowProvider，在引擎排序后应用
-/// （见 docs/redesign/dict.md §2）——故不在此枚举中。
+/// （见 docs/archive/redesign/dict.md §2）——故不在此枚举中。
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 #[repr(u8)]
 pub enum LayerType {
@@ -14,7 +14,7 @@ pub enum LayerType {
     Temp = 2,   // 临时学习词
     Cell = 3,   // 单元词典
     System = 4, // 系统主词典
-    /// 自动造词的草稿层：滑窗切出、尚未被用过的猜测词（`docs/design/auto-phrase-draft-layer.md`）。
+    /// 自动造词的草稿层：滑窗切出、尚未被用过的猜测词（`docs/archive/design/auto-phrase-draft-layer.md`）。
     ///
     /// 排在 `System` 之后：等权时让位给一切真词，`CompositeDict::merge_search` 去重时也不会
     /// 盖掉真词的 code。取 5 而不插在中间，是为了不改动现有档位的数值（`base_order` 默认分档
@@ -112,7 +112,7 @@ pub trait DictLayer: Send + Sync {
         None
     }
 
-    /// 通配查询（`docs/design/codetable-wildcard.md` §5.1）：`pattern` 中等于 `wildcard`
+    /// 通配查询（`docs/archive/design/codetable-wildcard.md` §5.1）：`pattern` 中等于 `wildcard`
     /// 的位匹配恰好一个任意码元，其余位字面匹配。`with_prefix` 时追加更长编码
     /// （前 `pattern` 位匹配即可）的前缀补全。
     ///

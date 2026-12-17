@@ -16,7 +16,7 @@ fn cand(code: &str, text: &str) -> Candidate {
 ///
 /// 部分自动上屏靠智能过滤滤掉同码生僻字才成立（见 `recheck_auto_commit_unique_after_filter`），
 /// 放宽补回这些字时若不在计数时排除，满码即上屏会静默退化成要多按一次空格。
-/// 设计见 docs/design/smart-filter-scope-relax.md §2.1。
+/// 设计见 docs/archive/design/smart-filter-scope-relax.md §2.1。
 #[test]
 fn scope_filtered_candidates_do_not_block_auto_commit() {
     let mut relaxed = cand("hhnu", "愳");

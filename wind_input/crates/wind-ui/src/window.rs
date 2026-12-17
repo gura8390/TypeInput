@@ -737,7 +737,7 @@ mod platform {
 
 pub use platform::LayeredWindow;
 
-/// 窗口隐藏多久后把像素缓冲 / 离屏表面还回去（设计 `docs/design/memory-footprint.md` §7）。
+/// 窗口隐藏多久后把像素缓冲 / 离屏表面还回去（设计 `docs/archive/design/memory-footprint.md` §7）。
 ///
 /// 与绘制缓存（[`crate::image_cache::IDLE_EVICT_AFTER`]）同一个 30 秒：比一次连续输入的间隙
 /// 长得多（重建代价才回来），又短到停手片刻内存就还回去。不进配置（R1）。

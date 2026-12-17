@@ -4,7 +4,7 @@
 //! `Candidate::weight`，词库数据不被污染。
 //!
 //! 拼音侧走位置提升模型：候选按位次前移（`base_pos / 2^count`），不看权重数值，
-//! 设计与否决过的权重方案见 `docs/design/freq-rerank-model.md`。
+//! 设计与否决过的权重方案见 `docs/archive/design/freq-rerank-model.md`。
 //!
 //! 「不改 weight」≠「不改顺序」：`rerank_codetable_usedfirst` 的首要键是 `freq_tier`，
 //! 有词频记录时整体压过协调器 `candidate_display_order` 的显示序；`rerank_pinyin_positional`
@@ -21,7 +21,7 @@ use std::collections::HashMap;
 use wind_candidate::Candidate;
 use wind_store::freq::{FreqProfile, FreqRecord};
 
-/// 按**输入码长**分级的首选保护策略（见 docs/design/codetable-freq-short-code-protection.md）。
+/// 按**输入码长**分级的首选保护策略（见 docs/archive/design/codetable-freq-short-code-protection.md）。
 ///
 /// 按输入码长而非候选码长分级：前缀补全候选的码更长，用候选码长会搅乱分级。
 /// 本模块比较链不含 weight，词库靠权重表达的简码钦定地位在此失效，故简码位默认保护首选
@@ -155,7 +155,7 @@ pub fn rerank_codetable_usedfirst(
 /// 位置提升的**步长底数**：每积累一次有效使用，候选的目标位次除以它。
 ///
 /// 取 2 对齐微软拼音的体感（位次 10→5→2→1）。这是位次的除数而非权重步长，与词库权重
-/// 分布无关，见 `docs/design/freq-rerank-model.md` §6。
+/// 分布无关，见 `docs/archive/design/freq-rerank-model.md` §6。
 pub const POSITION_HALVING_BASE: u32 = 2;
 
 /// 「残码上浮的补全」按**预测距离**折抵有效使用次数：每多预测一个用户没输入的音节
@@ -163,7 +163,7 @@ pub const POSITION_HALVING_BASE: u32 = 2;
 ///
 /// 用折扣而非 `extra` 阈值：区分「选过一次的远距离预测」与「选过 30 次的」靠的是次数，
 /// 布尔阈值切不开。`extra=1` 的长词选 2 次到首位，`extra=4` 的要 5 次。依据见
-/// `docs/design/freq-rerank-model.md` §6.5。
+/// `docs/archive/design/freq-rerank-model.md` §6.5。
 ///
 /// 折扣对所有候选生效（非补全 `extra` 恒 0）；别改成只对 `is_promoted_completion` 施加，
 /// 否则未上浮的补全反而比上浮的更容易被词频顶上来。
@@ -217,7 +217,7 @@ fn target_position(base_pos: usize, power: f64) -> usize {
     (base_pos as f64 / divisor).floor() as usize
 }
 
-/// 拼音词频重排：**位置提升**模型（`docs/design/freq-rerank-model.md`）。
+/// 拼音词频重排：**位置提升**模型（`docs/archive/design/freq-rerank-model.md`）。
 ///
 /// ```text
 /// target_pos = base_pos / (HALVING_BASE ^ effective_count)
@@ -225,7 +225,7 @@ fn target_position(base_pos: usize, power: f64) -> usize {
 ///
 /// 排序键：`(锚定, 匹配层级, target_pos, 是否被提升, base_pos)`。
 ///
-/// 用位次而非权重，是为了让体感与词库权重分布解耦，见 `docs/design/freq-rerank-model.md`。
+/// 用位次而非权重，是为了让体感与词库权重分布解耦，见 `docs/archive/design/freq-rerank-model.md`。
 ///
 /// 契约：入参必须已按 `candidate_display_order` 排好（`base_pos` 取入参下标）。
 ///
@@ -270,7 +270,7 @@ pub fn rerank_pinyin_positional(
     );
 }
 
-/// 位置提升的**通用实现**，拼音与码表共用（`docs/design/freq-rerank-model.md`）。
+/// 位置提升的**通用实现**，拼音与码表共用（`docs/archive/design/freq-rerank-model.md`）。
 ///
 /// ```text
 /// target_pos = base_pos / (HALVING_BASE ^ effective_count)

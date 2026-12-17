@@ -4,7 +4,7 @@
 //!
 //! 漏一块的后果不同：`is_han`（判定域）漏块会让那批字恒判常用、过滤静默失效，故按平面
 //! 整体兜底；本表（显示域）漏块只是类型列显示「其它」，且产出就是块名，必须逐块列举。
-//! 见 `docs/design/charset-classification.md` §1。
+//! 见 `docs/archive/design/charset-classification.md` §1。
 //!
 //! # 本表什么时候可以承担判定职责
 //!

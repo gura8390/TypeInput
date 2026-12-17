@@ -89,7 +89,7 @@ fn codetable_split_shows_on_highlighted_split_composition() {
 /// 草稿候选沉在一切真词之后，且比切分候选还靠后。
 ///
 /// 草稿杂词率高，无论权重如何都不能挤到用户打得出的候选前面。
-/// 见 `docs/design/auto-phrase-draft-layer.md` §5。
+/// 见 `docs/archive/design/auto-phrase-draft-layer.md` §5。
 #[test]
 fn draft_sinks_below_everything_including_split_composed() {
     let mut ordinary = codetable("甲");

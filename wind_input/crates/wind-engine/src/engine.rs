@@ -224,7 +224,7 @@ mod aux_separator_tests {
     }
 }
 
-/// [`Engine::resolve_boundary`] 的结果。见 `docs/design/pinyin-entry-boundary-contract.md` §3.1。
+/// [`Engine::resolve_boundary`] 的结果。见 `docs/archive/design/pinyin-entry-boundary-contract.md` §3.1。
 ///
 /// 六个变体必须分开处置。尤其 `NoInfo`（合法，`boundary = 0` 照常入库）与 `Unresolvable`
 /// （非法，拒收）：把前者当非法会拒掉所有码表词库，把后者当无信息则契约白做。`Ambiguous`
@@ -271,7 +271,7 @@ impl BoundaryResolution {
     }
 }
 
-/// 诊断用：一块可自报大小的内存结构（`docs/design/memory-footprint.md` S5 打点）。
+/// 诊断用：一块可自报大小的内存结构（`docs/archive/design/memory-footprint.md` S5 打点）。
 ///
 /// `bytes` 是按容量算的堆字节（不含分配器每块的额外开销），`allocs` 是它占的堆分配块数——
 /// 小块多的结构（逐条 `String`）在真实分配器上的占用明显高于 `bytes`，两者一起看。
@@ -390,13 +390,13 @@ pub trait Engine: Send + Sync {
     /// 码元字符集（码表引擎返回其配置集；拼音等无「码元」概念的引擎返回 `None`）。
     ///
     /// 供协调器判定一次按键是进输入缓冲还是作标点/选词/透传。`None` 须回落到字母累积，
-    /// 不可当成空集（空集会让该方案一个字也打不出来）。见 `docs/design/codetable-input-chars.md`。
+    /// 不可当成空集（空集会让该方案一个字也打不出来）。见 `docs/archive/design/codetable-input-chars.md`。
     fn input_chars(&self) -> Option<&wind_config::CodeCharSet> {
         None
     }
 
     /// 通配键（`[engine.codetable].wildcard_key`；开关关闭或键非法时 `None`）。
-    /// 只有码表引擎返回 `Some`，混输代理主码表。见 `docs/design/codetable-wildcard.md`。
+    /// 只有码表引擎返回 `Some`，混输代理主码表。见 `docs/archive/design/codetable-wildcard.md`。
     fn wildcard_key(&self) -> Option<char> {
         None
     }
@@ -513,7 +513,7 @@ pub trait Engine: Send + Sync {
     }
 
     /// 双拼下 `keys` 恰好切成完整音节时返回音节数；非双拼、切不完整（含 `'`、尾部落单键、
-    /// 不成音节的键对）返回 `None`。直接辅助码的前缀闸门（`docs/design/aux-code-direct.md` §4）。
+    /// 不成音节的键对）返回 `None`。直接辅助码的前缀闸门（`docs/archive/design/aux-code-direct.md` §4）。
     /// 双拼拼音引擎实现；其余（含混输）默认 `None`。
     fn shuangpin_full_syllable_count(&self, _keys: &str) -> Option<usize> {
         None

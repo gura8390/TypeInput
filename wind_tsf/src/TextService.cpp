@@ -2368,7 +2368,7 @@ STDAPI CTextService::GetFunction(REFGUID rguid, REFIID riid, IUnknown** ppunk)
 //    置位）；回 TRUE 时可不调，但 EndUIElement 必须调。
 //  - 候选列表须按「页」而非「滚动」推进，页索引在列表存续期间不该变。
 //  - GetSelection 无选中时回 S_FALSE。
-// 设计与状态机见 docs/design/game-compat-tsf-uielement.md。
+// 设计与状态机见 docs/archive/design/game-compat-tsf-uielement.md。
 //
 // Dota 2（起源2引擎）画不出候选不是这段代码的问题，别在这里试：它走 IMM32 且有按 TSF Profile Description
 // 比对的身份白名单，见设计文档 §1.1。
@@ -2749,7 +2749,7 @@ void CTextService::NotifyCandidatesVisibilityChanged(BOOL hasCandidates)
             // 去重状态，而服务端按裸 pid 记账，同进程另一线程首次 Begin 报 flags=0 会抹掉本线程主张过的位，
             // 本实例因去重不再重报就一直不收窗。每次组合起手重报只是把「永久」降级成「到下一次组合起手为止」，
             // 同进程两线程持不同位时还会互相翻牌；根治要载荷加 tid、服务端按 (pid, tid) 记账，
-            // 见 docs/design/game-compat-tsf-uielement.md §4.4「已知缺口」。
+            // 见 docs/archive/design/game-compat-tsf-uielement.md §4.4「已知缺口」。
             if (_uiHostDraws || _uiLessThread || _uiHostReadsCandidates)
             {
                 _uiElementStateSent = -1;
@@ -2839,7 +2839,7 @@ STDAPI CTextService::OnSetFocus(ITfDocumentMgr* pDocMgrFocus, ITfDocumentMgr* pD
         }
 
         // 焦点抖动免疫：判据取「文档变没变」而非「失过焦没有」。DocMgr 级是噪声层，清理推迟到另一个文档
-        // 拿到焦点时执行，抖动自然被判为同一文档而跳过（见 docs/architecture/tsf-docmgr-focus-semantics.md）。
+        // 拿到焦点时执行，抖动自然被判为同一文档而跳过（见 docs/archive/architecture/tsf-docmgr-focus-semantics.md）。
         // 判据取 _pLastFocusedDocMgr（含 transient）而非 _pLastActiveDocMgr：后者排除 locked/transient，
         // 拿它判抖动会让 transient 次次判成换文档（explorer 地址栏丢首字母）。
         BOOL isSameDocMgr = (_pLastFocusedDocMgr != nullptr && pDocMgrFocus == _pLastFocusedDocMgr);
@@ -3149,7 +3149,7 @@ STDAPI CTextService::OnSetFocus(ITfDocumentMgr* pDocMgrFocus, ITfDocumentMgr* pD
 
         // 这里刻意不结束组合 / 清输入态 / 复位会话态：DocMgr 级失焦是噪声（Excel 同一 DocMgr 置空再设回），
         // 在此销毁会让首字符直接上屏。输入态清理由两条能分辨真伪的路径承担：另一个文档拿到焦点（OnSetFocus
-        // 的 doc_changed 分支）与整个应用失去前台（OnKillThreadFocus）。见 docs/architecture/tsf-docmgr-focus-semantics.md。
+        // 的 doc_changed 分支）与整个应用失去前台（OnKillThreadFocus）。见 docs/archive/architecture/tsf-docmgr-focus-semantics.md。
         //
         // 工具栏可见性例外：翻错了只是闪一下（UI 层隐藏防抖吸收），漏报则点到非文本框后工具栏永不隐藏。
         // 故补一条 CTX_LOST，它只翻可见性标志、不碰输入态。
@@ -3589,7 +3589,7 @@ LONG CTextService::GetOpenCloseCompartmentValue()
 //
 // 不变量：任何改变 _bChineseMode 的路径都必须调用本函数，脱节时宿主会保存并恢复错误状态（如 gvim）。
 // 不要改回钉死为 1：TSF 在 compartment=0 时照样回调 OnTestKeyDown，见
-// docs/architecture/tsf-openclose-compartment-semantics.md。
+// docs/archive/architecture/tsf-openclose-compartment-semantics.md。
 BOOL CTextService::_SetOpenCloseCompartment(BOOL bOpen)
 {
     if (_pThreadMgr == nullptr)
@@ -3889,7 +3889,7 @@ STDAPI CTextService::OnChange(REFGUID rguid)
 
     // 严格值语义：compartment 的值就是中英状态的真相（0=英文/IME 关，1=中文/IME 开），与其它输入法
     // 及 TSF/IMM 对宿主的契约一致。系统热键取反 compartment ⇒ 直接按值切换，不需要看见那个按键。
-    // 放弃「钉死为 1」的原因见 docs/architecture/tsf-openclose-compartment-semantics.md。
+    // 放弃「钉死为 1」的原因见 docs/archive/architecture/tsf-openclose-compartment-semantics.md。
     //
     // 不变量：任何改变 _bChineseMode 的路径都必须同步写 compartment（_SetOpenCloseCompartment），
     // 漏一处就会让它与实际模式脱节，而它是对宿主的唯一真话。
@@ -3906,7 +3906,7 @@ STDAPI CTextService::OnChange(REFGUID rguid)
 //                                  compartment」的不变量，对宿主说的就是假话。
 // source 只进日志，用于把两条路径在排查时分开。
 // 日志用的来源名。排查锚点，勿改字面：`Mode switch via compartment|ctrl_space_key` 写在
-// docs/architecture/tsf-openclose-compartment-semantics.md 的排查步骤里。
+// docs/archive/architecture/tsf-openclose-compartment-semantics.md 的排查步骤里。
 static const WCHAR* _ModeSwitchSourceName(ModeSwitchSource source)
 {
     switch (source)
@@ -4010,7 +4010,7 @@ HRESULT CTextService::_ApplyModeSwitch(BOOL requestedMode, BOOL compartmentAlrea
 //
 // 只有系统没把 Ctrl+Space 当 IME 热键时才会走到这里：OnKeyDown 只在 OnTestKeyDown 吃键后调用，
 // 而吃下该键就意味着 msctf 不会再拿它当热键、compartment 不会被翻，两条路径天然互斥。
-// 系统热键失效的机器上全靠这条，见 docs/architecture/tsf-openclose-compartment-semantics.md 第 4 节。
+// 系统热键失效的机器上全靠这条，见 docs/archive/architecture/tsf-openclose-compartment-semantics.md 第 4 节。
 BOOL CTextService::ToggleModeFromKey()
 {
     // 不加 _hasThreadFocus 守卫：那是 OnChange 用来过滤 compartment 广播噪声的，
@@ -6112,7 +6112,7 @@ void CTextService::OnAsyncCaretRectReady(const AsyncCaretResult& result)
     // （后续 probe 与它相同即判未重排），不拿它定位置。
     // 多数宿主内联执行这次请求，拿到的是 reflow 前的坐标：拿它做首显决策会把错位固定下来；但连续快速上屏
     // 时 OnLayoutChange 被 debounce 压住、权威坐标一条都不来，它是那段时间唯一的位置信息。
-    // 不要改回普通 probe 通道，见 docs/architecture/caret-position-host-compat-notes.md 的「已否定的方向」。
+    // 不要改回普通 probe 通道，见 docs/archive/architecture/caret-position-host-compat-notes.md 的「已否定的方向」。
     if (result.kind == CaretProbeKind::FirstShowProbe)
     {
         if (_pIPCClient != nullptr && _pIPCClient->IsConnected())
@@ -6694,7 +6694,7 @@ STDAPI CTextService::OnLayoutChange(ITfContext* pContext, TfLayoutCode lCode, IT
             // 首帧 reflow 期间的试探采样：每次 layout change 取一次坐标发给服务端，DLL 不做判断，
             // 哪一帧可信由服务端按 per-app 策略定（服务端默认忽略 probe）。不改变本地组合状态，
             // 也不替代上面的 debounce + timer 兜底。限前 5 次，防 IPC 洪泛与嵌套会话引发额外 layout change。
-            // 各宿主表现与「Word 不发 OnLayoutChange」见 docs/architecture/caret-position-host-compat-notes.md
+            // 各宿主表现与「Word 不发 OnLayoutChange」见 docs/archive/architecture/caret-position-host-compat-notes.md
             // 的「首帧试探采样」一节。
             if (++_firstShowProbeSeq <= 5 && _pIPCClient != nullptr && _pIPCClient->IsConnected())
             {
@@ -7020,7 +7020,7 @@ BOOL CTextService::CommitTextViaSyntheticKey(const std::wstring& text, BOOL repl
 // 不受修饰键是否按住影响）；失败才回退到合成按键（Backspace × count + Unicode 注入）。
 // 已知例外：Tabby/微信的 TSFTextStore 对范围替换报成功却画面不符，而全局改用合成按键又会在
 // EverEdit 撞上 Shift 类标点的发键抑制；若要处理，应按宿主特判 kTryTsfRangeReplace 而不是全局切换。
-// 见 docs/architecture/smart-symbol-compat-notes.md。
+// 见 docs/archive/architecture/smart-symbol-compat-notes.md。
 BOOL CTextService::ReplacePrecedingChars(int count, const std::wstring& text)
 {
     if (count <= 0)
@@ -7246,7 +7246,7 @@ BOOL CTextService::_PasteTextViaClipboard(const std::wstring& text)
 // 随后同步 InsertText 写入的文字。
 //
 // 换行形式（CR / LF / CRLF）不在这一层决定，收到什么写什么：该用哪种取决于宿主的文本模型，
-// 只有服务端认得宿主（协调器 `apply_commit_newline`，见 docs/architecture/app-compat-host-notes.md
+// 只有服务端认得宿主（协调器 `apply_commit_newline`，见 docs/archive/architecture/app-compat-host-notes.md
 // 的「上屏换行」），统一在推送前改写，各条出口天然一致。
 // 未解决：SendInput 兜底把换行当 Unicode 字符注入，多数控件既不换行也不报错（见 wind-keys 的
 // `split_type_text`），修法是拆成 VK_RETURN，单独立案。
@@ -7360,7 +7360,7 @@ BOOL CTextService::CommitText(const std::wstring& text, BOOL nonKeyContext, BOOL
             // 同步会话；此时 Release 组合会让宿主把组合里的内容 finalize 成正文，再走 SendInput
             // 就重复上屏。故改用异步会话，由 TSF 在可授予锁时原地 SetText+EndComposition，绝不
             // SendInput。代价是鼠标上屏时用户可能多看到原码若干毫秒。
-            // 见 docs/architecture/tsf-commit-edit-session-notes.md。
+            // 见 docs/archive/architecture/tsf-commit-edit-session-notes.md。
             HRESULT hrSession = S_OK;
             hr = pContext->RequestEditSession(_tfClientId, pEditSession,
                                               TF_ES_ASYNCDONTCARE | TF_ES_READWRITE, &hrSession);
@@ -7477,7 +7477,7 @@ fallback:
 
 // 以 VK_PACKET（KEYEVENTF_UNICODE）把文本注入宿主，产生真实 WM_CHAR。
 // 用于 AutoCAD 表格在位编辑器这类丢弃 TSF 写入却报 S_OK 的宿主，
-// 见 docs/architecture/pair-commit-host-compat-notes.md。
+// 见 docs/archive/architecture/pair-commit-host-compat-notes.md。
 // 配对插入后的光标回移由调用方走 _SimulatePairKey：修饰键按住时延后到松开再发，
 // 否则物理 Shift 会把注入的 VK_LEFT 变成 Shift+Left 选中右括号。
 BOOL CTextService::InjectUnicodeText(const std::wstring& text)
@@ -7573,7 +7573,7 @@ VOID CALLBACK CTextService::FlipTimerProc(HWND, UINT, UINT_PTR idEvent, DWORD)
 
 // 输入态整体清理。只应由「离开了原来那个文档」的两条路径调用（OnKillThreadFocus /
 // doc_changed），不要挂回 DocMgr 级失焦：那是噪声层，在那里销毁输入会让首字符直接上屏，
-// 见 docs/architecture/tsf-docmgr-focus-semantics.md。
+// 见 docs/archive/architecture/tsf-docmgr-focus-semantics.md。
 // DocMgr 级失焦要隐藏工具栏时走 _ReportEditContextLost()，它只翻可见性标志、不碰输入态。
 void CTextService::CleanupInputStateForDocChange(ITfDocumentMgr* pDocMgrHint, uint8_t reason,
                                                  BOOL sendFocusLost)

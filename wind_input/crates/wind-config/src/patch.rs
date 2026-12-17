@@ -14,7 +14,7 @@
 //!
 //! 保留顶层段 [`RESERVED_TOP_SECTION`]（`[package]`）承载说明元信息，展平时整段跳过、段内未知
 //! 子键忽略；提取走 [`extract_info`]，净化走 [`sanitize_info_text`]，三种载体共用这一份实现。
-//! 语义规格见 `docs/architecture/package-format.md` §2.2–2.3。
+//! 语义规格见 `docs/archive/architecture/package-format.md` §2.2–2.3。
 
 use std::collections::HashMap;
 
@@ -60,7 +60,7 @@ pub struct PatchEntry {
 /// 应用后会让**配置本身获得执行外部程序的能力**的键，及给用户看的提示语。
 ///
 /// 片段的开放前提是 `config.toml` 里没有可执行内容；这些键打破了它（如工具栏按钮的 `action`
-/// 是 cmdbar 表达式），故导入时提示而非阻断。背景见 `docs/architecture/package-format.md` §2.2。
+/// 是 cmdbar 表达式），故导入时提示而非阻断。背景见 `docs/archive/architecture/package-format.md` §2.2。
 ///
 /// 日后再加能执行程序 / 改写启动项的键必须登记到这里。判据是「陌生片段写了它之后，用户的
 /// 某次寻常操作会不会变成执行对方给的代码」。

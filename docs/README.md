@@ -14,10 +14,14 @@ TypeInput 是面向 Windows 10/11 的极简、低内存双拼输入法。本项�
 | [使用与MCP说明.md](../使用与MCP说明.md) | 使用说明与 MCP 接入文档（构建时复制到 `dist/` 并随安装包分发） |
 | [VERSION](./VERSION) | 产品版本唯一真源（构建脚本与安装包读取） |
 | `benchmarks/` | 性能基准脚本与实测数据（内存、延迟、CPU） |
+| [RELEASING.md](./RELEASING.md) | 发布、打包、tag 与 GitHub Release 流程 |
+| [SIGNING.md](./SIGNING.md) | 代码签名流程、当前未签名状态与更新检查链路 |
+| [acceptance/real-host-checklist.md](./acceptance/real-host-checklist.md) | 真实宿主安装、键盘输入、右键菜单与 MCP 验收清单 |
+| [archive/](./archive/README.md) | 上游历史设计/架构/重构资料归档说明 |
 
 ## 上游设计资料的定位
 
-`docs/architecture/`、`docs/design/`、`docs/redesign/` 与 `docs/archive/` 中保留了
+`docs/archive/` 下的 `architecture/`、`design/`、`redesign/` 与早先归档材料保留了
 上游 WindInput 的历史设计与调研记录，便于追溯内核算法、TSF 兼容性与配置约定。它们
 **不是当前精简产品的功能清单**：平台支持、云同步、移动端、五笔/码表、主题编辑器等
 上游功能已在本分支裁剪，文中提到的配置文件、脚本与测试也可能已不存在。

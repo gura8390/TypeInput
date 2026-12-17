@@ -179,7 +179,7 @@ STDAPI CCaretEditSession::DoEditSession(TfEditCookie ec)
 
                 // 整个组合 range 的包围矩形（不折叠）：答「组合占了多大一块」，换行后只有它能
                 // 看出跨行。这里只如实上报，取舍在服务端与下方降级里做；形态见
-                // docs/architecture/caret-position-host-compat-notes.md 的「组合矩形的三种形态」。
+                // docs/archive/architecture/caret-position-host-compat-notes.md 的「组合矩形的三种形态」。
                 // TS_E_NOLAYOUT 是「此刻布局还没算完」（宿主随后发 OnLayoutChange），日志要与真失败分开。
                 BOOL clippedComp = FALSE;
                 HRESULT hrCompRect = pContextView->GetTextExt(ec, pCompRange, &_compositionRect,

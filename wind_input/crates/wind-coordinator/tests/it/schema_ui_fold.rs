@@ -1,6 +1,6 @@
 //! 方案级通用 UI 覆盖（`[candidate]` 下写 `ui.candidate.*` 同名键）的**生效与隔离**。
 //!
-//! 首个使用者是 `per_page`。设计见 `docs/design/schema-scoped-behavior.md` 的
+//! 首个使用者是 `per_page`。设计见 `docs/archive/design/schema-scoped-behavior.md` 的
 //! 「通用折叠」一节。本组钉住四件事：
 //! 1. 方案声明了就生效，没声明就是全局值（零回归基线）；
 //! 2. 切方案后跟着换，切回来也跟着回（不是一次性写死）；

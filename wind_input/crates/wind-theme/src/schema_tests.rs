@@ -48,7 +48,7 @@ fn test_ld_select() {
 #[test]
 fn test_all_builtin_themes_typecheck() {
     let dir = data_dir();
-    for name in ["_base", "default", "msime"] {
+    for name in ["_base", "msime"] {
         let t = load_typed(&dir, name).unwrap_or_else(|e| panic!("load {name}: {e}"));
         assert!(t.views.is_some(), "{name} 应有 views");
         assert!(t.colors.is_some(), "{name} 应有 colors");

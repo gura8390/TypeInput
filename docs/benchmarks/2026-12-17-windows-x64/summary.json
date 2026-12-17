@@ -6,26 +6,26 @@
     "logical_processors": 32,
     "total_memory_gb": 15.7,
     "product": "TypeInput",
-    "version": "0.137.0-beta.1-p1",
+    "version": "0.137.0-beta.1-p2",
     "active_schema": "shuangpin",
     "shuangpin_layout": "xiaohe",
     "mcp_url": "http://127.0.0.1:17325/mcp",
     "tool_count": 14,
-    "started_at": "2026-12-17 02:55:08",
-    "finished_at": "2026-12-17 02:59:16",
-    "total_wall_seconds": 247.4
+    "started_at": "2026-12-17 14:57:23",
+    "finished_at": "2026-12-17 15:01:04",
+    "total_wall_seconds": 221.3
   },
   "phases": {
     "idle": {
-      "seconds": 30.0,
+      "seconds": 30.01,
       "service_memory": {
         "name": "wind_input",
-        "pid": 26368,
-        "working_set_mb": 31.7,
-        "private_mb": 14.15,
-        "ws_private_mb": 12.32,
-        "cpu_seconds": 0.609375,
-        "sampled_at": "2026-12-17T02:55:41"
+        "pid": 22924,
+        "working_set_mb": 51.11,
+        "private_mb": 18.05,
+        "ws_private_mb": 14.21,
+        "cpu_seconds": 1.15625,
+        "sampled_at": "2026-12-17T14:57:55"
       },
       "worker_process_present": false,
       "worker_alive": false,
@@ -40,36 +40,36 @@
       "iterations": 2000,
       "server_elapsed_ms": {
         "count": 2000,
-        "mean": 8.491,
-        "min": 2.119,
-        "p50": 9.087,
-        "p90": 12.202,
-        "p95": 13.328,
-        "p99": 16.066,
-        "max": 26.98
+        "mean": 3.758,
+        "min": 2.396,
+        "p50": 3.104,
+        "p90": 5.538,
+        "p95": 5.981,
+        "p99": 6.891,
+        "max": 10.396
       },
       "client_roundtrip_ms": {
         "count": 2000,
-        "mean": 16.211,
-        "min": 3.184,
-        "p50": 13.578,
-        "p90": 28.515,
-        "p95": 33.925,
-        "p99": 47.741,
-        "max": 125.713
+        "mean": 5.003,
+        "min": 3.28,
+        "p50": 4.288,
+        "p90": 7.036,
+        "p95": 7.584,
+        "p99": 9.105,
+        "max": 17.244
       },
-      "wall_seconds": 32.89,
-      "service_cpu_seconds": 11.0,
-      "service_cpu_percent_one_core": 33.441,
-      "service_cpu_percent_total": 1.045,
+      "wall_seconds": 10.09,
+      "service_cpu_seconds": 7.5781,
+      "service_cpu_percent_one_core": 75.133,
+      "service_cpu_percent_total": 2.348,
       "service_memory": {
         "name": "wind_input",
-        "pid": 26368,
-        "working_set_mb": 39.09,
-        "private_mb": 18.82,
-        "ws_private_mb": 16.34,
-        "cpu_seconds": 11.984375,
-        "sampled_at": "2026-12-17T02:56:16"
+        "pid": 22924,
+        "working_set_mb": 54.61,
+        "private_mb": 21.37,
+        "ws_private_mb": 17.72,
+        "cpu_seconds": 8.96875,
+        "sampled_at": "2026-12-17T14:58:06"
       },
       "rerank_requests_delta": 0,
       "worker_alive": false
@@ -78,33 +78,33 @@
       "cold_trials": 3,
       "cold_elapsed_ms": {
         "count": 3,
-        "mean": 374.732,
-        "min": 347.464,
-        "p50": 373.976,
-        "p90": 402.757,
-        "p95": 402.757,
-        "p99": 402.757,
-        "max": 402.757
+        "mean": 376.462,
+        "min": 371.153,
+        "p50": 373.054,
+        "p90": 385.178,
+        "p95": 385.178,
+        "p99": 385.178,
+        "max": 385.178
       },
       "cold_rows": [
         {
           "trial": 1,
-          "server_ms": "402.757",
-          "client_ms": "457.134",
+          "server_ms": "385.178",
+          "client_ms": "408.778",
           "chosen": "我准备魔改一个",
           "model_warm": false
         },
         {
           "trial": 2,
-          "server_ms": "347.464",
-          "client_ms": "371.827",
+          "server_ms": "371.153",
+          "client_ms": "391.760",
           "chosen": "我准备魔改一个",
           "model_warm": false
         },
         {
           "trial": 3,
-          "server_ms": "373.976",
-          "client_ms": "401.798",
+          "server_ms": "373.054",
+          "client_ms": "385.067",
           "chosen": "我准备魔改一个",
           "model_warm": false
         }
@@ -114,25 +114,25 @@
       "warm_expected": "今天天气真好",
       "warm_elapsed_ms": {
         "count": 300,
-        "mean": 99.852,
-        "min": 86.7,
-        "p50": 96.528,
-        "p90": 116.582,
-        "p95": 122.434,
-        "p99": 131.636,
-        "max": 137.564
+        "mean": 102.469,
+        "min": 92.342,
+        "p50": 100.234,
+        "p90": 112.644,
+        "p95": 119.739,
+        "p99": 136.956,
+        "max": 145.468
       },
-      "wall_seconds": 30.75,
-      "service_cpu_seconds": 0.2344,
-      "service_cpu_percent_one_core": 0.762,
+      "wall_seconds": 31.48,
+      "service_cpu_seconds": 0.1719,
+      "service_cpu_percent_one_core": 0.546,
       "worker_memory": {
         "name": "wind_rerank_worker",
-        "pid": 21996,
-        "working_set_mb": 471.59,
-        "private_mb": 174.16,
-        "ws_private_mb": 90.78,
-        "cpu_seconds": 249.109375,
-        "sampled_at": "2026-12-17T02:57:10"
+        "pid": 21028,
+        "working_set_mb": 471.4,
+        "private_mb": 173.87,
+        "ws_private_mb": 90.59,
+        "cpu_seconds": 252.78125,
+        "sampled_at": "2026-12-17T14:59:00"
       },
       "worker_alive": true,
       "model_loaded": true
@@ -144,200 +144,200 @@
       "iterations": 500,
       "elapsed_ms": {
         "count": 500,
-        "mean": 183.599,
-        "min": 151.852,
-        "p50": 176.267,
-        "p90": 219.464,
-        "p95": 226.723,
-        "p99": 233.883,
-        "max": 259.981
+        "mean": 187.224,
+        "min": 165.561,
+        "p50": 184.841,
+        "p90": 202.392,
+        "p95": 212.729,
+        "p99": 227.244,
+        "max": 233.766
       },
-      "wall_seconds": 109.76,
-      "service_cpu_seconds": 14.25,
-      "service_cpu_percent_one_core": 12.983,
-      "service_cpu_percent_total": 0.406,
+      "wall_seconds": 109.29,
+      "service_cpu_seconds": 14.9844,
+      "service_cpu_percent_one_core": 13.71,
+      "service_cpu_percent_total": 0.428,
       "service_memory": {
         "name": "wind_input",
-        "pid": 26368,
-        "working_set_mb": 45.32,
-        "private_mb": 20.07,
-        "ws_private_mb": 17.33,
-        "cpu_seconds": 26.875,
-        "sampled_at": "2026-12-17T02:59:02"
+        "pid": 22924,
+        "working_set_mb": 56.17,
+        "private_mb": 23.36,
+        "ws_private_mb": 19.07,
+        "cpu_seconds": 24.578125,
+        "sampled_at": "2026-12-17T15:00:52"
       },
       "worker_memory": {
         "name": "wind_rerank_worker",
-        "pid": 21996,
-        "working_set_mb": 472.07,
-        "private_mb": 174.16,
-        "ws_private_mb": 91.23,
-        "cpu_seconds": 1002.9375,
-        "sampled_at": "2026-12-17T02:59:03"
+        "pid": 21028,
+        "working_set_mb": 471.89,
+        "private_mb": 173.87,
+        "ws_private_mb": 91.05,
+        "cpu_seconds": 1019.21875,
+        "sampled_at": "2026-12-17T15:00:52"
       },
-      "peak_service_ws_private_mb": 17.62,
-      "peak_worker_ws_private_mb": 91.23,
+      "peak_service_ws_private_mb": 19.07,
+      "peak_worker_ws_private_mb": 91.05,
       "memory_samples": [
         {
           "iteration": 25,
-          "service_ws_private_mb": 16.03,
-          "service_private_mb": 18.36,
-          "worker_ws_private_mb": 91.21,
-          "worker_private_mb": 174.16
+          "service_ws_private_mb": 18.05,
+          "service_private_mb": 22.04,
+          "worker_ws_private_mb": 91.05,
+          "worker_private_mb": 173.87
         },
         {
           "iteration": 50,
-          "service_ws_private_mb": 17.55,
-          "service_private_mb": 20.02,
-          "worker_ws_private_mb": 91.21,
-          "worker_private_mb": 174.16
+          "service_ws_private_mb": 18.34,
+          "service_private_mb": 22.51,
+          "worker_ws_private_mb": 91.05,
+          "worker_private_mb": 173.87
         },
         {
           "iteration": 75,
-          "service_ws_private_mb": 17.57,
-          "service_private_mb": 20.0,
-          "worker_ws_private_mb": 91.23,
-          "worker_private_mb": 174.16
+          "service_ws_private_mb": 18.32,
+          "service_private_mb": 22.3,
+          "worker_ws_private_mb": 91.05,
+          "worker_private_mb": 173.87
         },
         {
           "iteration": 100,
-          "service_ws_private_mb": 17.21,
-          "service_private_mb": 19.39,
-          "worker_ws_private_mb": 91.23,
-          "worker_private_mb": 174.16
+          "service_ws_private_mb": 18.38,
+          "service_private_mb": 22.36,
+          "worker_ws_private_mb": 91.05,
+          "worker_private_mb": 173.87
         },
         {
           "iteration": 125,
-          "service_ws_private_mb": 17.22,
-          "service_private_mb": 19.81,
-          "worker_ws_private_mb": 91.23,
-          "worker_private_mb": 174.16
+          "service_ws_private_mb": 18.41,
+          "service_private_mb": 22.39,
+          "worker_ws_private_mb": 91.05,
+          "worker_private_mb": 173.87
         },
         {
           "iteration": 150,
-          "service_ws_private_mb": 15.05,
-          "service_private_mb": 17.32,
-          "worker_ws_private_mb": 91.23,
-          "worker_private_mb": 174.16
+          "service_ws_private_mb": 18.47,
+          "service_private_mb": 22.54,
+          "worker_ws_private_mb": 91.05,
+          "worker_private_mb": 173.87
         },
         {
           "iteration": 175,
-          "service_ws_private_mb": 17.21,
-          "service_private_mb": 19.73,
-          "worker_ws_private_mb": 91.23,
-          "worker_private_mb": 174.16
+          "service_ws_private_mb": 18.46,
+          "service_private_mb": 22.5,
+          "worker_ws_private_mb": 91.05,
+          "worker_private_mb": 173.87
         },
         {
           "iteration": 200,
-          "service_ws_private_mb": 17.16,
-          "service_private_mb": 19.73,
-          "worker_ws_private_mb": 91.23,
-          "worker_private_mb": 174.16
+          "service_ws_private_mb": 18.06,
+          "service_private_mb": 21.85,
+          "worker_ws_private_mb": 91.05,
+          "worker_private_mb": 173.87
         },
         {
           "iteration": 225,
-          "service_ws_private_mb": 16.78,
-          "service_private_mb": 19.12,
-          "worker_ws_private_mb": 91.23,
-          "worker_private_mb": 174.16
+          "service_ws_private_mb": 17.96,
+          "service_private_mb": 21.69,
+          "worker_ws_private_mb": 91.05,
+          "worker_private_mb": 173.87
         },
         {
           "iteration": 250,
-          "service_ws_private_mb": 17.38,
-          "service_private_mb": 19.9,
-          "worker_ws_private_mb": 91.23,
-          "worker_private_mb": 174.16
+          "service_ws_private_mb": 17.53,
+          "service_private_mb": 21.35,
+          "worker_ws_private_mb": 91.05,
+          "worker_private_mb": 173.87
         },
         {
           "iteration": 275,
-          "service_ws_private_mb": 16.73,
-          "service_private_mb": 19.48,
-          "worker_ws_private_mb": 91.23,
-          "worker_private_mb": 174.16
+          "service_ws_private_mb": 17.2,
+          "service_private_mb": 21.1,
+          "worker_ws_private_mb": 91.05,
+          "worker_private_mb": 173.87
         },
         {
           "iteration": 300,
-          "service_ws_private_mb": 16.99,
-          "service_private_mb": 19.23,
-          "worker_ws_private_mb": 91.23,
-          "worker_private_mb": 174.16
+          "service_ws_private_mb": 18.22,
+          "service_private_mb": 22.34,
+          "worker_ws_private_mb": 91.05,
+          "worker_private_mb": 173.87
         },
         {
           "iteration": 325,
-          "service_ws_private_mb": 17.54,
-          "service_private_mb": 20.26,
-          "worker_ws_private_mb": 91.23,
-          "worker_private_mb": 174.16
+          "service_ws_private_mb": 18.78,
+          "service_private_mb": 22.74,
+          "worker_ws_private_mb": 91.05,
+          "worker_private_mb": 173.87
         },
         {
           "iteration": 350,
-          "service_ws_private_mb": 15.18,
-          "service_private_mb": 17.45,
-          "worker_ws_private_mb": 91.23,
-          "worker_private_mb": 174.16
+          "service_ws_private_mb": 17.95,
+          "service_private_mb": 21.82,
+          "worker_ws_private_mb": 91.05,
+          "worker_private_mb": 173.87
         },
         {
           "iteration": 375,
-          "service_ws_private_mb": 17.44,
-          "service_private_mb": 20.25,
-          "worker_ws_private_mb": 91.23,
-          "worker_private_mb": 174.16
+          "service_ws_private_mb": 18.64,
+          "service_private_mb": 22.76,
+          "worker_ws_private_mb": 91.05,
+          "worker_private_mb": 173.87
         },
         {
           "iteration": 400,
-          "service_ws_private_mb": 16.94,
-          "service_private_mb": 19.72,
-          "worker_ws_private_mb": 91.23,
-          "worker_private_mb": 174.16
+          "service_ws_private_mb": 17.27,
+          "service_private_mb": 21.4,
+          "worker_ws_private_mb": 91.05,
+          "worker_private_mb": 173.87
         },
         {
           "iteration": 425,
-          "service_ws_private_mb": 17.57,
-          "service_private_mb": 20.27,
-          "worker_ws_private_mb": 91.23,
-          "worker_private_mb": 174.16
+          "service_ws_private_mb": 18.71,
+          "service_private_mb": 22.92,
+          "worker_ws_private_mb": 91.05,
+          "worker_private_mb": 173.87
         },
         {
           "iteration": 450,
-          "service_ws_private_mb": 17.62,
-          "service_private_mb": 20.08,
-          "worker_ws_private_mb": 91.23,
-          "worker_private_mb": 174.16
+          "service_ws_private_mb": 18.88,
+          "service_private_mb": 23.1,
+          "worker_ws_private_mb": 91.05,
+          "worker_private_mb": 173.87
         },
         {
           "iteration": 475,
-          "service_ws_private_mb": 17.59,
-          "service_private_mb": 20.11,
-          "worker_ws_private_mb": 91.23,
-          "worker_private_mb": 174.16
+          "service_ws_private_mb": 17.96,
+          "service_private_mb": 21.8,
+          "worker_ws_private_mb": 91.05,
+          "worker_private_mb": 173.87
         },
         {
           "iteration": 500,
-          "service_ws_private_mb": 17.33,
-          "service_private_mb": 20.07,
-          "worker_ws_private_mb": 91.23,
-          "worker_private_mb": 174.16
+          "service_ws_private_mb": 19.07,
+          "service_private_mb": 23.36,
+          "worker_ws_private_mb": 91.05,
+          "worker_private_mb": 173.87
         }
       ],
-      "rerank_total_requests": 818,
+      "rerank_total_requests": 820,
       "rerank_changed_count": 308,
-      "rerank_timeout_count": 0,
+      "rerank_timeout_count": 1,
       "left_context_len_chars": 20
     },
     "idle_unload": {
       "configured_idle_unload_secs": 5,
-      "seconds_until_status_dead": 8.94,
-      "wall_seconds_since_poll": 8.95,
+      "seconds_until_status_dead": 8.66,
+      "wall_seconds_since_poll": 8.66,
       "worker_process_present": false,
       "worker_alive": false,
       "model_loaded": false,
       "service_memory": {
         "name": "wind_input",
-        "pid": 26368,
-        "working_set_mb": 43.5,
-        "private_mb": 17.8,
-        "ws_private_mb": 15.52,
-        "cpu_seconds": 26.96875,
-        "sampled_at": "2026-12-17T02:59:12"
+        "pid": 22924,
+        "working_set_mb": 56.16,
+        "private_mb": 23.32,
+        "ws_private_mb": 19.07,
+        "cpu_seconds": 24.578125,
+        "sampled_at": "2026-12-17T15:01:02"
       }
     },
     "panel": {
@@ -345,12 +345,12 @@
       "tab": "settings",
       "memory": {
         "name": "wind_panel",
-        "pid": 20188,
-        "working_set_mb": 106.21,
-        "private_mb": 135.24,
-        "ws_private_mb": 74.79,
-        "cpu_seconds": 0.4375,
-        "sampled_at": "2026-12-17T02:59:16"
+        "pid": 444,
+        "working_set_mb": 105.74,
+        "private_mb": 135.82,
+        "ws_private_mb": 75.04,
+        "cpu_seconds": 0.203125,
+        "sampled_at": "2026-12-17T15:01:04"
       },
       "alive_after_launch": true
     }

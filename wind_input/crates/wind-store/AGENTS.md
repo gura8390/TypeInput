@@ -5,7 +5,7 @@
 
 ## Purpose
 
-用户数据门面。**全部用户数据的真源都在用户目录 `<userdata>/data/`（`StateLoc.text_dir`，常量 `DATA_DIR_NAME`）**，复制用户目录即带走全部数据（设计 `docs/design/user-data-storage-redesign.md` §2.1 / §2.4 / §2.5）：
+用户数据门面。**全部用户数据的真源都在用户目录 `<userdata>/data/`（`StateLoc.text_dir`，常量 `DATA_DIR_NAME`）**，复制用户目录即带走全部数据（设计 `docs/archive/design/user-data-storage-redesign.md` §2.1 / §2.4 / §2.5）：
 - 用户词 `data/<schema>/user.dict.yaml`，学到的数据 `temp.dict.yaml` / `draft.dict.yaml` / `freq.table.yaml` / `assoc.table.yaml`，都是 `wind-userdata` 引擎的文本目标，门面委托 `Runtime`（方法签名不变）；学到的数据按 `learned_text.rs` 的规则自动绑定。
 - Shadow `data/<schema>/shadow.dict.yaml`、短语 `data/phrases.dict.yaml` 是文本小表（`TextTable`，内存持有、按组补丁）。
 - 快捷格式 `data/quick_format.toml`、常用字 `data/common_chars.yaml`、字符集 `data/charsets/<key>.yaml`（`TextDoc`，写入带指纹复核，坏了按最后一次好数据服务）；补全 `data/completion.table.yaml`、统计 `data/stats/*.toml`（机写文件，坏了先用 `data/.backup/` 里的上一版自愈、否则另存重建，`machine_file.rs`）。

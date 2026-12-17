@@ -1,5 +1,5 @@
 //! 悬停提示（候选气泡）的右键菜单：按段 / 按行复制、上屏，复制全部，截图此窗口。
-//! 设计见 `docs/design/candidate-tooltip-sections.md` §7。
+//! 设计见 `docs/archive/design/candidate-tooltip-sections.md` §7。
 //!
 //! 气泡显示结构（`TooltipDoc`）下发给 UI，原始行（取值）留在协调器的
 //! `Coordinator::tooltip_page`；UI 右键时只回报「哪个候选、点中哪段哪行」，取值在这边做。

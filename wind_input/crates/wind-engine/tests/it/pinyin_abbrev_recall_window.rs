@@ -3,7 +3,7 @@
 //! 两条都不是排序问题：它们在召回层就把词丢了，候选窗开到 300 也捞不回来，调频同样够不着
 //! （位次重排只能重排已经进了列表的候选）。纯简拼与混合简拼查的是同一张 `AbbrevSection`，
 //! 窗口必须一致，「打得更省事的写法反而查得更少」就是判据错位。取码上限的依据见
-//! `docs/architecture/candidate-sorting-rules.md` 的 `ABBREV_INDEX_LIMIT` 条。
+//! `docs/archive/architecture/candidate-sorting-rules.md` 的 `ABBREV_INDEX_LIMIT` 条。
 //!
 //! 自带 wdat 夹具，不依赖 `build_dev/data`（理由同 `pinyin_mixed_abbrev.rs`：简拼索引只有 mmap
 //! 词典才有，依赖真实词库的测试在该目录缺失时会静默跳过）。

@@ -31,7 +31,7 @@ inline constexpr std::uint32_t kReadOnlyDynFlag = 0x1U;
 ///   上时就是这样），判不可编辑。
 /// - 其余失败：判可编辑。判窄了工具栏在本焦点会话内不会自愈，故未知失败码归到代价小的一侧。
 ///
-/// 依据与宿主指纹见 docs/architecture/tsf-docmgr-focus-semantics.md 的「可编辑性判据」。
+/// 依据与宿主指纹见 docs/archive/architecture/tsf-docmgr-focus-semantics.md 的「可编辑性判据」。
 constexpr bool ContextIsEditable(std::uint32_t getStatusHr, std::uint32_t dynamicFlags)
 {
     if ((getStatusHr & kFailureBit) != 0U)

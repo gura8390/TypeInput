@@ -2,7 +2,7 @@
 //!
 //! 只测**核心**这一层：键到了 core，`4suo` 能否组码出词。Windows 上空缓冲的半角数字键
 //! 在 TSF 层就被放行给宿主（`wind_tsf/include/NumberKeyPolicy.h`），根本到不了这里——
-//! 那是「数字作首码」未支持的真正卡点，见 docs/design/codetable-input-chars.md §7。
+//! 那是「数字作首码」未支持的真正卡点，见 docs/archive/design/codetable-input-chars.md §7。
 //!
 //! 自带临时方案与词库，不依赖 `build_dev/data`。
 

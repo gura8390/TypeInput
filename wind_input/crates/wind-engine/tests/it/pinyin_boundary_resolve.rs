@@ -1,6 +1,6 @@
 //! 拼音词条入库契约：`Engine::resolve_boundary` 的五种结果与其判据。
 //!
-//! 见 `docs/design/pinyin-entry-boundary-contract.md`。
+//! 见 `docs/archive/design/pinyin-entry-boundary-contract.md`。
 //!
 //! 自带 wdat 夹具，不依赖 build_dev/data（同 `pinyin_abbrev_index.rs`）：依赖真实词库的
 //! 测试在数据缺失时会静默跳过，而本文件锁的是导入闸口的准入判据，不能容忍这种失效。

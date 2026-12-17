@@ -139,7 +139,7 @@ impl Coordinator {
         //
         // 先问「这个键该不该透传」，它横跨上挡符号与 OEM 标点两类，故提在分类之前。产物不变的
         // 标点不能吃了再原样吐回：非 TSF-aware 宿主会把字符码当 VK 解释（见
-        // docs/architecture/smart-symbol-compat-notes.md「产物不变的标点要透传」）。
+        // docs/archive/architecture/smart-symbol-compat-notes.md「产物不变的标点要透传」）。
         //
         // 集合取 `{cn,en}_passthrough_punct_chars`，与推给 DLL 的那两份同源，两侧漂移就是老问题。
         // 两道动态闸门叠在集合之外（是当下状态不是配置）：有输入会话 ⇒ 顶码语义必须吃；

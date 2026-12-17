@@ -33,7 +33,7 @@
 #                (免安装; 不依赖 wind-installer; 内含便携标记, 不含 userdata\)
 #   9s / d9s     生成便携包 (跳过重建, 直接打包现有 build[_dev]/)
 #   stage        打包发布中转产物: build/ + 安装器三件套 → dist\*-Stage-<版本>.zip
-#                【在 CI 上跑】。CI 建不了签名会话 (docs\design\code-signing.md 第 3 节),
+#                【在 CI 上跑】。CI 建不了签名会话 (docs\archive\design\code-signing.md 第 3 节),
 #                但签名夹在打包中间, 本机只补签成品外壳会漏掉包内 6 个 PE, 故中转的是
 #                打包【之前】的散件。
 #   unstage <zip>  还原中转产物到 build/ 与安装器 target/, 供本机 sign 8s / sign 9s。
@@ -53,7 +53,7 @@
 #   sign-status  代码签名体检 (证书在不在 / 会话开没开 / 几时到期)
 #   verify-sign  验签 dist\ 下的产物 (发版门禁; 未配置签名时【也会失败】, 这是刻意的)
 #                签名会话有时限(2 小时), 过期时只警告不中断 —— 故发版前跑一次 verify-sign。
-#                模板 scripts\sign.local.ps1.example; 原理与取舍见 docs\design\code-signing.md。
+#                模板 scripts\sign.local.ps1.example; 原理与取舍见 docs\archive\design\code-signing.md。
 #   k=check  l=clippy  t=test  f=fmt  fmt-check  ci(=fmt+clippy+test)  hooks(=激活 git hooks)  clean
 #   gd=gen-data  r=repl
 #   av           配置 Defender 编译排除项 (自动 UAC 提权; 详见 scripts\defender-exclusions.ps1)
@@ -610,7 +610,7 @@ function Download-Dicts {
     Get-Dict "$openccBase/TWPhrases.txt"    "$opencc\TWPhrases.txt"    "台湾词汇"   | Out-Null
     Get-Dict "$openccBase/HKVariants.txt"   "$opencc\HKVariants.txt"   "香港字形"   | Out-Null
 
-    # Emoji 候选扩展 (设计见 docs\design\emoji-suggestion.md, 默认关闭)。
+    # Emoji 候选扩展 (设计见 docs\archive\design\emoji-suggestion.md, 默认关闭)。
     # ⚠️ rime-emoji 是 LGPL-3.0, 与本仓 GPL-3.0 不同。政策与 rime-stroke 一致 —— 只下载不入库;
     #    但**分发方式刻意不同**: 本表随发行版**原样**分发 (不做构建期转换), 我们分发的因此是
     #    逐字副本而非衍生作品, LGPL 的修改版义务不触发。繁->简归一与二进制化都在**用户本机**
@@ -1222,7 +1222,7 @@ function Get-Regsvr32X86 { Join-Path $env:SystemRoot "SysWOW64\regsvr32.exe" }
 # 装在 Program Files 的副本连加载都被拒 (游戏日志 "Unknown foreign dll")。判据由三方
 # 对照实测锁定 —— QQ五笔(System32+签名)可用 / 冰凌(Program Files+签名)被拒 / 小狼毫
 # (System32+未签名)被拒, 即「系统目录 AND 有签名」两个条件缺一不可。
-# 详见 docs/design/game-compat-tsf-uielement.md。布局对齐 inbox IME 与 QQ五笔。
+# 详见 docs/archive/design/game-compat-tsf-uielement.md。布局对齐 inbox IME 与 QQ五笔。
 #
 # ⚠️ 32 位差异: 本函数假定调用方是 64 位进程 (dev.ps1 走 pwsh)。32 位进程访问
 # System32 会被 WOW64 文件系统重定向静默改写到 SysWOW64 —— x64 DLL 装错地方且不报错。
@@ -2074,7 +2074,7 @@ function New-UpdateManifest ([string]$profile, [string]$setupPath) {
 
     # ARM64 包只产出 latest.json 里的 exes.arm64 片段 (latest[-dev]-arm64.json), 由发布流程并入
     # x64 的 latest.json; 顶层 exeUrl/sha256/size 始终是 x64 包, 不能被它覆盖。格式见
-    # docs/design/windows-arm64.md 的「升级元数据」一节。
+    # docs/archive/design/windows-arm64.md 的「升级元数据」一节。
     if ($isArm) {
         $jsonName = $jsonName -replace '\.json$', '-arm64.json'
         $manifest = [ordered]@{
@@ -2600,7 +2600,7 @@ function Show-Menu {
     Write-Host "    sign  开关(位置无关), 与构建/打包连用:  sign 1 / sign 8 / sign 9s"
     Write-Host "    sign-status  会话体检 (证书在不在 / 几时到期)   verify-sign  验签 dist\"
     Write-Host "      不写 sign 则一次配额也不消耗; 已签过的文件会跳过, 不重复扣次数" -ForegroundColor DarkGray
-    Write-Host "      配置模板 scripts\sign.local.ps1.example; 取舍见 docs\design\code-signing.md" -ForegroundColor DarkGray
+    Write-Host "      配置模板 scripts\sign.local.ps1.example; 取舍见 docs\archive\design\code-signing.md" -ForegroundColor DarkGray
     Write-Host "`n  代码质量:" -ForegroundColor Yellow
     Write-Host "    k=check  l=clippy  t=test  f=fmt  ci=fmt+clippy+test"
     Write-Host "`n  数据 / 实测:" -ForegroundColor Yellow

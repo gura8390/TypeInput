@@ -245,7 +245,7 @@ mod imp {
         /// 把配置里声明的家族名解析成这个自定义字体集里真实存在的家族名。
         ///
         /// 不能直接用声明值：`SetFontFamilyName` 在集里匹配不上时不报错、静默回落，词库字体
-        /// 整个不生效（见 docs/architecture/ui-platform-notes.md 的「DirectWrite 文字渲染」）。
+        /// 整个不生效（见 docs/archive/architecture/ui-platform-notes.md 的「DirectWrite 文字渲染」）。
         /// 找不到时退回集里第一个家族（方案自带字体通常只含一个家族），同时 warn 暴露配置错误。
         fn resolve_family_in(collection: &IDWriteFontCollection1, declared: &str) -> String {
             unsafe {
@@ -547,7 +547,7 @@ mod imp {
         /// 取（或构建）本方案的自定义字体回退对象。方案不需要回退时返回 `None`（走系统默认回退）。
         ///
         /// `AddMapping` 语义：base font 先被问，target 列表是 base 缺字时的接续（见
-        /// docs/design/mongolian-vertical-candidates.md 的「已否决 / 已踩过」）；改这段前先跑
+        /// docs/archive/design/mongolian-vertical-candidates.md 的「已否决 / 已踩过」）；改这段前先跑
         /// `fallback_chain_is_applied`、`default_chain_fallback_does_not_swallow_a_script_assignment`、
         /// `leaf_family_survives_a_non_empty_default_chain`、`fallback_chain_picks_the_chain_of_its_own_base`。
         /// target 列表含链首自己是刻意的冗余，让整条链写在一处。
@@ -2325,7 +2325,7 @@ mod alpha_text_tests {
     }
 }
 
-// 分段着色的像素级验证（见 docs/design/text-span-colors.md）：需要真实 DirectWrite，gate 到 Windows。
+// 分段着色的像素级验证（见 docs/archive/design/text-span-colors.md）：需要真实 DirectWrite，gate 到 Windows。
 // 可在 Linux 上经 `cargo xwin test` + wine 跑，须 `--test-threads=1`（并发建 COM 工厂会让 wine 崩）。
 #[cfg(all(test, windows))]
 mod span_color_tests {

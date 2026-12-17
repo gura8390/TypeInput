@@ -85,9 +85,9 @@ WindInput/              产品仓根
 
 ### 阶段 A — 重设计基线（设计先行，read-only）
 对核心链逐子系统产出一份"设计差分"：**Go 设计要点 / Go 坏设计（不照搬）/ Rust 现状 / Rust 目标边界**。
-参考 Go 仓库 `wind_input/docs/design/`（含归档设计稿）。
+参考 Go 仓库 `wind_input/docs/archive/design/`（含归档设计稿）。
 - 优先子系统：**engine、dict、store**（候选质量短板集中处），其次 coordinator、schema/config。
-- 产出：每子系统一份 redesign spec（落 `docs/redesign/<模块>.md`），用户逐份确认后再进入补实现。
+- 产出：每子系统一份 redesign spec（落 `docs/archive/redesign/<模块>.md`），用户逐份确认后再进入补实现。
 - **已完成（2026-06-16）**：engine / dict / store / coordinator / config-schema 五份差分，证据化（Go 侧 agent 提取 + grep 抽验 file:line）。
   关键交叉结论：① **词频已完全重构**（见 redesign/frequency.md）：词频与权重解耦，只存 {count,last_used}，作排序独立维度（码表 used-first 可选模式 / 拼音衰减分），不再加到 weight；engine 打分器只出基础质量分；
   ② dict 分层 CompositeDict 脚手架存在但未接线，决策接通；③ store redb 未落地，决策统一后端；
@@ -105,7 +105,7 @@ WindInput/              产品仓根
 
 ### 阶段 C — 交互与配置完善（🚧 进行中）
 - ✅ 按键管线统一（key-pipeline S1–S4：单点决策/符号流水线/URL/特殊模式/全码策略/激活融合）。
-- ✅ **模式/方案统一**（M1–M5，见 `redesign/mode-scheme-unify.md`）：schema 用户目录覆盖、
+- ✅ **模式/方案统一**（M1–M5，见 `archive/redesign/mode-scheme-unify.md`）：schema 用户目录覆盖、
   特殊模式拉平为真方案、临时英文挂英文词库、overlay 引擎来源单一映射、临时 mix 复合引擎；
   临拼/特殊/临英/mix 候选均统一经方案注册表 `convert_with` 查询。
 - ⬜ **S5 按钮自定义**（工具栏/候选操作键映射）。
@@ -124,4 +124,4 @@ rpc（空桩，**用户已明确延后**）、backup、clipboard、systemfont、
 
 ## 下一步（2026-06-17）
 阶段 A/B 已完成，按键管线 S0–S4 已落。下一阶段为**模式/方案统一**（阶段 C 核心）：
-先出设计差分 `docs/redesign/mode-scheme-unify.md`，用户评审通过后再动手；之后接 S5 按钮自定义 / cmdbar / foreground。
+先出设计差分 `docs/archive/redesign/mode-scheme-unify.md`，用户评审通过后再动手；之后接 S5 按钮自定义 / cmdbar / foreground。

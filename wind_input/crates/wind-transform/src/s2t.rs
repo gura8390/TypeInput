@@ -118,7 +118,7 @@ impl Dict {
 
     /// 用本表单独做一遍最长前缀替换，不走 [`Converter`] 的转换链。给不属于任何转换链、
     /// 也不该受 s2t variant 配置影响的场合用（如 emoji 扩展表的繁→简键归一，见
-    /// `docs/design/emoji-suggestion.md` §3.1）。语义与链中的一步相同（同一个 `apply_step`）。
+    /// `docs/archive/design/emoji-suggestion.md` §3.1）。语义与链中的一步相同（同一个 `apply_step`）。
     pub fn convert_once(&self, s: &str) -> String {
         if s.is_empty() {
             return String::new();

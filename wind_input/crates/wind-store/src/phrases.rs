@@ -19,7 +19,7 @@ pub struct SystemPhrase {
     pub weight: i32,
     pub position: i32,
     /// 分类（`""` = 未分类）。供方案级 `[phrases] categories` 过滤，见
-    /// `docs/design/schema-scoped-behavior.md` §6。
+    /// `docs/archive/design/schema-scoped-behavior.md` §6。
     pub category: String,
     /// 默认启用（TOML `enabled`，缺省开）。用户的开关写在修改行里，优先于它。
     pub enabled: bool,

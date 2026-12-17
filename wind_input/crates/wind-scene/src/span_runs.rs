@@ -1,4 +1,4 @@
-//! 带样式文字 → 绘制用的颜色区间（设计 `docs/design/text-span-colors.md` §6.4）。
+//! 带样式文字 → 绘制用的颜色区间（设计 `docs/archive/design/text-span-colors.md` §6.4）。
 //!
 //! 候选窗注释、自绘气泡、macOS 气泡三处共用：求色一律走 `wind_theme::span_color`。
 

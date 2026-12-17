@@ -137,7 +137,7 @@ fn single_char_codes_are_persisted_then_reused_without_rewriting() {
 }
 
 /// 重建 vs 复用的基准（`--ignored --nocapture` 手动跑，不进 CI）。收益的构成见
-/// docs/design/codetable-auto-phrase.md 单字全码表一节。
+/// docs/archive/design/codetable-auto-phrase.md 单字全码表一节。
 #[test]
 #[ignore]
 fn measure_build_vs_reuse() {

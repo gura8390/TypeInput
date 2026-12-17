@@ -25,7 +25,7 @@
 #     登录成功后证书会自动进入 Windows 证书存储 —— 这就是 signtool 要的全部条件。
 #
 #     ⚠️ 会话【有时限】(本项目所用服务商是 2 小时), 过期后要重新做一次二次验证。
-#        这条限制决定了签名做不成无人值守的 CI 步骤, 详见 docs\design\code-signing.md。
+#        这条限制决定了签名做不成无人值守的 CI 步骤, 详见 docs\archive\design\code-signing.md。
 #
 #  2. 取证书指纹 (会话开启状态下跑):
 #       Get-ChildItem Cert:\CurrentUser\My | Where-Object { $_.HasPrivateKey } |
@@ -106,6 +106,6 @@ $WIND_SIGN_THUMBPRINT = "0000000000000000000000000000000000000000"
 #  ⚠️ 卸载器 uninstall.exe 【会签】, 但签名窗口只有一格: pack.ps1 -PrepOnly 之后、
 #     -SkipPrep 之前。早了签的是随后会被 prep 改写的裸 stub, 晚了它已进压缩块。
 #     (它一度签不了 —— 品牌清单原本在安装期追加到自身尾部, 而任何尾部追加都会让
-#     Authenticode 失效; 解法是把 overlay 前移到打包期。见 docs\design\code-signing.md 4.2。)
+#     Authenticode 失效; 解法是把 overlay 前移到打包期。见 docs\archive\design\code-signing.md 4.2。)
 #
 #  ⚠️ 打包类实际消耗 8 次而非 7 次: 6 个 PE + uninstall.exe + Setup 外壳。

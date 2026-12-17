@@ -2,7 +2,7 @@
 //!
 //! coordinator 的子模块（非平级）：首显族重度读写父模块私有字段
 //!（pending_first_show / candidate_shown / caret_cache_verified 等），做成子模块才不必放开可见性。
-//! 宿主行为背景见 `docs/architecture/caret-position-host-compat-notes.md`。
+//! 宿主行为背景见 `docs/archive/architecture/caret-position-host-compat-notes.md`。
 
 use super::*;
 
@@ -70,7 +70,7 @@ impl Coordinator {
     pub(crate) fn reset_first_show(&self) {
         // 这里刻意不清 `caret_cache_verified`：上屏后缓存虽陈旧，但清掉会让下一组合走长兜底，
         // 而长按时组合寿命短于兜底超时，兜底被本函数反复作废、候选窗永远停在原地。接受上屏后
-        // 一次性的小幅抖动。见 docs/architecture/caret-position-host-compat-notes.md 的「已否定的方向」。
+        // 一次性的小幅抖动。见 docs/archive/architecture/caret-position-host-compat-notes.md 的「已否定的方向」。
         self.first_show_was_provisional
             .store(false, std::sync::atomic::Ordering::Relaxed);
         self.first_show_extended
@@ -223,7 +223,7 @@ impl Coordinator {
     /// 它同时是「能否拿组合前的空闲上报抢跑首显」的判据：probe 可信的宿主应等 probe（它是本次
     /// 组合现测的，空闲上报可能滞后一拍）；不可信的宿主空闲上报是唯一可信来源，抢跑无损失。
     /// 判据是结构性的（按宿主），不是逐帧的位置启发式，见
-    /// docs/architecture/caret-position-host-compat-notes.md 的「已否定的方向」。
+    /// docs/archive/architecture/caret-position-host-compat-notes.md 的「已否定的方向」。
     pub(super) fn probe_is_untrusted(&self) -> bool {
         self.active_compat
             .lock()

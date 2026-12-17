@@ -1204,7 +1204,7 @@ impl ReverseLookup {
     /// 已无生产消费点，勿在新代码中使用：造词/加词取码统一走
     /// `wind_engine::EngineManager::encode_word`。本函数仅作五笔 86 规则的参考实现，码源是
     /// 拆字表（与实际词库脱节、未配拆字表的方案恒空）、规则写死、缺码静默跳过。
-    /// 见 `docs/design/codetable-auto-phrase.md` §2「码源统一」。
+    /// 见 `docs/archive/design/codetable-auto-phrase.md` §2「码源统一」。
     pub fn wubi_word_code(&self, text: &str) -> String {
         let chars: Vec<char> = text.chars().collect();
         let firstn = |c: char, n: usize| -> String {

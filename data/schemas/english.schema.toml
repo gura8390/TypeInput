@@ -10,7 +10,7 @@ description = "英文输入（词库补全）；也供临时英文与融合英�
 type = "english"
 
 # 不加载短语：短语码常与英文词相撞（date、tel），会在打英文时跳出中文。
-# 可改为只加载某几类，如 categories = ["工作"]，见 docs/design/schema-scoped-behavior.md §6。
+# 可改为只加载某几类，如 categories = ["工作"]，见 docs/archive/design/schema-scoped-behavior.md §6。
 [phrases]
 enabled = false
 

@@ -159,11 +159,11 @@ fn keep_all_loaded_l1_matches_l2() {
     assert_eq!(l2, l1);
 }
 
-/// L1↔L2 同源：词库缓存策略（默认锁定）。
+/// L1↔L2 同源：词库缓存策略（TypeInput 默认关闭强制锁定）。
 #[test]
 fn dict_cache_policy_l1_matches_l2() {
     let l1 = crate::Config::default().schema.dict_cache_policy;
-    assert_eq!(l1, "lock", "schema.dict_cache_policy 默认应为 lock");
+    assert_eq!(l1, "off", "schema.dict_cache_policy 默认应为 off");
     let l2 = data_config_toml()
         .get("schema")
         .and_then(|t| t.get("dict_cache_policy"))

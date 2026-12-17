@@ -95,7 +95,7 @@ fn keep_all_loaded_change_does_not_require_engine_reload() {
 fn dict_cache_policy_change_does_not_require_engine_reload() {
     let old = Config::default();
     let mut new = old.clone();
-    new.schema.dict_cache_policy = "off".to_string();
+    new.schema.dict_cache_policy = "lock".to_string();
     assert_ne!(old.schema.dict_cache_policy, new.schema.dict_cache_policy);
     assert!(!engine_reload_needed(
         &old,

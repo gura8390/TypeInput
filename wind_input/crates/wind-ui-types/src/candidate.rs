@@ -27,7 +27,7 @@ pub struct CandidateItem {
     pub no_index: bool,
 }
 
-/// 候选展开态（多行网格）的版式，见 `docs/design/candidate-grid-expand.md`。
+/// 候选展开态（多行网格）的版式，见 `docs/archive/design/candidate-grid-expand.md`。
 ///
 /// 网格的**一行就是原来的一页**：`candidates` 是可见区内逐行平铺的候选，第 `r` 行第 `c` 列
 /// 在 `r * cols + c`。`selected` / `hover` 与命中矩形的 tag 都是这个平铺数组的下标，
@@ -122,7 +122,7 @@ pub const GRID_TAB_TAG_BASE: i32 = 1000;
 /// 段结构一路保留到 UI，右键才有东西可命中（按段 / 按行复制、上屏）：渲染端按
 /// [`Self::to_plain_text`] 画出整块文本，右键时用 [`Self::hit_at_line`] 把点中的那一行
 /// 换算回 `(段, 原始行)`。只下发**显示行**；原始行（复制 / 上屏的取值）留在协调器。
-/// 设计见 `docs/design/candidate-tooltip-sections.md` §6、§7。
+/// 设计见 `docs/archive/design/candidate-tooltip-sections.md` §6、§7。
 #[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
 pub struct TooltipDoc {
     pub sections: Vec<TooltipSection>,

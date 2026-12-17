@@ -466,7 +466,7 @@ impl SegGraph {
     /// `any_path` 任取最短的一条），本函数是**按约束求解**：调用方手上有一个来自图外的
     /// 约束（词条的汉字数 = 音节数），它通常能把候选路径筛到唯一；[`Self::maximum_match`]
     /// 只看 code，在等长路径间（`xi|an` / `xian`）只能猜。
-    /// 见 `docs/design/pinyin-entry-boundary-contract.md` §3.1。
+    /// 见 `docs/archive/design/pinyin-entry-boundary-contract.md` §3.1。
     ///
     /// `limit` 封顶结果数：分支爆炸只可能出现在畸形长码上（正常词条码 ≤ 12 字节、每位置
     /// 至多几条音节边）。超限即截断，调用方按「多解」处理——截断不可静默当成唯一解。

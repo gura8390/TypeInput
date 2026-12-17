@@ -720,7 +720,7 @@ impl PopupMenu {
             unsafe {
                 // 捕获前先把光标设成箭头：SetCapture 期间不再发 WM_SETCURSOR，光标会冻结在捕获瞬间
                 // 的形状（从语言栏图标唤出时可能是 explorer 的忙碌态）。
-                // 见 docs/architecture/ui-platform-notes.md 的「弹出菜单」。
+                // 见 docs/archive/architecture/ui-platform-notes.md 的「弹出菜单」。
                 if let Ok(c) = LoadCursorW(None, IDC_ARROW) {
                     SetCursor(c);
                 }
@@ -772,7 +772,7 @@ impl PopupMenu {
     /// 轮询「点在菜单外」并关闭菜单。
     ///
     /// 不能靠 `SetCapture` + `WM_LBUTTONDOWN`：服务进程不是前台进程，捕获退化成「光标在窗口
-    /// 可见区内才收得到消息」，点菜单外恰好一条都收不到（见 docs/architecture/ui-platform-notes.md
+    /// 可见区内才收得到消息」，点菜单外恰好一条都收不到（见 docs/archive/architecture/ui-platform-notes.md
     /// 的「弹出菜单」）。`GetAsyncKeyState` 直接问物理按键状态，绕开这条规则。
     ///
     /// 这次点击吞不掉（早已投递给目标窗口），只能跟着关菜单——点任务栏则任务栏响应、菜单收起。

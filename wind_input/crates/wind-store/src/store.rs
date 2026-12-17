@@ -1,6 +1,6 @@
 //! Store 核心：打开用户数据引擎、把 `data/` 下的文本绑定上、跑旧库迁移。
 //!
-//! 全部用户数据的真源在用户目录 `data/`（设计 `docs/design/user-data-storage-redesign.md`
+//! 全部用户数据的真源在用户目录 `data/`（设计 `docs/archive/design/user-data-storage-redesign.md`
 //! §2.1）。redb（`userdata.redb`）只在旧库链（P1–P4a）未迁完时打开、只读旧表；迁完后不再打开。
 
 use redb::{Database, TableDefinition};
@@ -15,12 +15,12 @@ pub const CURRENT_VERSION: u32 = 1;
 /// 作用是给超大词库一个显式上界。
 ///
 /// 读路径对本值几乎不敏感，写路径敏感（`set_cache_size` 把 10% 划给写缓存，批量导入放不下
-/// 脏页就反复外溢）。取值依据见 `docs/design/user-dict-abbrev-index.md` §7。
+/// 脏页就反复外溢）。取值依据见 `docs/archive/design/user-dict-abbrev-index.md` §7。
 pub const DEFAULT_CACHE_SIZE_BYTES: usize = 256 * 1024 * 1024;
 
 /// 空闲回收长档：连续这么久没有任何读写就丢页缓存（兜所有填缓存的路径）。
 ///
-/// 这三个时长不做成配置键（`docs/architecture/config-design-rules.md` §R1：差异可由
+/// 这三个时长不做成配置键（`docs/archive/architecture/config-design-rules.md` §R1：差异可由
 /// 程序判定就别加用户键）；`spawn_idle_cache_reclaimer*` 把它们做成参数只为测试能用毫秒跑。
 pub const RECLAIM_IDLE: std::time::Duration = std::time::Duration::from_secs(60);
 /// 空闲回收短档：有全表扫描待回收时，空闲这么久就丢（见 [`Store::mark_scan_pending`]）。
@@ -69,7 +69,7 @@ pub(crate) const TEMP_ABBREV: TableDefinition<&str, &[u8]> = TableDefinition::ne
 /// 自动造词的草稿层：key = `"{schema}\0{code}\0{text}"`，value = {created_at} 定长 8B。
 ///
 /// 滑窗切出的候选词先落这里，用户用它上屏过一次才跃迁进 [`TEMP_WORDS`]
-/// （设计见 `docs/design/auto-phrase-draft-layer.md`）。value 不存 weight：草稿恒沉底，
+/// （设计见 `docs/archive/design/auto-phrase-draft-layer.md`）。value 不存 weight：草稿恒沉底，
 /// weight 不参与比较。
 ///
 /// 刻意没有伴随的简拼索引：草稿写入量比临时词高一两个数量级，配索引会放大写入。代价是只支持
@@ -236,7 +236,7 @@ pub struct Store {
     /// 按方案的结构代次：`bump_words_gen(schema)` 同时推进全局 `words_gen` 与这里该方案的计数。
     ///
     /// 全局代次对「引用另一个方案」的索引太粗：在拼音里打字自动造词，会让五笔的用户词索引
-    /// （辅助码引用五笔时要用）也判过期、后台重扫。见 `docs/design/text-code-lookup.md` §3.2。
+    /// （辅助码引用五笔时要用）也判过期、后台重扫。见 `docs/archive/design/text-code-lookup.md` §3.2。
     words_gen_by_schema: std::sync::Mutex<std::collections::HashMap<String, u64>>,
     /// 不分方案的写入（`resume` 换了整个文件）推进的纪元；`words_generation_of` 把它并进返回值。
     words_epoch: std::sync::atomic::AtomicU64,
@@ -762,7 +762,7 @@ impl Store {
     }
 
     /// 丢掉 redb 的页缓存：一次锁内丢弃 `Database` 再重开。redb 的页缓存是只增不减的高水位
-    /// 结构，这是唯一的回收手法；背景见 `docs/design/memory-footprint.md` §6.1。
+    /// 结构，这是唯一的回收手法；背景见 `docs/archive/design/memory-footprint.md` §6.1。
     ///
     /// 不拆成 `pause()` + `resume()`：两次取锁之间的 `db = None` 窗口会让按键查询报 paused、吞字。
     ///
@@ -837,7 +837,7 @@ impl Store {
     }
 
     /// 起一条后台线程：空闲够久就把页缓存还回去。光靠批量写完就丢不够，读路径（设置页全表
-    /// 扫、打字中的召回）也在填缓存，故空闲时统一回收（见 `docs/design/memory-footprint.md` §6）。
+    /// 扫、打字中的召回）也在填缓存，故空闲时统一回收（见 `docs/archive/design/memory-footprint.md` §6）。
     ///
     /// 两档判据，都要求上次回收之后访问过（`pending`，否则没人用的输入法会每分钟白重开一次）：
     /// - 长档：连续 `idle` 没有任何 `with_db` 就丢一次，兜所有填缓存的路径。
@@ -848,7 +848,7 @@ impl Store {
     /// 空闲按 `tick` 采样，实际判定至多晚一拍；生产取值见 [`RECLAIM_IDLE`] 等常量。
     /// 线程持 `Weak`：`Store` 被丢弃后它自己退出。
     ///
-    /// 间隔不做成配置键（`docs/architecture/config-design-rules.md` §R1），参数化只为测试能用
+    /// 间隔不做成配置键（`docs/archive/architecture/config-design-rules.md` §R1），参数化只为测试能用
     /// 毫秒级的值跑完。
     pub fn spawn_idle_cache_reclaimer(
         self: &std::sync::Arc<Self>,
@@ -963,7 +963,7 @@ impl Store {
     /// [`Self::mark_scan_pending`]，否则什么都不做。
     ///
     /// 不当场回收：打字中每学一个新词都会触发一次整表重建，当场关库重开会让按键线程陪等、
-    /// 且每次从冷缓存起扫。停手满 [`SCAN_RECLAIM_IDLE`] 才还（`docs/design/memory-footprint.md` §6）。
+    /// 且每次从冷缓存起扫。停手满 [`SCAN_RECLAIM_IDLE`] 才还（`docs/archive/design/memory-footprint.md` §6）。
     pub fn mark_scan_pending_rows(&self, rows_scanned: usize) {
         if rows_scanned >= SCAN_RECLAIM_MIN_ROWS {
             self.mark_scan_pending();

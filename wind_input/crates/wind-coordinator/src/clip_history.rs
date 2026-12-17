@@ -1,4 +1,4 @@
-//! 同步来的剪贴板历史（设计 docs/design/sync-clipboard.md §6）。
+//! 同步来的剪贴板历史（设计 docs/archive/design/sync-clipboard.md §6）。
 //!
 //! 只在内存：不落盘、不写日志（正文可能是密码），`Debug` 也不打正文。同步进程已按 id 去重过一次，
 //! 这里再去重一次，是因为同步进程重启后它的去重表是空的。

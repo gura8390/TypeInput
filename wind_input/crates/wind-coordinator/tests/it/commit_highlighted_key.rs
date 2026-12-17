@@ -8,7 +8,7 @@
 //! 选中出口里，对拍住出口即覆盖到它。
 //!
 //! 每个模式都先断言确实进了该模式：触发键没生效时按键会落回同样会上屏的主输入路径，不验进入就是
-//! 假绿（见 docs/design/session-key-actions.md §10）。
+//! 假绿（见 docs/archive/design/session-key-actions.md §10）。
 //!
 //! 依赖 `build_dev/data` 真实词库；缺失时静默跳过（判据是耗时 0.00s）。
 

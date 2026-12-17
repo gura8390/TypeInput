@@ -1,6 +1,6 @@
 //! Store 桥接层：把 wind-store 的用户词 / 临时词包成 `DictLayer`，挂进 CompositeDict。
 //!
-//! 见 docs/redesign/dict.md §3。词频/shadow 不在此（词频是排序独立维度 frequency.md；
+//! 见 docs/archive/redesign/dict.md §3。词频/shadow 不在此（词频是排序独立维度 frequency.md；
 //! shadow 是 ShadowProvider，引擎排序后应用）——本文件只负责"用户词/临时词作为查询层"。
 
 use crate::Store;
@@ -185,7 +185,7 @@ impl DictLayer for StoreTempLayer {
 /// 自动造词的**草稿层**（P1 起数据在运行时引擎；本类型是 `UserDataDraftLayer` 的薄包装）。
 ///
 /// 滑窗切出的猜测词住在这里，用户真的用它上屏过一次才跃迁进临时词库
-/// （设计见 `docs/design/auto-phrase-draft-layer.md`）。
+/// （设计见 `docs/archive/design/auto-phrase-draft-layer.md`）。
 ///
 /// # 只响应精确查询 —— 这是设计的一部分，不是没实现完
 ///

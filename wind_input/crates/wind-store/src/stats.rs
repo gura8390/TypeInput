@@ -14,7 +14,7 @@
 //! 速度 = `speed_chars × 60000 / active_millis × speed_factor`，四个量都与实际字数统计分开。
 //! 整秒截断、段首口径不对称、一次上屏多字三条偏差在采集期结构性修掉，只有打错字无从观测
 //! 才交给系数；别指望系数替代前三条。旧口径的偏差分析见
-//! `docs/architecture/input-stats-speed-model.md`。
+//! `docs/archive/architecture/input-stats-speed-model.md`。
 
 use crate::store::{META, STATS_DAILY, Store};
 use chrono::{Duration, NaiveDate};

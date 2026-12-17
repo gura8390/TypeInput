@@ -16,11 +16,11 @@ fn list_reports_base_and_hides_builtin_dir() {
         .as_array()
         .unwrap()
         .iter()
-        .find(|t| t["name"] == "default")
-        .expect("列出 default");
+        .find(|t| t["name"] == "msime")
+        .expect("列出 msime");
     assert_eq!(def["builtin"], true);
     assert_eq!(def["dir"], "");
-    assert_eq!(def["base"], "_qingfeng");
+    assert_eq!(def["base"], "_base");
     // 默认不算皮肤概要（要整份解析主题，拖慢设置端启动）：键不在。
     assert!(def.get("skin").is_none() && def.get("animated").is_none());
 }
@@ -33,15 +33,15 @@ fn list_skin_flag_and_id_filter() {
         Some(&data_dir()),
     );
     let one = c
-        .web_theme_list(&json!({ "skin": true, "id": "default" }))
+        .web_theme_list(&json!({ "skin": true, "id": "msime" }))
         .unwrap();
     let arr = one.as_array().unwrap();
     assert_eq!(arr.len(), 1);
-    assert_eq!(arr[0]["name"], "default");
+    assert_eq!(arr[0]["name"], "msime");
     assert_eq!(arr[0]["skin"], false);
     assert_eq!(arr[0]["animated"], false);
     let all = c.web_theme_list(&json!({})).unwrap();
-    assert!(all.as_array().unwrap().len() > 1);
+    assert!(all.as_array().unwrap().len() >= 1);
 }
 
 #[test]

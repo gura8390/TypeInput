@@ -19,7 +19,7 @@
 //! 返回）；原始行不进要下发给 UI 的 [`TooltipDoc`]，免得每次按键都复制一份长原文。
 //!
 //! 解析在配置快照里做一次（[`CompiledTooltip::compile`]，随 `ConfigBundle` 重建），
-//! 候选循环里只渲染。设计见 `docs/design/candidate-tooltip-sections.md`。
+//! 候选循环里只渲染。设计见 `docs/archive/design/candidate-tooltip-sections.md`。
 
 use crate::comment::{Template, VarValue};
 use tracing::warn;

@@ -5,7 +5,7 @@
 //! 图标名交给 Fcitx5。**顺序由数据依赖保证**：[`Coordinator::build_status`] 在返回之前确保本状态
 //! 用得到的图标已在盘上，于是任何一帧带着新标签的状态帧到达 addon 时，文件必然已经写完。
 //!
-//! 设计与宿主行为见 `docs/design/linux-port.md` §5d。
+//! 设计与宿主行为见 `docs/archive/design/linux-port.md` §5d。
 
 use super::*;
 use wind_ui::tray_icon::{TrayIcons, Variant, user_hicolor_dir};

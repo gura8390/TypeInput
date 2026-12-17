@@ -62,7 +62,7 @@ pub fn list_paged<H: WebDataHost + ?Sized>(
         .user_store()
         .ok_or_else(|| anyhow::anyhow!("无持久化存储"))?;
     // 编码前缀须拆成扁平码并做 ü 归一，与写入侧 `normalize_add_code` 同域，否则搜 `xv`
-    // 找不到已落成 `xu` 的词（见 `docs/design/pinyin-code-domains.md`）。词条内容搜索仍用原串。
+    // 找不到已落成 `xu` 的词（见 `docs/archive/design/pinyin-code-domains.md`）。词条内容搜索仍用原串。
     let (code_prefix, _) = wind_store::wdict::split_spaced_code(query);
     let prefixes = query_code_forms(h, &schema, &code_prefix);
     let code_prefix = prefixes[0].clone();

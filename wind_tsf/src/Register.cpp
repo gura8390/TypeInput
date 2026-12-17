@@ -188,7 +188,7 @@ static BOOL _ReadCurrentDescription(const wchar_t* path, wchar_t* out, DWORD cch
 
 // 注册时应当写入的显示名。
 //
-// 用户开着「Valve 游戏兼容」时，登记名是用户选定的别名（见 docs/design/game-compat-tsf-uielement.md
+// 用户开着「Valve 游戏兼容」时，登记名是用户选定的别名（见 docs/archive/design/game-compat-tsf-uielement.md
 // §1.1），而 RegisterProfile 会无条件覆盖 Description，安装/升级时须保住它。
 //
 // 判据不能看当前 Description：安装/升级先反注册，`ITfInputProcessorProfiles::Unregister`
@@ -236,7 +236,7 @@ static const wchar_t* _ProfileNameToRegister()
 //
 // 取安装目录里的副本，不用 szModule（系统副本）：IconFile 是 WOW64 两个视角共享的字符串，
 // 而 x64/x86 的 DLL 刻意不同名，写系统副本路径会让 64 位侧取不到图标。详见
-// docs/design/game-compat-tsf-uielement.md §4.6。别改成「让两边同名」，安装版与便携版的
+// docs/archive/design/game-compat-tsf-uielement.md §4.6。别改成「让两边同名」，安装版与便携版的
 // 产物命名要可并存。取不到安装目录副本时回退 szModule，不写一个不存在的路径。
 static void _ResolveIconFile(const WCHAR* szModule, WCHAR* outPath, DWORD cchOut)
 {

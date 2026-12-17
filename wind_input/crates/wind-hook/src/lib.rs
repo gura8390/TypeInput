@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-//! wind-hook：扩展程序通道的协议与纯逻辑（设计见 `docs/design/extension-hook-channel.md`）。
+//! wind-hook：扩展程序通道的协议与纯逻辑（设计见 `docs/archive/design/extension-hook-channel.md`）。
 //!
 //! 三层进程：核心 → 扩展宿主（`wind_input_ext`）→ 扩展，全程走继承的匿名管道（子进程
 //! stdio），帧是 4 字节大端长度前缀 + JSON。本 crate 只放三方共用的东西：

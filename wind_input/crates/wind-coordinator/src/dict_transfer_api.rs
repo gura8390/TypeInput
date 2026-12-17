@@ -63,7 +63,7 @@ pub fn default_dict_sections(engine_type: &str) -> Vec<DictSection> {
 }
 
 /// [`apply_pinyin_entry_contract`] 的处置统计，逐项对应导入预览的三档
-/// （见 `docs/design/pinyin-entry-boundary-contract.md` §5）。
+/// （见 `docs/archive/design/pinyin-entry-boundary-contract.md` §5）。
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct EntryContractStats {
     /// 不合法、未入库的行数。
@@ -154,7 +154,7 @@ pub fn code_policy_for<H: WebDataHost + ?Sized>(
 }
 
 /// 拼音词条入库契约：补齐音节边界、剔除不合法行。
-/// 见 `docs/design/pinyin-entry-boundary-contract.md`。
+/// 见 `docs/archive/design/pinyin-entry-boundary-contract.md`。
 ///
 /// 非拼音方案原样放行——码表词组码没有音节语义，`boundary = 0` 是正确语义。
 ///

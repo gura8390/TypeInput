@@ -88,7 +88,7 @@ fn contains_is_exact() {
 }
 
 /// ★ 建索引是一次全表扫：预热与后台重建两条路建完都**只标记**，库空闲满短档后才回收
-/// 一次（`docs/design/memory-footprint.md` §6）。
+/// 一次（`docs/archive/design/memory-footprint.md` §6）。
 #[test]
 fn every_build_marks_and_reclaims_after_short_idle() {
     const TICK: Duration = Duration::from_millis(20);

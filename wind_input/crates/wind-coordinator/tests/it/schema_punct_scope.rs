@@ -1,5 +1,5 @@
 //! 方案级标点（`[punct]`）在方案之间来回切换时的还原语义。设计见
-//! `docs/design/schema-scoped-behavior.md` §4。
+//! `docs/archive/design/schema-scoped-behavior.md` §4。
 //!
 //! `state.chinese_punct` 既是当前值又是唯一存储，被英文方案覆盖后，切回 `Follow`（不干预）的
 //! 方案须回到不受方案影响的那个值（`punct_before_schema`），而不是保持上一个方案强加的值。

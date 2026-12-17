@@ -302,7 +302,7 @@ pub fn custom_space_cols(conv: &PunctuationConverter, punct: &PunctConfig) -> u8
 /// 该字符是否正在参与自动配对。配对栈由引擎维护，透传掉栈就断了，故命中即不能透传。
 ///
 /// 必须连开关一起判：配对表默认有值而两个开关默认关闭，只看表会把撞码最狠的 `(` `)` 等
-/// 挡在透传之外（见 docs/architecture/smart-symbol-compat-notes.md「产物不变的标点要透传」）。
+/// 挡在透传之外（见 docs/archive/architecture/smart-symbol-compat-notes.md「产物不变的标点要透传」）。
 /// per-app 开关是 AND 语义，据全局判在全局开、某 app 关时会多排除几个键，落在保守侧。
 fn is_pair_char(cfg: &InputConfig, ch: char) -> bool {
     let cn = cfg.auto_pair.chinese
@@ -322,7 +322,7 @@ fn is_pair_char(cfg: &InputConfig, ch: char) -> bool {
 
 /// 中文标点态下产物就是原样半角 ASCII、因而该让 DLL 直接透传（不吃键）的标点集合，去重升序。
 /// 吃下再原样吐回会被非 TSF-aware 宿主当虚拟键码解释，见
-/// docs/architecture/smart-symbol-compat-notes.md「产物不变的标点要透传」。
+/// docs/archive/architecture/smart-symbol-compat-notes.md「产物不变的标点要透传」。
 ///
 /// 吃键集必须 ⊆ 出字集：[`convert_punct`] 的自定义映射、中文标点表任一步会改写的字符不能透传，
 /// 智能符号与配对符也须经引擎；全半角一步由 DLL 判 `IsFullWidth()`。英文标点态另有一份，见

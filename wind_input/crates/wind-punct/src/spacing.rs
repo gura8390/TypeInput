@@ -1,4 +1,4 @@
-//! 中英 / 中数交界补空格的纯判据（设计见 `docs/design/auto-spacing-and-latin-smart-punct.md`）。
+//! 中英 / 中数交界补空格的纯判据（设计见 `docs/archive/design/auto-spacing-and-latin-smart-punct.md`）。
 //!
 //! 只回答「前一字符是 X、本笔首字符是 Y，要不要在中间补一个空格」，不碰状态、不碰配置结构：
 //! 「前一字符」从哪来（客户端输入序列 / 服务端上一笔上屏）是调用方的事。

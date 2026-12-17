@@ -1,4 +1,4 @@
-//! 联想：上屏之后按刚上屏的内容给出下一批候选。设计见 `docs/design/association.md`。
+//! 联想：上屏之后按刚上屏的内容给出下一批候选。设计见 `docs/archive/design/association.md`。
 //!
 //! 联想 = 正常输入态，只是没有输入缓冲：候选住在 `state.candidates`、`state.active` 仍是 `None`，
 //! 翻页、高亮、二三候选键、数字选词、Esc、鼠标点选天然全部适用。凡以输入码为 key 的加工
@@ -569,7 +569,7 @@ impl Coordinator {
         //
         // 这个串绝不能流进宿主 composition（宿主拿到的恒是 [`Self::assoc_composition`]）。
         // `state.preedit` 的消费者很多，今天够不着只因它们都要求非空缓冲，这不足为凭；压制态下
-        // 装空串，日后给 `UiElementPage` 补编码串字段（见 `docs/design/game-compat-tsf-uielement.md`
+        // 装空串，日后给 `UiElementPage` 补编码串字段（见 `docs/archive/design/game-compat-tsf-uielement.md`
         // §4.4）也不会把它送进游戏聊天框。
         let inline = self.preedit_in_app_effective();
         state.preedit = if inline {
@@ -757,7 +757,7 @@ impl Coordinator {
     /// 守卫：只在 keydown（守在调用点）；修饰键本身除外（否则 Shift+字母的第一下就收窗）；不在
     /// 联想态时原样返回。判联想态要取 state 锁，但不加原子镜像：真相源是候选自身。Ctrl/Alt 组合
     /// 刻意不排除。「唯一出口」不覆盖移动端；空码补全同病但刻意不管；skip 表曝光面等见
-    /// `docs/design/association.md` §3.3.1。
+    /// `docs/archive/design/association.md` §3.3.1。
     pub(crate) fn assoc_release_on_passthrough(
         &self,
         data: &KeyEventData,

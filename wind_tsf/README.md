@@ -6,7 +6,7 @@ Windows TSF (Text Services Framework) 输入法核心实现，负责与 Windows 
 > **Rust 版**（`wind_input`，原 Go 服务的继任者）；IPC 二进制协议保持兼容（见
 > `include/BinaryProtocol.h` ↔ Rust `crates/wind-ipc`）。可在本仓库 Linux 交叉编译链路里
 > 直接用 MinGW 构建，亦保留 Windows/MSVC 原生构建。迁移说明见
-> [`docs/redesign/tsf-migration.md`](../docs/redesign/tsf-migration.md)。
+> [`docs/archive/redesign/tsf-migration.md`](../docs/archive/redesign/tsf-migration.md)。
 
 ## 功能
 
@@ -61,7 +61,7 @@ make DEV_VARIANT=1       # → build_dev/wind_tsf_dev.dll（独立 CLSID/管道/
 ```
 
 构建输出：`build/wind_tsf.dll`（PE32+ x64，静态链接，无 MinGW 运行时依赖）。
-细节见 [`docs/redesign/tsf-migration.md`](../docs/redesign/tsf-migration.md)。
+细节见 [`docs/archive/redesign/tsf-migration.md`](../docs/archive/redesign/tsf-migration.md)。
 
 ### 方式二：Windows/MSVC 原生（可选，用完整 Windows SDK）
 

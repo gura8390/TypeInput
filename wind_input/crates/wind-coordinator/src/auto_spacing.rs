@@ -1,4 +1,4 @@
-//! 中英 / 中数**切换处**补空格的统一出口（设计见 `docs/design/auto-spacing-and-latin-smart-punct.md`）。
+//! 中英 / 中数**切换处**补空格的统一出口（设计见 `docs/archive/design/auto-spacing-and-latin-smart-punct.md`）。
 //!
 //! 空格是**下一笔上屏的前缀**：上屏点只管产出文本，补不补由这里按交界（上一笔末字符 →
 //! 本笔首字符）一次性决定。上屏点有几十个，散点接线必漏——同 `handle_key_event_policed`

@@ -1,7 +1,7 @@
 //! macOS 软键盘面板的冒烟验证：LaunchAgent 拉起的裸可执行文件（非 .app bundle）能否开出窗口。
 //!
 //! 这条路上的坑清一色是「返回码正常但功能不生效」，所以判据一律不取「调用没报错」。背景见
-//! `docs/design/soft-keyboard.md` 的「11.2 主线程必须跑 `[NSApp run]`」。四项判定：
+//! `docs/archive/design/soft-keyboard.md` 的「11.2 主线程必须跑 `[NSApp run]`」。四项判定：
 //!
 //! 1. 窗口在不在屏：问窗口服务器（`CGWindowListCopyWindowInfo` 里属于本进程且
 //!    `kCGWindowIsOnscreen` 为真的窗口）。不用截图：`CGWindowListCreateImage` 要「屏幕录制」授权。

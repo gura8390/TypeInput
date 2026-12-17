@@ -5,7 +5,7 @@
 //! `user_assoc`：代次过期、过期时照用旧的、后台单飞重建，绝不在按键线程上扫表。
 //!
 //! 与 `user_assoc` 的区别：收**全部长度**（单字也要）、留**全部编码**、**按方案分槽**。
-//! 设计见 `docs/design/text-code-lookup.md` §3.2。临时词第一期不收（没有使用方要）。
+//! 设计见 `docs/archive/design/text-code-lookup.md` §3.2。临时词第一期不收（没有使用方要）。
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
@@ -394,7 +394,7 @@ impl Drop for BuildingGuard {
     }
 }
 
-/// 闲置清扫（`docs/design/memory-footprint.md` §7）：丢掉 `now - used_at >= idle_ms` 的槽，
+/// 闲置清扫（`docs/archive/design/memory-footprint.md` §7）：丢掉 `now - used_at >= idle_ms` 的槽，
 /// 返回其数据方案 id。在建的槽不动——删了它重建线程白跑，单飞标记也跟着丢。
 ///
 /// 摘下的槽出锁再析构：一份可达数 MB（19 万词 7 MB），在锁里释放会挡住按键线程上的查询。

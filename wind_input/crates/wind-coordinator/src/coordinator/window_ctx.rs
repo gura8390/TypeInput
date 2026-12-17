@@ -1,5 +1,5 @@
 //! 焦点窗口上下文：`compat.toml` 规则按窗口类名 / 标题匹配的协调器侧（P2，设计见
-//! `docs/design/compat-window-match.md`「服务端判定」）。
+//! `docs/archive/design/compat-window-match.md`「服务端判定」）。
 //!
 //! 三件事都收在这里，调用点只认这几个入口：
 //! - 记账：`client_token → 最近一次 focus_gained 的窗口`（[`FocusWindow`]）。ime_activated、

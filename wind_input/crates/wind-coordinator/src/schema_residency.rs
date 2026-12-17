@@ -1,4 +1,4 @@
-//! 方案常驻策略（`schema.keep_all_loaded`，设计 `docs/design/memory-footprint.md` §5）。
+//! 方案常驻策略（`schema.keep_all_loaded`，设计 `docs/archive/design/memory-footprint.md` §5）。
 //!
 //! - `true`：启动预热全部可用方案 + 临拼目标 + 英文，常驻不淘汰。
 //! - `false`：启动只建用得着的（[`EngineManager::residency_protected`]：当前方案、临拼目标、

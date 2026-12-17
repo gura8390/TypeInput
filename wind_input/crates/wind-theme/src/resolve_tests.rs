@@ -31,8 +31,8 @@ fn langbar_text_resolves_both_taskbar_tones() {
         en_light: Some([0, 0, 0, 255]),
         en_dark: Some([255, 255, 255, 255]),
     };
-    assert_eq!(load("default", false).langbar_text, expect);
-    assert_eq!(load("default", true).langbar_text, expect);
+    assert_eq!(load("msime", false).langbar_text, expect);
+    assert_eq!(load("msime", true).langbar_text, expect);
 }
 
 /// 子主题覆盖 `_base` 的 token，未覆盖的那个仍继承 `_base`；引用链可用。
@@ -305,7 +305,7 @@ fn test_accent_bar_height_ratio_defaults_and_clamps() {
 /// 「未配→0.6」由 `..._defaults_and_clamps` 与下面的 default 用例正面覆盖。
 #[test]
 fn test_builtin_themes_get_usable_accent_ratio() {
-    for name in ["default", "msime"] {
+    for name in ["_base", "msime"] {
         let r = load(name, false).views.accent_bar_height_ratio;
         assert!(
             r > 0.0 && r <= 1.0,
@@ -313,9 +313,9 @@ fn test_builtin_themes_get_usable_accent_ratio() {
         );
     }
     assert_eq!(
-        load("default", false).views.accent_bar_height_ratio,
+        load("_base", false).views.accent_bar_height_ratio,
         DEFAULT_ACCENT_BAR_HEIGHT_RATIO,
-        "default 未配 height_ratio，应落默认值而非 0"
+        "_base 未配 height_ratio，应落默认值而非 0"
     );
 }
 
@@ -576,27 +576,6 @@ border = { color = \"#BB0000\", radius = 0, width = \"2px\" }
 }
 
 #[test]
-fn test_default_theme_resolve() {
-    let r = load("default", false);
-    // window bg = bg light = 白
-    assert_eq!(r.window_bg(), Some([255, 255, 255, 255]));
-    // v4 设计基线：序号为淡色纯数字。shape="none" → 不画圆圈（bg_color 兜底 accent 但不渲染）。
-    assert_eq!(r.views.index.bg_shape, "none");
-    assert_eq!(r.views.index.bg_color, Some([0x3b, 0x82, 0xf6, 255])); // accent 兜底(因 shape=none 不绘制)
-    assert_eq!(r.views.index.text_color, Some([0x9A, 0xA0, 0xAE, 255])); // text_hint light
-    // 选中候选文字用 accent 高亮（[text.selected].color = accent_text light）。
-    let sel = r.views.text.selected.as_ref().expect("text.selected patch");
-    assert_eq!(sel.text_color, Some([0x25, 0x63, 0xeb, 255]));
-    // 行为：default 单页不显翻页区；清风设计默认不显页码数字（保持整洁）。
-    assert!(!r.behavior.always_show_pager);
-    assert!(!r.behavior.show_page_number);
-    assert_eq!(r.behavior.font_size, 18);
-    // 暗色 bg = 深蓝灰（设计稿暗色面板基调 #121826）
-    let d = load("default", true);
-    assert_eq!(d.window_bg(), Some([0x12, 0x18, 0x26, 255]));
-}
-
-#[test]
 fn test_jidian_classic_rvnode() {
     let r = load_jidian(false);
     // window 九宫格背景图
@@ -648,8 +627,6 @@ fn test_read_meta_and_multidir_base() {
     let m = crate::theme::read_meta(&dirs, "jidian-classic").expect("jidian meta");
     assert_eq!(m.name, "极点经典(位图)");
     assert_eq!(m.order, 2);
-    let dm = crate::theme::read_meta(&[data_dir()], "default").expect("default meta");
-    assert_eq!(dm.name, "清风·蓝");
     // 多目录加载：jidian `base: _base` 跨目录解析正常（resources/views 出来）。
     let r = load_resolved_dirs(&dirs, "jidian-classic", false).expect("resolve jidian");
     assert!(
@@ -658,20 +635,12 @@ fn test_read_meta_and_multidir_base() {
     );
     assert!(r.resources.contains_key("panel"));
 
-    // 资产链：default 经 _qingfeng → _base，链中应含 _base 目录（_base 的 chevron.svg 可被继承解析）。
-    let d = load_resolved_dirs(&[data_dir()], "default", false).expect("resolve default");
+    // 资产链：msime 继承 _base，链中应含 _base 目录（_base 的 chevron.svg 可被继承解析）。
+    let d = load_resolved_dirs(&[data_dir()], "msime", false).expect("resolve msime");
     assert!(
         d.asset_dirs.iter().any(|p| p.ends_with("_base")),
-        "default 资产链应含 _base 目录"
+        "msime 资产链应含 _base 目录"
     );
-    // 清风设计把 _base 的 chevron 覆盖为空 ref（回退细小文字 ‹ › 翻页箭头）。
-    let prev = d
-        .views
-        .footer_bar
-        .prev_image
-        .as_ref()
-        .expect("footer prev_image");
-    assert_eq!(prev.reference, "", "清风主题应覆盖 chevron 为空 → 文字箭头");
 }
 
 #[test]
@@ -839,7 +808,7 @@ fn comment_above_own_values_win_and_empty_role_revokes() {
 #[test]
 fn factory_theme_roles_are_the_base_table() {
     let ids = crate::list_theme_ids(&data_dir_for_roles());
-    for must in ["_base", "_qingfeng", "default", "msime"] {
+    for must in ["_base", "msime"] {
         assert!(ids.iter().any(|i| i == must), "枚举漏了 {must}：{ids:?}");
     }
     for name in &ids {
@@ -934,7 +903,7 @@ fn factory_pinyin_hint_is_readable_and_distinct() {
     let ids = crate::list_theme_ids(&data_dir_for_roles());
     for name in ids
         .iter()
-        .filter(|n| ["_base", "_qingfeng", "default"].contains(&n.as_str()))
+        .filter(|n| ["_base", "msime"].contains(&n.as_str()))
     {
         for dark in [false, true] {
             let t = roles_theme(name, dark);

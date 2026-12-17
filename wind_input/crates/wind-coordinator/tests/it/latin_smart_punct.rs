@@ -1,6 +1,6 @@
 //! 英文后智能标点（`input.punct.smart_after_latin` / `latin_smart_list`）端到端测试。
 //!
-//! 设计见 `docs/design/auto-spacing-and-latin-smart-punct.md` §4。「英文后」的两个来源：
+//! 设计见 `docs/archive/design/auto-spacing-and-latin-smart-punct.md` §4。「英文后」的两个来源：
 //! - 顶屏：被顶出的那段文本（临英原文）的末字符；
 //! - 空缓冲直接按标点：客户端输入序列记账（`seq_char`），由 [`Host`] 模拟。
 //!

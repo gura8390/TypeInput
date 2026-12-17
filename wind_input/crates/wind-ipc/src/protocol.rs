@@ -114,7 +114,7 @@ pub const CMD_FRONT_CONTEXT: u16 = 0x0215;
 //
 // 宿主经 `BeginUIElement` 回 `pbShow=FALSE` 接管候选绘制时，输入法须经
 // `ITfCandidateListUIElement` 把候选交给宿主、不再弹自己的窗。候选在服务进程，故需要这三条：
-// DLL 报告「谁画」、DLL 拉取当页数据、宿主的操作回流。设计见 `docs/design/game-compat-tsf-uielement.md`。
+// DLL 报告「谁画」、DLL 拉取当页数据、宿主的操作回流。设计见 `docs/archive/design/game-compat-tsf-uielement.md`。
 //
 /// 上行（异步）：DLL 报告本进程的 UIElement 状态。payload = [`UiElementStatePayload`]。
 /// 服务端据此按 pid 决定要不要弹自己的候选窗。
@@ -190,7 +190,7 @@ pub const UIELEMENT_FLAG_UI_LESS_THREAD: u32 = 0x0002;
 ///
 /// 与 bit0 分开报：bit0 是宿主的声明，本位只是观测事实，「读了就是在画」并不普遍成立。
 /// core 默认不据此收窗，要收的宿主在 compat 里写 `host_drawn_candidates = true`。
-/// DLL 照常如实上报。背景见 `docs/design/game-compat-tsf-uielement.md` §1.4。
+/// DLL 照常如实上报。背景见 `docs/archive/design/game-compat-tsf-uielement.md` §1.4。
 pub const UIELEMENT_FLAG_HOST_READS: u32 = 0x0004;
 
 /// [`UiElementActionPayload::action`]：把高亮移到页内下标 `arg`（`SetSelection`；
@@ -204,7 +204,7 @@ pub const UIELEMENT_ACTION_ABORT: u32 = 3;
 pub const UIELEMENT_ACTION_SET_PAGE: u32 = 4;
 
 /// 拉取快照里最多携带的候选条数（护栏，正常远小于此：快照只带当页，理由见
-/// `docs/design/game-compat-tsf-uielement.md` §4.3）。
+/// `docs/archive/design/game-compat-tsf-uielement.md` §4.3）。
 pub const UIELEMENT_MAX_ITEMS: usize = 200;
 /// Host render: DLL 侧 Band 窗口创建失败（异步上行，payload = reason u32）。
 /// 服务端收到后记日志并让 UI 回退本地窗口。与 C++ BinaryProtocol.h:36 对齐。
@@ -509,7 +509,7 @@ pub const CONFIG_KEY_CUSTOM_EN_PUNCT: &str = "custom_en_punct";
 /// 与 `CONFIG_KEY_CUSTOM_EN_PUNCT` 共用编码格式（count(u8) + UTF-16LE 字符数组）。
 ///
 /// 方向与上一个键相反：「本该吃的，请别吃」。吃了再吐时非 TSF-aware 宿主会把字符码当虚拟键码
-/// 解释，见 `docs/architecture/smart-symbol-compat-notes.md`「产物不变的标点要透传」。
+/// 解释，见 `docs/archive/architecture/smart-symbol-compat-notes.md`「产物不变的标点要透传」。
 ///
 /// 判据须与 `wind_punct::chinese_passthrough_punct_chars` 同源；集合为空 = 不额外透传。
 /// TSF 侧还要再叠两道动态闸门（有输入会话 / 全角），那两个只有 DLL 自己知道。
@@ -821,7 +821,7 @@ pub mod caret_source {
     /// 可用于两件事：刷新坐标缓存（连续快速上屏时它可能是唯一的位置来源），以及当否决基准
     /// （probe 与它逐位相同 ⇒ 宿主还没重排，见 `wind-coordinator` 的 `last_pre_reflow_probe`）。
     /// 独立成一个 source 值，由消费端按用途区分。背景见
-    /// `docs/architecture/caret-position-host-compat-notes.md` 的 C 类。
+    /// `docs/archive/architecture/caret-position-host-compat-notes.md` 的 C 类。
     pub const PRE_REFLOW: i32 = 7;
 
     /// 宿主对本 context 报「这里没有插入点可给」：`GetTextExt` 返回高度为 0 的退化矩形，
@@ -829,7 +829,7 @@ pub mod caret_source {
     ///
     /// 要采信而不是丢弃（丢弃会跌到 [`GUI_CARET`] 的无关位置）。不属 TSF 语义域
     /// （[`is_tsf`] 为 `false`，它不是真插入点），但照常走首显与组合起点锚定。跟行不看来源、
-    /// 也会用上它，已确认无害。详见 `docs/architecture/caret-position-host-compat-notes.md`
+    /// 也会用上它，已确认无害。详见 `docs/archive/architecture/caret-position-host-compat-notes.md`
     /// 的「非 TSF 坐标来源」。
     pub const TSF_DEFAULT_POS: i32 = 8;
 
@@ -839,7 +839,7 @@ pub mod caret_source {
     ///
     /// 属 TSF 语义域（[`is_tsf`] 为 `true`）：点就是组合起点下沿。本来源的帧不带组合起点
     /// （compStart=(0,0)）：宿主写 CANDIDATEFORM 是异步的，首帧多是上次组合的旧值，带上会被
-    /// 锁成锚点、整场偏一截。详见 `docs/architecture/caret-position-host-compat-notes.md`。
+    /// 锁成锚点、整场偏一截。详见 `docs/archive/architecture/caret-position-host-compat-notes.md`。
     pub const IMM_CANDIDATE_FORM: i32 = 9;
 
     /// 是否属 TSF 语义域——即「这个坐标和组合起点出自同一个 context」。
@@ -888,7 +888,7 @@ impl CaretPayload {
     /// 整个组合 range 的包围矩形 `(left, top, right, bottom)`，v3（40 字节）载荷才有。
     ///
     /// 与 `composition_start_*` 的区别是不折叠：后者答「组合从哪开始」，本字段答「组合占了多大
-    /// 一块」，只有它能看出组合跨行了。见 `docs/architecture/caret-position-host-compat-notes.md`
+    /// 一块」，只有它能看出组合跨行了。见 `docs/archive/architecture/caret-position-host-compat-notes.md`
     /// 的「组合矩形的三种形态」。
     ///
     /// 返回 `None` 表示本帧没有组合矩形：旧 DLL / macOS 短包，或宿主 `GetTextExt` 取不到

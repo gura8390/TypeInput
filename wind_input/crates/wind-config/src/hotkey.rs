@@ -24,7 +24,7 @@ use tracing::{debug, warn};
 /// | `softkeyboard[:<id>]` | `GLOBAL` | 与中英态无关（C++ 侧有软键盘总闸 `IsSoftKeyboard()`）；带 `CHINESE_ONLY` 英文态开不出来 |
 ///
 /// 动词原样进表（只 trim，不规范化），分派端同样用 `BoundAction::parse` 认串；别拿表里的
-/// `action` 跟字面量直接比，大写写法会对不上。值域与沿革见 docs/design/schema-key-actions.md。
+/// `action` 跟字面量直接比，大写写法会对不上。值域与沿革见 docs/archive/design/schema-key-actions.md。
 pub(crate) fn hotkey_action_entry(action: &str) -> Option<(String, u32)> {
     let action = action.trim();
     let policy = hotkey_policy_for(&crate::config::BoundAction::parse(action))?;
@@ -73,7 +73,7 @@ fn hotkey_policy_for(action: &crate::config::BoundAction) -> Option<u32> {
 
 /// `keys.key_actions` 的一条条目该走哪条通路。由键的形态决定，不由动词决定。
 ///
-/// 三条通路各有各的到达条件，判据见 docs/design/schema-key-actions.md §4.1 与 §4.4：
+/// 三条通路各有各的到达条件，判据见 docs/archive/design/schema-key-actions.md §4.1 与 §4.4：
 ///
 /// | 形态 | 通路 | 为什么 |
 /// |---|---|---|
@@ -342,7 +342,7 @@ pub enum KeyDownPolicy {
     ///
     /// TSF 侧 `_RegisterCandidateHotkeys` 会在候选可见期间把这些条目 `RegisterHotKey` 成系统
     /// 热键，那才是实际生效的通路。改本策略位的产出前先读
-    /// `docs/design/key-resolver-unification.md` §2.2。
+    /// `docs/archive/design/key-resolver-unification.md` §2.2。
     Session,
     /// 仅注册转发（翻页键组 `-=`、选词键组 `;'`）：无会话时放行并继续按常规按键逻辑判定，
     /// 中文模式下它们要当标点处理。
@@ -377,7 +377,7 @@ fn key_hash(modifiers: u32, key_code: u32) -> u32 {
 /// - 其余（功能键 + 可打印符号键）→ `key_down`，带 `FORWARD_ONLY` 位。
 ///
 /// `FORWARD_ONLY` 必须保留「无会话时放行给下游」：这里收的键含可打印符号，吃掉就是丢键
-/// （见 `docs/design/key-resolver-unification.md` §8 注意点 5）。
+/// （见 `docs/archive/design/key-resolver-unification.md` §8 注意点 5）。
 pub fn compile_session_key(name: &str) -> Option<(bool, HotkeyEntry)> {
     let (vk, shift) = session_key_to_vk(name)?;
     if let Some(hash) = session_key_up_hash(vk) {

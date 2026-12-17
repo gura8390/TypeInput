@@ -4698,7 +4698,7 @@ fn test_temp_english_digits_and_punct() {
 ///
 /// 跟随由 `input.temp_english.case_follow_input`（默认开）控制，是逐位投影且单向：只覆盖用户
 /// 按了 Shift 的那几位，词库自带的大写保留（`Helen` 即证据）。详见
-/// `docs/design/schema-scoped-behavior.md` §5.7 与 `tests/english_case_follow.rs`。
+/// `docs/archive/design/schema-scoped-behavior.md` §5.7 与 `tests/english_case_follow.rs`。
 #[test]
 fn test_temp_english_case_variants_and_dict_follows_input_case() {
     if !has_schemas() {
@@ -9064,7 +9064,7 @@ fn commit_one_char(coord: &Coordinator, letter: u8) -> String {
 /// 连续单字上屏 → 造出词组，落点是草稿层。
 ///
 /// 同时钉住触发源（码表也能触发）与取码规则（造出的码查得出来）。草稿是「滑窗记下、等人用过
-/// 才转正」的猜测，见 `docs/design/auto-phrase-draft-layer.md`。
+/// 才转正」的猜测，见 `docs/archive/design/auto-phrase-draft-layer.md`。
 #[test]
 fn test_codetable_auto_phrase_learns_from_single_chars() {
     if !has_schemas() {

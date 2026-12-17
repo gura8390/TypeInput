@@ -55,7 +55,7 @@ constexpr uint16_t CMD_DIAG_SNAPSHOT         = 0x0214;
 //   STATE  (C++ -> core, async)：报告本进程「谁画」（UiElementStatePayload）。
 //   QUERY  (C++ -> core, sync) ：拉取候选快照，响应 PAGE；只在宿主接管时发。
 //   ACTION (C++ -> core, async)：宿主经 ITfCandidateListUIElementBehavior 的操作回流。
-// 设计见 docs/design/game-compat-tsf-uielement.md。
+// 设计见 docs/archive/design/game-compat-tsf-uielement.md。
 constexpr uint16_t CMD_UIELEMENT_STATE       = 0x0217;
 constexpr uint16_t CMD_UIELEMENT_QUERY       = 0x0218;
 constexpr uint16_t CMD_UIELEMENT_PAGE        = 0x0219; // core -> C++ (QUERY 的响应)
@@ -260,7 +260,7 @@ static_assert(sizeof(CaretPayload) == 20, "CaretPayload must be 20 bytes");
 // ── 坐标来源（CaretPayloadV2::source）────────────────────────────────────────
 // 同一组 x/y/h 可能来自语义不同的通道（如 Win32 光标冒充 TSF 插入点）。消费端据此决定这一帧
 // 能否当权威坐标、能否与组合起点比较。各来源的宿主背景见
-// docs/architecture/caret-position-host-compat-notes.md。
+// docs/archive/architecture/caret-position-host-compat-notes.md。
 constexpr int32_t CARET_SRC_UNKNOWN        = 0; // 旧协议 / macOS 短包，无法判定
 constexpr int32_t CARET_SRC_TSF_SELECTION  = 1; // GetTextExt(selection)，最精确
 constexpr int32_t CARET_SRC_TSF_COMPOSITION= 2; // selection 退化后降级用的组合起点，仍属 TSF 域
@@ -296,7 +296,7 @@ static_assert(sizeof(CaretPayloadV2) == 24, "CaretPayloadV2 must be 24 bytes");
 
 // Caret position payload v3 (40 bytes) = CaretPayloadV2 + 组合范围矩形
 // 矩形是宿主对整个组合 range 的 GetTextExt 结果，可信时锚点取 (left, bottom)，单行与跨行同一公式；
-// 可信判据与各宿主形态见 docs/architecture/caret-position-host-compat-notes.md「二·六」节。
+// 可信判据与各宿主形态见 docs/archive/architecture/caret-position-host-compat-notes.md「二·六」节。
 // 取不到时四值全 0。服务端按长度分支，24/20/12 字节走旧路径。
 struct CaretPayloadV3
 {
@@ -825,7 +825,7 @@ constexpr const char* CONFIG_KEY_EXTENSION_KEY_OBSERVE = "extension_key_observe"
 constexpr const char* CONFIG_KEY_CUSTOM_EN_PUNCT = "custom_en_punct";
 // 中文模式下产物就是原样半角 ASCII、DLL 该直接透传的标点集合（与上一个键方向相反）。
 // 吃下再原样吐回时，CUAS 桥接的宿主会把字符码当虚拟键码解释（如 `#`→VK_END），见
-// docs/architecture/smart-symbol-compat-notes.md「产物不变的标点要透传」。
+// docs/archive/architecture/smart-symbol-compat-notes.md「产物不变的标点要透传」。
 // 判据须与 core 的 wind_punct::chinese_passthrough_punct_chars 同源。
 // 为空（默认）= 不透传。格式：count(u8) + [ch:u16(LE)]...（同上一个键）
 constexpr const char* CONFIG_KEY_CN_PASSTHROUGH_PUNCT = "cn_passthrough_punct";

@@ -7,7 +7,7 @@
 //! 的结构体源码，漏登记即红。
 //! 文案写给不懂 TSF 的用户看：说现象与后果，不说内部机制名。
 //!
-//! 设计见 `docs/design/compat-settings-ui.md`。
+//! 设计见 `docs/archive/design/compat-settings-ui.md`。
 
 use crate::app_compat::{STATUS_FALLBACK_POSITIONS, STATUS_POSITION_MODES};
 use serde::Serialize;

@@ -1,6 +1,6 @@
 //! 码表整句：把一长串码切成多个编码单元并组句。
 //!
-//! 设计文档：`docs/design/codetable-sentence-input.md`（取值依据见 §11、§12）。
+//! 设计文档：`docs/archive/design/codetable-sentence-input.md`（取值依据见 §11、§12）。
 //!
 //! 解码器完全复用 [`ViterbiDecoder`]：它收的是按结束位置分桶的字节跨度节点（[`WordNode`]），
 //! 不含拼音语义。不复用的是切分图（码表任何位置切开都合法，直接枚举 `q - p ∈ [1, max_code_length]`

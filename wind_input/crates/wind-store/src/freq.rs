@@ -1,8 +1,8 @@
 //! 用户词频（redb）—— 与权重解耦
 //!
-//! 见 docs/redesign/frequency.md：词频只记真实数据 `{count, last_used}`，不加到 weight。
+//! 见 docs/archive/redesign/frequency.md：词频只记真实数据 `{count, last_used}`，不加到 weight。
 //! 作为排序独立维度：码表用 count（used-first），拼音用衰减后的位置提升
-//! （`docs/design/freq-rerank-model.md`）。
+//! （`docs/archive/design/freq-rerank-model.md`）。
 //!
 //! redb FREQ 表，key=`"{schema}\0{code}\0{text}"`（store.md §2，统一 \0 分隔），value 定长 12B
 //! （count u32 + last_used i64）。
@@ -49,7 +49,7 @@ impl FreqProfile {
     /// 半衰期衰减因子，落在 `(0, 1]`：刚用过 ≈ 1，久未用 → 0。
     ///
     /// 从 [`Self::pinyin_score`] 中拆出，供拼音的**位置提升**模型单独取用
-    /// （`docs/design/freq-rerank-model.md`）——那边把衰减乘在**使用次数**上
+    /// （`docs/archive/design/freq-rerank-model.md`）——那边把衰减乘在**使用次数**上
     /// （「久未用 ⇒ 当初那些使用逐渐不算数」），与 `pinyin_score` 的 `log2` 打分形状无关，
     /// 但衰减这一维两者共用，故抽出以免公式落成两份。
     pub fn decay_factor(&self, rec: &FreqRecord, now: i64) -> f64 {

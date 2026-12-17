@@ -10,7 +10,7 @@
 // 扩展程序要按键事件（按键音等），而英文模式下的字母数字、无会话时的退格回车这些键 DLL
 // 直接放行给宿主，核心根本看不见。服务端有扩展订阅按键时推开 CONFIG_KEY_EXTENSION_KEY_OBSERVE，
 // DLL 就把**放行给宿主的用户按键**异步报一份（只读通知，不进按键处理）。设计见
-// docs/design/extension-hook-channel.md §8.1。
+// docs/archive/design/extension-hook-channel.md §8.1。
 //
 // 挂点是 PassthroughNoter 的出口（OnTestKeyDown / OnKeyDown 两处），「是不是用户的键进了宿主」
 // 与透传上报同一判据（WindPassthrough::IsUserKeyIntoHost）。本单元只管一件事：**去重**。

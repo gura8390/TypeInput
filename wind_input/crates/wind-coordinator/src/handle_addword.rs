@@ -1,5 +1,5 @@
 //! 造词 / 加词：选中后自动造词、命令栏 dict.add 加用户词、快捷加词面板。
-//! 快捷加词的设计与取舍见 `docs/architecture/quick-add-word-dialog-design.md`。
+//! 快捷加词的设计与取舍见 `docs/archive/architecture/quick-add-word-dialog-design.md`。
 
 use crate::coordinator::{CommittedSeg, Coordinator, LEARN_ADD_WEIGHT, State};
 use tracing::{debug, warn};
@@ -17,7 +17,7 @@ const ADD_WORD_MIN_LEN: usize = 1;
 const ADD_WORD_DEFAULT_LEN: usize = 2;
 /// 最大加词长度：默认 wubi86 `[[encoder.rules]]` 的上界（`length_in_range = [4, 10]`），
 /// 超过就取不出码，「选得出来的都加得进去」才成立。拼音本可更长、第三方码表规则可能更宽，
-/// 都是有意接受的近似。见 `docs/architecture/quick-add-word-dialog-design.md`「上限为什么是 10 字」。
+/// 都是有意接受的近似。见 `docs/archive/architecture/quick-add-word-dialog-design.md`「上限为什么是 10 字」。
 const ADD_WORD_MAX_LEN: usize = 10;
 /// 手动加词默认权重（略高于系统词库归一化中位 1000，对齐 Go addWordMaxWeight）
 const ADD_WORD_WEIGHT: i32 = 1200;
@@ -845,7 +845,7 @@ impl Coordinator {
         // 组合区由 `input.caret.add_word_via_composition` 选：true 时在这里就把占位发出去（不能指望
         // 出口补），换取 `GetTextExt` 的准确坐标，代价是选中文字会被替换；false 时完全不碰
         // composition、返回 `Consumed`，后续按键转发靠 C++ 的 `_hotkeyModeSession`。见
-        // docs/architecture/caret-position-host-compat-notes.md 的「热键直达模式的占位 composition」。
+        // docs/archive/architecture/caret-position-host-compat-notes.md 的「热键直达模式的占位 composition」。
         if self.rt().config.input.caret.add_word_via_composition {
             KeyAction::UpdateComposition {
                 text: self.composition_placeholder().to_string(),
@@ -1231,7 +1231,7 @@ impl Coordinator {
             return;
         }
         // 加词面板不走 notify_ui_update（直接发 UpdateCandidates），布局与字体要在这里单独同步，
-        // 否则加词的 candidate_layout 失效（见 docs/design/mode-candidate-layout.md）。
+        // 否则加词的 candidate_layout 失效（见 docs/archive/design/mode-candidate-layout.md）。
         self.sync_candidate_layout(state);
         self.sync_candidate_font(state);
         let candidates = self.add_word_panel_rows(state);

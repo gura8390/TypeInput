@@ -25,7 +25,7 @@ const USAGE: &str = "\
       写 HKLM，需管理员权限；改完需重启游戏才生效。
 
       --name 省略时用默认别名。名单里多数条目带空格，那时 shell 里要整体加引号。
-      可选名称的完整清单见 docs/design/game-compat-tsf-uielement.md §1.3。";
+      可选名称的完整清单见 docs/archive/design/game-compat-tsf-uielement.md §1.3。";
 
 /// 子命令入口。`args` 为 `system` 之后的参数。返回进程退出码。
 pub fn run(args: &[String]) -> i32 {

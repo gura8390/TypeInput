@@ -880,7 +880,7 @@ pub trait WebDataRpc: WebDataHost {
     /// 数据类 RPC 总分派。方法名以 `<ns>.<method>` 形式分组；未知方法返回 Err。
     ///
     /// 全表扫描的方法做完后标记「有扫描待回收」，库空闲 3 秒后回收 redb 读缓存
-    /// （`Store::mark_scan_pending`，`docs/design/memory-footprint.md` §6）；不立即回收，免得连续翻页
+    /// （`Store::mark_scan_pending`，`docs/archive/design/memory-footprint.md` §6）；不立即回收，免得连续翻页
     /// 每页都冷启动。放在唯一出口免得分支漏掉；出错也标记（扫描可能已走了一半）。
     /// 批量写（[`BULK_WRITE_METHODS`]）成功后则立即回收。
     fn web_data_rpc(&self, method: &str, params: &Value) -> anyhow::Result<Value> {
@@ -1770,7 +1770,7 @@ pub trait WebDataRpc: WebDataHost {
         Ok(json!({ "ok": true }))
     }
 
-    /// 设置页「辅助码来源」下拉的两组可选项，见 `docs/design/aux-code-schema-source.md` §6。
+    /// 设置页「辅助码来源」下拉的两组可选项，见 `docs/archive/design/aux-code-schema-source.md` §6。
     ///
     /// 码表名只读文件首行（`read_name`），缺头时退回文件名——列出来比滤掉好查。
     fn web_schema_aux_code_sources(&self, params: &Value) -> anyhow::Result<Value> {
@@ -2393,7 +2393,7 @@ pub trait WebDataRpc: WebDataHost {
             .unwrap_or(false);
         if !is_pinyin {
             // 与自动造词/快捷加词同一取码入口（码源=码表词库自身，规则=方案声明的公式），
-            // 见 docs/design/codetable-auto-phrase.md §2「码源统一」。
+            // 见 docs/archive/design/codetable-auto-phrase.md §2「码源统一」。
             return self.engine_mgr().encode_words_all(schema, &refs);
         }
         // 优先词级消歧（多音字按词典权重），引擎无果时回退逐字反查表。
@@ -3718,7 +3718,7 @@ pub trait WebDataRpc: WebDataHost {
     /// 新增用户自定义条目。返回分配到的 id，好让设置页立刻高亮/滚到那一行。
     ///
     /// 没有对应的「改默认条目模板」RPC：那条路径被刻意否决，默认条目只能停用与调序
-    /// （见 `docs/design/quick-input-format-table.md` §11.1）。
+    /// （见 `docs/archive/design/quick-input-format-table.md` §11.1）。
     fn web_quick_add(&self, params: &Value) -> anyhow::Result<Value> {
         let (kind, text) = (str_param(params, "kind")?, str_param(params, "text")?);
         let id = self.quick_format_add(kind, text)?;
@@ -4892,11 +4892,11 @@ fn followed_behavior_of(cfg: &wind_config::Config, theme_font: Option<String>) -
 ///
 /// 由内核组装：组名展开（`page_keys = ["minus_equal"]` → `minus` / `equal`）住在
 /// `KeysConfig::effective_session_actions`，设置端不另写一份。只读：反写就要决定写哪一层，
-/// 设置页据此展示并跳转到对应编辑处（`docs/design/key-resolver-unification.md` §4.3）。
+/// 设置页据此展示并跳转到对应编辑处（`docs/archive/design/key-resolver-unification.md` §4.3）。
 /// 动词给原值（`page_prev`）不翻译，翻译归 UI。
 ///
 /// 段级降级时不可信的全局层不列，并经第二个返回值说明缺了哪张表、因哪些段降级；判据见
-/// `docs/design/key-resolver-unification.md` 的「按键总览（`keysOverview`）的段级降级判据」。
+/// `docs/archive/design/key-resolver-unification.md` 的「按键总览（`keysOverview`）的段级降级判据」。
 /// 返回 `(总览, 不完整说明)`；后者无降级时为 `Value::Null`。
 fn keys_overview(schema_cfg: &Value) -> (Vec<Value>, Value) {
     let cfg = match wind_config::Config::load(wind_config::Config::data_dir().as_deref()) {
@@ -4941,7 +4941,7 @@ fn keys_overview_of(cfg: &wind_config::Config, schema_cfg: &Value) -> (Vec<Value
     // 每张表：(总览表名, 方案文件里的字段名, 全部来源路径, 全局层的值)。
     // 来源路径是并集而非同名字段（坏段按直接子键定位）：给 `KeysConfig::effective_session_actions`
     // 加折算来源时这里要一起加，漏了无任何信号。`input` 段的跨段迁移刻意不进判据，
-    // 见 docs/design/key-resolver-unification.md 的「按键总览（`keysOverview`）的段级降级判据」。
+    // 见 docs/archive/design/key-resolver-unification.md 的「按键总览（`keysOverview`）的段级降级判据」。
     for (table, field, sources, global) in [
         (
             "lead",

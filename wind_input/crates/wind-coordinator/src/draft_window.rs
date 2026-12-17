@@ -1,6 +1,6 @@
 //! 滑窗草稿：落屏文本流 + 滑窗切分。
 //!
-//! 设计见 `docs/design/auto-phrase-draft-layer.md`。本模块只做决策、不做 IO：吐出「待写入
+//! 设计见 `docs/archive/design/auto-phrase-draft-layer.md`。本模块只做决策、不做 IO：吐出「待写入
 //! 草稿层的词」，取码/查重/落库由协调器完成，打断语义因此可全部单测覆盖。
 //!
 //! 与 `auto_phrase` 的根本差别是缓冲对象：`AutoPhraseBuf` 缓冲连续单字、多字词上屏即终止，

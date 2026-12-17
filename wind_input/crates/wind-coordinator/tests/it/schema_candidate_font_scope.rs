@@ -1,6 +1,6 @@
 //! 方案级候选字体（`[candidate] font_family`）的**归属判据**。
 //!
-//! 设计见 `docs/design/mongolian-vertical-candidates.md`。
+//! 设计见 `docs/archive/design/mongolian-vertical-candidates.md`。
 //!
 //! # ★★ 这组测试真正要钉住的只有一件事：归属取「数据方案」而不是「活跃方案」
 //!
@@ -9,7 +9,7 @@
 //! 与 `[phrases]`、`[punct] custom_mappings` 同源）。
 //!
 //! **看见同一个段就统一判据是错的**——`[punct]` 的 `mode` 与 `custom_mappings` 已经
-//! 踩过一模一样的形状（见 `docs/design/schema-scoped-behavior.md`）。取错的表现是：
+//! 踩过一模一样的形状（见 `docs/archive/design/schema-scoped-behavior.md`）。取错的表现是：
 //! 临时英文期间候选归 `english` 桶、字体却还跟着五笔走，而两边看各自都「对」。
 //!
 //! ⇒ 只测「五笔方案下拿到五笔的字体」是不够的：那条在两种判据下都通过。

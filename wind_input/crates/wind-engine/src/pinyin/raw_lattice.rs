@@ -1,4 +1,4 @@
-//! 双拼击键坐标整句图（设计见 `docs/design/aux-code-continuous.md` §5.1）。
+//! 双拼击键坐标整句图（设计见 `docs/archive/design/aux-code-continuous.md` §5.1）。
 //!
 //! 与 [`LatticeBuilder::build`] 等的区别只在坐标：节点 `start/end` 是**击键偏移**，边是
 //! [`ShuangpinConverter::pair_edges`](super::shuangpin::ShuangpinConverter::pair_edges) 的键对；

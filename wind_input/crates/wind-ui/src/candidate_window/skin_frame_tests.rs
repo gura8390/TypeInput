@@ -1001,11 +1001,23 @@ fn host_reported_decor_click_checks_index_and_hit() {
         w.set_theme(theme);
     }
     w.show();
-    w.skin_decor_click(0);
+    // 按 z 排序后下标可能变化，按实际几何找穿透装饰的 index，避免把序号当稳定身份。
+    let pass_index = {
+        let g = w.scene.skin_geom.as_ref().expect("skin geom");
+        let d = g
+            .host_decor()
+            .into_iter()
+            .find(|d| d.hit == DecorHit::Pass)
+            .expect("测试应有一块穿透装饰");
+        d.index
+    };
     pump(&mut w);
-    assert_eq!(
-        decor_px(&w),
-        PX_RED,
+    let _ = w.take_anim_due();
+    w.skin_decor_click(pass_index);
+    // 穿透装饰在独立层绘制，不能从窗口缓冲取样；若点击被误当成状态切换，
+    // skin_event 会置 anim_due，这里用它判断状态机是否被驱动。
+    assert!(
+        !w.take_anim_due(),
         "穿透装饰不接点击（有别的可点装饰也一样）"
     );
 }

@@ -1,6 +1,6 @@
 //! 本进程的私有内存（诊断 RPC `system.memoryStats` 用）。
 //!
-//! 口径取「不含 mmap 文件页」的那个数，与靶机实测同口径（`docs/design/memory-footprint.md`）：
+//! 口径取「不含 mmap 文件页」的那个数，与靶机实测同口径（`docs/archive/design/memory-footprint.md`）：
 //!
 //! | 平台 | 取值 | `kind` |
 //! |---|---|---|

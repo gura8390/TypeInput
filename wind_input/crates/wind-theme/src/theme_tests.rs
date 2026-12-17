@@ -529,7 +529,7 @@ fn text_loading_matches_directory_loading_for_builtins() {
     let dirs = vec![root.clone()];
     let read = |id: &str| Ok(std::fs::read_to_string(root.join(id).join(THEME_FILE))?);
     let ids = list_theme_ids(&root);
-    assert!(ids.iter().any(|i| i == "default"), "{ids:?}");
+    assert!(ids.iter().any(|i| i == "msime"), "{ids:?}");
     for id in ids {
         let from_dir = load_merged_dirs(&dirs, &id, 0).unwrap();
         let text = read(&id).unwrap();

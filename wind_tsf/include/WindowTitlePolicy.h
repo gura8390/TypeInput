@@ -1,4 +1,4 @@
-// 焦点顶层窗口**标题**的采集判据（compat.toml 的 `title` 条件，设计稿 docs/design/compat-window-match.md
+// 焦点顶层窗口**标题**的采集判据（compat.toml 的 `title` 条件，设计稿 docs/archive/design/compat-window-match.md
 // 「标题上报」）。
 //
 // 标题是用户数据（网页标题、文件名、聊天对象）：

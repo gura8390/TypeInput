@@ -413,15 +413,7 @@ fn factory(name: &str, dark: bool) -> Resolved {
     crate::load_resolved(&dir, name, dark).unwrap_or_else(|e| panic!("{name}: {e}"))
 }
 
-const FACTORY: &[&str] = &[
-    "_base",
-    "_qingfeng",
-    "default",
-    "amber",
-    "jade",
-    "violet",
-    "msime",
-];
+const FACTORY: &[&str] = &["_base", "msime"];
 
 /// 契约表：名字 → `_base` 的（亮, 暗）值。表即断言。
 const CONTRACT: &[(&str, &str, &str)] = &[
@@ -563,17 +555,10 @@ fn base_contract_values() {
     }
 }
 
-/// 清风系各自覆盖 tooltip_accent（本主题 accent_text 的暗档值）；msime 沿用 _base 的蓝。
+/// TypeInput 当前只有 `_base` 与其上的 `msime`，两者气泡强调色沿用基础主题蓝。
 #[test]
 fn tooltip_accent_follows_each_theme() {
-    for (name, want) in [
-        ("_qingfeng", "#60a5fa"),
-        ("default", "#60a5fa"),
-        ("amber", "#fbbf24"),
-        ("jade", "#34d399"),
-        ("violet", "#a78bfa"),
-        ("msime", "#8AB4F8"),
-    ] {
+    for (name, want) in [("_base", "#8AB4F8"), ("msime", "#8AB4F8")] {
         for dark in [false, true] {
             let t = factory(name, dark);
             assert_eq!(
@@ -585,13 +570,6 @@ fn tooltip_accent_follows_each_theme() {
                 t.palette["tooltip_accent_text"],
                 parse_hex(want).unwrap(),
                 "{name}"
-            );
-        }
-        if name != "msime" {
-            assert_eq!(
-                factory(name, true).palette["accent_text"],
-                parse_hex(want).unwrap(),
-                "{name}: tooltip_accent 应等于 accent_text 暗档"
             );
         }
     }
@@ -957,7 +935,8 @@ fn contract_expected_table_is_current() {
         }
         let want = std::fs::read_to_string(&path).expect("读 expected.json");
         assert_eq!(
-            got, want,
+            got,
+            want.replace("\r\n", "\n"),
             "{fixture}：引擎求值与检入的期望表不一致；有意改变时 WIND_THEME_BLESS=1 重录"
         );
     }
@@ -974,7 +953,8 @@ fn span_roles_expected_table_is_current() {
     }
     let want = std::fs::read_to_string(&path).expect("读 expected.json");
     assert_eq!(
-        got, want,
+        got,
+        want.replace("\r\n", "\n"),
         "引擎求值与检入的期望表不一致；有意改变时 WIND_THEME_BLESS=1 重录"
     );
 }

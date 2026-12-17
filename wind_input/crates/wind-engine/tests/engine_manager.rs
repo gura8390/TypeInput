@@ -678,7 +678,7 @@ fn disabling_dict_releases_wdat_file_lock() {
     };
 
     // 判据必须走 `DeleteFileW`：`remove_file`（POSIX 删除语义）与 `rename`（`MoveFileEx`）都可能不被
-    // 映射阻止，测不出用户在资源管理器里遇到的占用（见 docs/architecture/rime-dict-loading.md）。
+    // 映射阻止，测不出用户在资源管理器里遇到的占用（见 docs/archive/architecture/rime-dict-loading.md）。
 
     // ① 被 mmap 占着，应当删不掉。
     //

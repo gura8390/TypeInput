@@ -654,7 +654,7 @@ download_dicts() {
     download_file "$HANZI_BASE/data-unicode/Unicode-CJK%20%E3%80%87.txt" \
         "$aux_code/charset/Unicode-CJK 〇.txt" "字集: 〇"
 
-    # Emoji 候选扩展（设计见 docs/design/emoji-suggestion.md，默认关闭）。
+    # Emoji 候选扩展（设计见 docs/archive/design/emoji-suggestion.md，默认关闭）。
     # ⚠️ rime-emoji 是 LGPL-3.0，与本仓 GPL-3.0 不同。政策与 rime-stroke 一致 —— 只下载不入库；
     #    但**分发方式刻意不同**：本表随发行版**原样**分发（不做构建期转换），我们分发的因此是
     #    逐字副本而非衍生作品，LGPL 的修改版义务不触发。繁→简归一与二进制化都在**用户本机**

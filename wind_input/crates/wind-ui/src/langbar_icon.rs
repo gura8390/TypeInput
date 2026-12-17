@@ -1,7 +1,7 @@
 //! 语言栏图标离屏渲染（Windows TSF 输入指示器那个 16×16 图标）
 //!
 //! 服务端把当前状态渲染成多档位图写进共享内存，`wind_tsf.dll` 的 `GetIcon` 直接取用。
-//! 设计与取舍见 `docs/design/langbar-icon-shared-render.md`。
+//! 设计与取舍见 `docs/archive/design/langbar-icon-shared-render.md`。
 //!
 //! [`crate::text::dwrite`] 后端假设目标缓冲区是已含背景的预乘 alpha，在全透明缓冲上画字会得到全透明，
 //! 故分层：黑底画白字取亮度当主字蒙版，角标另行几何绘制，各自着色后合成（也因此主字与角标可各自取色）。

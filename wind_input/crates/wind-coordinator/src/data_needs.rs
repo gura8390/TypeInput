@@ -1,4 +1,4 @@
-//! 「按用到加载」的需求汇总 [`DataNeeds`]（设计 `docs/design/memory-footprint.md` §4.1）。
+//! 「按用到加载」的需求汇总 [`DataNeeds`]（设计 `docs/archive/design/memory-footprint.md` §4.1）。
 //!
 //! 一批结构（反查索引预热、用户层编码索引、拆字表、简繁表）此前**不看功能是否在用**就加载、
 //! 加载后永不释放。本模块回答「当前配置下哪些数据有消费者」，各加载点只问它，不各自判。

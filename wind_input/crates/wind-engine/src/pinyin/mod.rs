@@ -114,7 +114,7 @@ impl Drop for ConvertStageTimer {
 /// 「没有词也强制组句」不靠 weight，靠协调器比较链首键 `consumed_length`；若它不再是首键，
 /// 须重新评估本公式。已知偏差：`/n` 会摊薄模糊音罚与 `AMBIGUOUS_PENALTY`（与
 /// [`fuzzy_penalized`] 的 `0.5^k` 不一致），已评估不修。依据与重新考虑的触发条件见
-/// `docs/design/sentence-weight-same-axis.md` §4.3、§7.5。
+/// `docs/archive/design/sentence-weight-same-axis.md` §4.3、§7.5。
 fn sentence_weight(log_prob: f64, word_count: usize) -> i32 {
     let n = word_count.max(1) as f64;
     let geometric_mean = log_prob / n + lattice::DICT_TOTAL.ln();
@@ -347,7 +347,7 @@ const BARE_INITIAL_SINGLE_CHAR_BOOST: i32 = 10_000_000;
 ///
 /// 距离 1 = 补完手头正在输入的这个音节，置信度天然高；距离 ≥ 2 是在预测尚未输入的内容，
 /// 必须过 [`COMPLETION_FAR_WEIGHT_FLOOR`]。取 2 会让冷僻长词豁免门槛登顶，首选长度逐键跳动；
-/// 依据见 docs/architecture/candidate-sorting-rules.md §4.2「上浮距离收到 1」。
+/// 依据见 docs/archive/architecture/candidate-sorting-rules.md §4.2「上浮距离收到 1」。
 const COMPLETION_UNCONDITIONAL_FLOAT_SYLLABLES: u32 = 1;
 
 /// 近距离补全的上浮名额：`distance <= COMPLETION_UNCONDITIONAL_FLOAT_SYLLABLES` 的
@@ -361,7 +361,7 @@ const COMPLETION_NEAR_PROMOTE_LIMIT: usize = 8;
 /// 远距离补全的权重门槛：超出近距离的补全属于「预测用户尚未输入的内容」，
 /// 需足够高频才配上浮，否则沉回前缀补全层级（仍在候选中，只是排到精确匹配之后）。
 ///
-/// 取 100 落在合理长词与条文名类噪音之间的空隙里，依据见 docs/architecture/candidate-sorting-rules.md
+/// 取 100 落在合理长词与条文名类噪音之间的空隙里，依据见 docs/archive/architecture/candidate-sorting-rules.md
 /// §4.2「拼音常量的取值依据」。不能对近距离补全也套这道门槛：词库中位词频仅约 200，
 /// 会误沉大量高频使用但低词频的日常词。
 const COMPLETION_FAR_WEIGHT_FLOOR: i32 = 100;
@@ -378,7 +378,7 @@ const SENTENCE_YIELD_WEIGHT_FLOOR: i32 = COMPLETION_FAR_WEIGHT_FLOOR / 2;
 ///
 /// 补全侧越弱，越说明该码上的正解在词库里缺频（如 w=0 的「在吗」，补全路径给不出），此时
 /// 整句解码更可信。判据用补全侧的绝对词频，因为它是单轴的；拿整句分数比倍数会受
-/// 整句打分尺度影响。被否决的判据与 2500 的标定见 docs/architecture/candidate-sorting-rules.md §4.2
+/// 整句打分尺度影响。被否决的判据与 2500 的标定见 docs/archive/architecture/candidate-sorting-rules.md §4.2
 /// 「拼音常量的取值依据」。
 const COMPLETION_WEAK_CEILING: i32 = 2500;
 
@@ -393,7 +393,7 @@ const SENTENCE_KEEP_MAX_COMPLETED_SYLS: u32 = 1;
 ///
 /// 只有 [`Candidate::is_promoted_completion`] 这个布尔层级时，层内只比裸词频，多补 1 个与
 /// 多补 3 个音节同等对待，冷僻长补全会压过短词与单字。0.5 对齐 librime `kCompletionPenalty`
-/// 与 libime `overLengthCost`（见 docs/architecture/candidate-sorting-rules.md §4.2「补全折扣」）。
+/// 与 libime `overLengthCost`（见 docs/archive/architecture/candidate-sorting-rules.md §4.2「补全折扣」）。
 ///
 /// 本折扣不替代上浮层级：删掉层级会让 `meiy`→「没有」重新被数百个单字淹掉。
 const COMPLETION_WEIGHT_DISCOUNT: f64 = 0.5;
@@ -464,7 +464,7 @@ fn abbrev_index_limit(key: &str) -> usize {
 ///
 /// 混合整句的简拼段歧义极大，靠 unigram 常常选错；没有闸门时错误整句会占据首选。
 /// -8.0 是零代价点：整句命中与不设闸门相同，只挡掉最离谱的那批；正误分布在 -5 ~ -6.5
-/// 大幅重叠，收紧会砍掉大量正确整句。依据见 docs/architecture/candidate-sorting-rules.md §4.2
+/// 大幅重叠，收紧会砍掉大量正确整句。依据见 docs/archive/architecture/candidate-sorting-rules.md §4.2
 /// 「拼音常量的取值依据」；改本值须重跑 `pinyin_eval` D 类受控对比。
 const MIXED_SENTENCE_MIN_LOGP_PER_CHAR: f64 = -8.0;
 
@@ -490,7 +490,7 @@ pub struct AbbrevFallbackConfig {
     /// 与 `bzd`→「不知道」），再往下只会引入越来越短、越来越不相关的解释。
     ///
     /// 整串无命中时放宽它已被评测否决：短切点的高频词会占据首选，把长切点的正确候选挤出前排
-    /// （依据见 docs/architecture/candidate-sorting-rules.md §4.2「拼音常量的取值依据」）。改它先重跑 pinyin_eval。
+    /// （依据见 docs/archive/architecture/candidate-sorting-rules.md §4.2「拼音常量的取值依据」）。改它先重跑 pinyin_eval。
     pub cuts: usize,
     /// 切点长度 ≥ 3 个字母（三字词组及以上）时，单切点、**单个来源层**的产出上限。
     ///
@@ -3288,7 +3288,7 @@ impl PinyinEngine {
         // 2c. 残码补全整句解码：尾部残码作为「待定音节」入图，由 LM 选出最优单字
         //     （`buzhidaok` → 「不知道看」）。必须另起一条路径：step 2 的图建在 `completed` 上，
         //     残码末端没有槽位。两条路径的产出都保留（不同 `consumed_length` 层），分步上屏依赖
-        //     这一点，改成「用残码整句替换 step 2 结果」会破坏它。见 docs/architecture/candidate-sorting-rules.md §4.2。
+        //     这一点，改成「用残码整句替换 step 2 结果」会破坏它。见 docs/archive/architecture/candidate-sorting-rules.md §4.2。
         //
         //     双拼不跳过（旧图在转换后的全拼上重切、再回映射；开关打开时走击键图）；分隔符跳过
         //     （`completed` 与 `query` 字节位不同源）。混输的码长内跳过（`allow_partial_final`，
@@ -3556,7 +3556,7 @@ impl PinyinEngine {
                             // 标 is_abbrev：与整串简拼词同层、按权重竞争。不标就落在全拼层、整层压过
                             // 所有简拼候选（`zhge` 的「之后个」压过「这个」）。前缀回退候选带
                             // `is_partial`，同层内排在完整匹配之后，不会压住它。依据见
-                            // docs/architecture/candidate-sorting-rules.md §4.2「拼音常量的取值依据」与
+                            // docs/archive/architecture/candidate-sorting-rules.md §4.2「拼音常量的取值依据」与
                             // `tests/pinyin_mixed_sentence_layer.rs`。
                             is_abbrev: true,
                             // 简拼节点带完整规范码（回查词条的全拼 + 规范边界），故混合简拼整句的
@@ -3625,7 +3625,7 @@ impl PinyinEngine {
         let started_syllables = completed_syls + u32::from(trailing_partial);
         // 补全条数跟随调用方请求量，并 clamp 到 [30, MAX_COMPLETION_CANDIDATES]，让单字母输入
         // 也能持续翻页。词库层分支限界下取数成本随条数增长（见
-        // docs/design/prefix-topk-branch-and-bound.md），过滤不参与剪枝，合格条目凑不满时会
+        // docs/archive/design/prefix-topk-branch-and-bound.md），过滤不参与剪枝，合格条目凑不满时会
         // 退化成整棵子树遍历，靠码长上限剪枝与 `prefix_completion_is_exact_only` 兜住。
         //
         // 上限不能去掉：`push_unique` 线性查重，整体 O(n²)。治本要换哈希索引，但整句走
@@ -3812,7 +3812,7 @@ impl PinyinEngine {
         }
 
         // 5b. 混合简拼：同一串里混用声母与完整音节（`nhao` = n + hao、`nih` = ni + h）。
-        //     设计文档 `docs/design/pinyin-mixed-abbrev.md`；模式表示见 `mixed_abbrev`。
+        //     设计文档 `docs/archive/design/pinyin-mixed-abbrev.md`；模式表示见 `mixed_abbrev`。
         //
         //     召回复用 step5 的索引：模式的声母投影键就是纯简拼串（`nhao` → `nh`）；混合信息
         //     留在模式里做后置校验（按 boundary 把全拼码切回音节序列逐段比对）。整串已被音节
@@ -4245,7 +4245,7 @@ impl PinyinEngine {
         //     残码丢掉了（`nihaom` 的「你好」），应让位给「你好吗」。判据复刻 librime
         //     `has_exact_match_phrase` 的语义：补全词音节数 == 已完成音节数 + 1（残码补成一个音节
         //     后恰好用完），自带过滤（`beijingdaxuex` 的冷僻长词不触发）。详见
-        //     docs/architecture/candidate-sorting-rules.md §4.2「整句让位于用完残码的补全」。
+        //     docs/archive/architecture/candidate-sorting-rules.md §4.2「整句让位于用完残码的补全」。
         //
         //     手法同 6.5：降到该批补全的 `max - 1`，只往下压、不把 6.5 已让的位抬回来。残码补全经
         //     上浮与整句同层，降 weight 才能换位。`boundary == 0` 的候选永不满足判据（保守不触发）。

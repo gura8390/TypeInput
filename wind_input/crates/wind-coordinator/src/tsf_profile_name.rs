@@ -2,7 +2,7 @@
 //!
 //! Dota 2 的 `imemanager.dll` 按 TSF Profile Description 全等匹配一张硬编码的输入法白名单，
 //! 未命中就取不到候选。这是游戏侧写死的，只能改名绕过；证据与证伪过的方向见
-//! `docs/design/game-compat-tsf-uielement.md` §1.1。
+//! `docs/archive/design/game-compat-tsf-uielement.md` §1.1。
 //!
 //! 写的是 HKLM，须管理员权限（否则 `ERROR_ACCESS_DENIED`）；设置程序负责用 `runas` 拉起
 //! `wind_input system dota2-compat on|off`。名字由调用方显式传入、本模块不读配置：提权到

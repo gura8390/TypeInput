@@ -1,5 +1,5 @@
 //! 码表通配输入（万能键）的按键裁决与冲突体检。
-//! 设计见 `docs/design/codetable-wildcard.md` §3.3–§3.4、§5.3。
+//! 设计见 `docs/archive/design/codetable-wildcard.md` §3.3–§3.4、§5.3。
 //!
 //! # 为什么「哪几位是通配」由协调器定，而不是引擎按内容自判
 //!

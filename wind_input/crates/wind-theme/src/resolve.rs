@@ -1,7 +1,7 @@
 //! 求值：typed `Theme` → `Resolved`（palette + RVNode 树 + resources + behavior）。
 //!
 //! 与 Go 版 `pkg/theme` 的 `ResolveV3`/`ResolveCandidateViews`/`resolveViewNode` 对齐，但按迁移决策精简：
-//! - **不做 derive**（主题须显式给全语义色；见 docs/redesign/theme-migration-plan.md 决策 2）；
+//! - **不做 derive**（主题须显式给全语义色；见 docs/archive/redesign/theme-migration-plan.md 决策 2）；
 //! - **LightDark 解析期坍缩**：求值即 `select(is_dark)→单值`，RVNode 只存终值（决策 3）；
 //! - **validate 降级为 warn**：未解析的 `${token}`/缺失 ref 记 `tracing::warn`，不 fail（决策 5）；
 //!   配合 `Option` 兜底（缺默认=沿用基态/渲染器内置），外部坏主题不黑屏。

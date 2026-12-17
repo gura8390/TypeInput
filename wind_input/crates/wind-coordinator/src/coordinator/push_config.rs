@@ -11,7 +11,7 @@ impl Coordinator {
     pub(super) fn push_activation_status(&self, client_token: u64) {
         // 这里也要发布图标：SHM 只有一张当前图，不变量是「SHM 内容 ≡ 当前前台宿主的状态」，
         // 改变前台宿主的路径（activation）必须重发，否则图标恒落后一步。DLL 侧按钮状态只由本推送
-        // 更新，这是能触发 GetIcon 的前提。见 docs/design/langbar-icon-shared-render.md 的
+        // 更新，这是能触发 GetIcon 的前提。见 docs/archive/design/langbar-icon-shared-render.md 的
         // 「发布时序：两条不变量」。
         let s = self.status_with_icon_published();
         debug!(
@@ -208,7 +208,7 @@ impl Coordinator {
     ///
     /// per-app 规则 `pair_via_comp` 优先，未配回落全局 `input.auto_pair.commit_via_composition`
     /// （默认直写）。按目标客户端直查，同 [`Self::auto_pair_allowed_for_token`]。宿主背景见
-    /// `docs/architecture/pair-commit-host-compat-notes.md`。
+    /// `docs/archive/architecture/pair-commit-host-compat-notes.md`。
     pub fn push_pair_via_comp_config(&self, client_token: u64) {
         let rt = self.rt();
         let make = |token: u64| {
@@ -473,7 +473,7 @@ impl Coordinator {
     ///
     /// 吃了再吐原样 ASCII 在非 TSF-aware 宿主上有害：CUAS 送达的字符码会被当虚拟键码解释
     /// （Tkinter 上 `#`→VK_END），字不上屏反倒移了光标。见
-    /// `docs/architecture/smart-symbol-compat-notes.md`。
+    /// `docs/archive/architecture/smart-symbol-compat-notes.md`。
     ///
     /// 判据与出字侧同源（`wind_punct::chinese_passthrough_punct_chars`）。DLL 侧再叠「无输入会话」
     /// 「非全角」两道只有它知道的动态闸门。

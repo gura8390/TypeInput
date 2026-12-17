@@ -178,7 +178,7 @@ pub struct Candidate {
     /// 只对单字成立：默认 `input.rare_phrase = "keep"` 下多字候选在此之前就已放行（`RarePhrasePolicy`）。
     pub user_rare: bool,
     /// 该候选按当前检索范围本应被滤掉，因用户按翻页键临时放宽才留在列表里
-    /// （见 `docs/design/smart-filter-scope-relax.md`）。
+    /// （见 `docs/archive/design/smart-filter-scope-relax.md`）。
     ///
     /// 语义只是这个事实，不编码排序或显示决策，各消费者自定行为：
     /// - `decide_auto_commit`：计数时跳过，否则满码即上屏的字会退化成要按空格；
@@ -190,7 +190,7 @@ pub struct Candidate {
     #[serde(default)]
     pub is_scope_filtered: bool,
     /// 该候选是按已成形候选的文本查表追加的 emoji，不是词库条目
-    /// （见 `docs/design/emoji-suggestion.md`）。
+    /// （见 `docs/archive/design/emoji-suggestion.md`）。
     ///
     /// 与 [`Self::is_scope_filtered`] 同构，语义只是这个事实：
     /// - 自动上屏：计数时跳过。协调器 `phrase_auto_commit` 判的是列表长度为 1，不跳过则短语打全码
@@ -327,7 +327,7 @@ pub struct Candidate {
     pub is_synthesized: bool,
     /// 该候选由**逆切分**拼成：满码长的串被切成两段、各取词典候选后拼接
     /// （`hfkn` → `hf`(很可) + `kn`(能) → 「很可能」）。
-    /// 见 `docs/design/codetable-split-input.md` 与 `codetable::engine::decode_split`。
+    /// 见 `docs/archive/design/codetable-split-input.md` 与 `codetable::engine::decode_split`。
     ///
     /// 不复用 [`Self::is_sentence`]：它已有让位、整句名次统计等消费者，借用会把切分候选混进去。
     ///
@@ -339,7 +339,7 @@ pub struct Candidate {
     pub is_split_composed: bool,
 
     /// 该候选来自**自动造词的草稿层**：滑窗切出、尚未被任何人用过的猜测词
-    /// （`docs/design/auto-phrase-draft-layer.md`）。
+    /// （`docs/archive/design/auto-phrase-draft-layer.md`）。
     ///
     /// 草稿杂词率高，但必须能被召回才有机会转正，故靠两道闸调和：草稿层只响应精确查询
     /// （`StoreDraftLayer`），本标记让它在候选里恒沉底（`candidate_display_order`）。
@@ -358,7 +358,7 @@ pub struct Candidate {
     #[serde(skip)]
     pub is_promoted_completion: bool,
     /// 该候选是**直接辅助码**（双拼）的命中项：输入末 1～2 位被当作辅码，本条取自对前缀
-    /// 单独解码的结果、经字形筛选命中后并入主候选（`docs/design/aux-code-direct.md`）。
+    /// 单独解码的结果、经字形筛选命中后并入主候选（`docs/archive/design/aux-code-direct.md`）。
     ///
     /// 命中项的 `consumed_length` 已改成整串（上屏连辅码一起吃掉），`code` 仍是**前缀**的
     /// 拼音码（调频记在前缀下）。本标记只服务**组码区**：高亮它时显示「前缀 + 空格 + 辅码」，
@@ -372,7 +372,7 @@ pub struct Candidate {
     ///
     /// 只服务显示档位：通配下 `is_exact_code` 的语义是「与 pattern 等长」，`code` 必然 ≠ 输入
     /// （输入里带着通配键），[`source_tier`] 的 `code == input` 认不出它。见
-    /// `docs/design/codetable-wildcard.md` §10「通配等长结果与码表精确同档」。
+    /// `docs/archive/design/codetable-wildcard.md` §10「通配等长结果与码表精确同档」。
     /// 引擎内部用，不推送 UI。
     #[serde(skip)]
     pub is_wildcard: bool,
@@ -616,7 +616,7 @@ pub fn protect_top_from_corrected(cands: &mut [Candidate], input_len: usize) {
 /// 先于词频、先于任何层级。
 ///
 /// 必须与 [`cmp_match_layers`] 成对出现且恒在其之前：凡整体重排候选的地方两键要一起用，
-/// 只有一处带上本键会让候选随词频记录有无而忽隐忽现。见 docs/architecture/candidate-sorting-rules.md 的「6.1」。
+/// 只有一处带上本键会让候选随词频记录有无而忽隐忽现。见 docs/archive/architecture/candidate-sorting-rules.md 的「6.1」。
 pub fn cmp_by_consumed(a: &Candidate, b: &Candidate, input_len: usize) -> std::cmp::Ordering {
     effective_consumed(b, input_len).cmp(&effective_consumed(a, input_len))
 }
@@ -642,7 +642,7 @@ pub fn cmp_match_layers(a: &Candidate, b: &Candidate) -> std::cmp::Ordering {
     // 全拼降级候选只有低置信的那部分（前缀补全 / 子短语）沉底；精确整词且消费整串的与双拼
     // 候选同层竞争。必须是首键（否则双拼简拼会沉得比降级通道还深）；判据用 `eff_prefix`
     // 而非裸 `is_prefix`，否则被提升的用户长词会被沉到截断线外。
-    // 见 docs/architecture/candidate-sorting-rules.md 的「6.1」。
+    // 见 docs/archive/architecture/candidate-sorting-rules.md 的「6.1」。
     let fp_demoted = |c: &Candidate| c.is_fullpinyin_fallback && (eff_prefix(c) || c.is_partial);
     // 简拼层：零权重读音的精确单字并入此层按 weight 竞争（见 `Candidate::is_zero_weight_reading`）。
     let abbrev_layer = |c: &Candidate| c.is_abbrev || c.is_zero_weight_reading;
@@ -656,7 +656,7 @@ pub fn cmp_match_layers(a: &Candidate, b: &Candidate) -> std::cmp::Ordering {
 /// 候选界面呈现序（协调器合并引擎候选与短语后无条件重排全部候选）。比较链：
 /// 消费长度降序 → 草稿沉底 → 逆切分沉底 → [`cmp_match_layers`] → [`cmp_completion_extra`] →
 /// [`cmp_exact_first`] → 未启用词库沉后 → 跨来源档位（仅 `mixed`）→ 权重降序（`ignore_weight` 时跳过）
-/// → `base_order` 升序 → `natural_order` 升序。各键的依据见 docs/architecture/candidate-sorting-rules.md 的「6」。
+/// → `base_order` 升序 → `natural_order` 升序。各键的依据见 docs/archive/architecture/candidate-sorting-rules.md 的「6」。
 ///
 /// - `is_exact_code` 不可少：本函数会推翻引擎序，不复刻该键码表简码字会被词组按权重压过。
 /// - `base_order` 须在 `natural_order` 之前：后者是每库局部出现序，跨库直接比无意义。
@@ -697,7 +697,7 @@ pub fn candidate_display_order(
         // 草稿、逆切分候选依次沉底（草稿更沉）。两者都必须在 `cmp_match_layers` 之前：它们
         // `is_prefix = false`，用户词层的前缀补全 `is_prefix = true`，放在后面胜负已在 `eff_prefix`
         // 分出。按一个布尔分两区是合法全序、不改变既有次序。
-        // 见 docs/architecture/candidate-sorting-rules.md 的「6.1」。
+        // 见 docs/archive/architecture/candidate-sorting-rules.md 的「6.1」。
         .then(a.is_draft.cmp(&b.is_draft))
         .then(a.is_split_composed.cmp(&b.is_split_composed))
         .then_with(|| cmp_match_layers(a, b))
@@ -721,7 +721,7 @@ pub fn candidate_display_order(
 ///
 /// 只在显示序施加一次，不要再写进 `freq_rerank` 的层级比较器：那里继承显示序，重复施加会让它
 /// 变成词频也翻不过的硬约束（音节数对齐是先验，词频是实证）。权重折扣 `0.5^extra` 替代不了它，
-/// 参考实现为何不需要它，以及严格逐级与两档的取舍，见 docs/architecture/candidate-sorting-rules.md 的「6.1」。
+/// 参考实现为何不需要它，以及严格逐级与两档的取舍，见 docs/archive/architecture/candidate-sorting-rules.md 的「6.1」。
 pub fn cmp_completion_extra(a: &Candidate, b: &Candidate) -> std::cmp::Ordering {
     a.completion_extra_syllables
         .cmp(&b.completion_extra_syllables)

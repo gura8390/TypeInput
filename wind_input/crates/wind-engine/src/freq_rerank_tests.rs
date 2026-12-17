@@ -787,7 +787,7 @@ fn codetable_tier_exact_phrase_keeps_coordinator_weight_order() {
     );
 }
 
-// ─────────────── 位置提升（docs/design/freq-rerank-model.md）───────────────
+// ─────────────── 位置提升（docs/archive/design/freq-rerank-model.md）───────────────
 //
 // 下列常量是 `build_dev/data/schemas/pinyin/cn_dicts/` 的实测权重，用来构造真实的位次关系——
 // 位置模型本身不看权重，但入参顺序必须与生产一致（按显示序排好）。

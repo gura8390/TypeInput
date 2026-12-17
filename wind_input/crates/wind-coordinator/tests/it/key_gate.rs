@@ -44,7 +44,7 @@ fn probe(vk: u32) -> KeyProbe {
 /// 宿主」，中文标点态下 `!@#$%^&*()` 在空缓冲时绕过标点层直出半角。
 ///
 /// 产物原样的那半（`@#%&*`，中文标点表里没有映射）必须透传：吃了再吐回，非 TSF-aware 宿主会把字符码
-/// 当虚拟键码解释（`#`→VK_END 等），见 docs/architecture/smart-symbol-compat-notes.md 的
+/// 当虚拟键码解释（`#`→VK_END 等），见 docs/archive/architecture/smart-symbol-compat-notes.md 的
 /// 「产物不变的标点要透传，不能吃了再原样吐回」。
 #[test]
 fn shifted_digits_eaten_only_when_they_convert() {

@@ -89,10 +89,10 @@ fn defaults_reflect_preset_overrides() {
             .unwrap_or_else(|| panic!("缺 key {k}"))
             .clone()
     };
-    // L2 预置覆盖（code default 是空串，data/config.toml 覆盖成 wubi86）
+    // L2 预置覆盖（code default 是空串，data/config.toml 覆盖成 shuangpin）
     assert_eq!(
         find("schema.active")["default"],
-        serde_json::json!("wubi86")
+        serde_json::json!("shuangpin")
     );
     // 配对跳出键默认只含右符号：设置界面的默认勾选态直接取自这里，漂了就会与内核不一致。
     assert_eq!(

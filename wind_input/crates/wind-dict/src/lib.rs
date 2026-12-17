@@ -15,7 +15,7 @@
 /// 现在解析期会对超范围词库出一条 `warn`（[`codetable::ParseStats`]），归一化则按库
 /// opt-in（`[dictionaries.weight_spec]`）。为什么不强制归一：守约词库（如五笔 p50=941）
 /// 并非均匀分布，强行拉平会无谓地改掉它的既有行为。全文见
-/// `docs/design/dict-weight-normalization.md`。
+/// `docs/archive/design/dict-weight-normalization.md`。
 pub const WEIGHT_RANGE_MAX: i32 = 10_000;
 
 pub mod binformat;

@@ -1,4 +1,4 @@
-# WindInput 系统短语（随程序发布，不要直接修改；用法见文档站「命令短语」，设计见 docs/design/command-bar-design.md）
+# WindInput 系统短语（随程序发布，不要直接修改；用法见文档站「命令短语」，设计见 docs/archive/design/command-bar-design.md）
 # 文本中的 $变量 运行时展开（$var / ${var}，$$ 为字面 $）。
 #
 # weight:   0~10000，短语内排序权重，缺省 1000

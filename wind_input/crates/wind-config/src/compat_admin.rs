@@ -7,7 +7,7 @@
 //! - 「还原」= 删掉用户层的痕迹，「清除」= 显式 `unset`（回到跟随全局），两者不同。
 //!
 //! 三段（`[[apps]]` / `[[initial_mode_scope]]` / `[[commit_newline]]`）共用一套逻辑，只有字段校验
-//! 用到各自的结构体类型。设计见 `docs/design/compat-settings-ui.md`。
+//! 用到各自的结构体类型。设计见 `docs/archive/design/compat-settings-ui.md`。
 
 use crate::app_compat::{
     AppCompatRule, COMPAT_FILE_NAME, CommitNewlineRule, InitialModeScopeRule, USER_COMPAT_HEADER,

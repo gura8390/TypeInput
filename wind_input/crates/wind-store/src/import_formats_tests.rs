@@ -24,7 +24,7 @@ fn detect_winddict_rime_tsv_unknown() {
 /// rime 源里 `你好\tni hao\t100` 的空格是词库作者标注的**音节真值**。旧的
 /// `normalize_code` 直接把它删掉，导入的词一律 boundary=0 —— 信息拿在手上、用完即弃。
 /// 现保留为单空格，落库时由 `wdict::split_spaced_code` 拆成 flat key + 边界
-/// （key 仍是扁平的 `nihao`，见 docs/design/pinyin-code-domains.md §2.2）。
+/// （key 仍是扁平的 `nihao`，见 docs/archive/design/pinyin-code-domains.md §2.2）。
 #[test]
 fn rime_default_columns_keeps_syllable_spaces() {
     let (rows, skipped) = parse_words_rime(RIME_SAMPLE, CodePolicy::PINYIN).unwrap();

@@ -2,7 +2,7 @@
 //!
 //! 跑法：`cargo test --release -p wind-engine --features eval --test pinyin_regen_eval -- --ignored --nocapture`；
 //! 扫阈值时加环境变量 `WIND_PINYIN_COMMON_RATIO=<比例>`。指标：主读音命中率、任一读音命中率、
-//! 平均读音数（见 docs/design/universal-dicts.md §6.5）。
+//! 平均读音数（见 docs/archive/design/universal-dicts.md §6.5）。
 
 use std::collections::{BTreeMap, HashSet};
 use std::path::PathBuf;

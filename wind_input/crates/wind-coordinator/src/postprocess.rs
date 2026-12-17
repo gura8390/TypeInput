@@ -1,4 +1,4 @@
-//! 候选后处理步骤表（`docs/architecture/feature-placement-guide.md` §5.1）。
+//! 候选后处理步骤表（`docs/archive/architecture/feature-placement-guide.md` §5.1）。
 //!
 //! 「过滤 → 单字 → 调频 → shadow」这几道加工被主链与若干候选池各接一份。此前每条路径手写
 //! 自己那几行 `apply_*`，先后顺序与「接了哪几步」只记在注释里。这里把它们收成数据：

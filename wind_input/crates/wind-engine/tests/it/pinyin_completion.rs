@@ -4,7 +4,7 @@
 //! 否则「没有」会被数百个单字压到十几页之后。但上浮须按「补全距离 + 置信度」约束
 //! （`COMPLETION_UNCONDITIONAL_FLOAT_SYLLABLES` / `COMPLETION_FAR_WEIGHT_FLOOR`），否则双拼
 //! 奇数键必有残码，候选 2~5 位会被冷僻长词占满并逐键跳动。依据见
-//! docs/architecture/candidate-sorting-rules.md §4.2。
+//! docs/archive/architecture/candidate-sorting-rules.md §4.2。
 //!
 //! 距离不能单独作判据：`zhongguorenm`→「中国人民解放军」距离 +4 却合理，同为 +4 的
 //! 「…物权法」是噪音，判别力在 weight。

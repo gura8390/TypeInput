@@ -554,6 +554,14 @@ fn locate_payload_dir() -> Result<PathBuf> {
         return Ok(sub);
     }
     if base.join("wind_input.exe").is_file() {
+        // Cargo 的 target/release 同时含 wind_input.exe 与 deps/.fingerprint；若直接运行其中
+        // 的安装器，会把整份构建产物当载荷复制进安装目录。只接受干净的分发目录。
+        if base.join(".fingerprint").is_dir() || base.join("deps").is_dir() {
+            bail!(
+                "安装器位于 Rust 构建输出目录，不能直接安装。\n请先运行 scripts/package-release.ps1，\
+                 再运行 release_assets 中带 payload/ 的安装器目录，或解压 Installer.zip 后再运行。"
+            );
+        }
         return Ok(base.to_path_buf());
     }
     bail!(

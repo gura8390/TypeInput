@@ -1,6 +1,6 @@
 //! 候选展开态（多行网格 / 卷轴）：进入与收起、二维移动、按屏滚动、平铺下标换算。
 //!
-//! 设计见 `docs/design/candidate-grid-expand.md`。整个功能立在一个等式上：
+//! 设计见 `docs/archive/design/candidate-grid-expand.md`。整个功能立在一个等式上：
 //! **网格的一行就是一页**——高亮行就是 `current_page`，高亮列就是 `selected_index`。
 //!
 //! 所以页模型的一切原样适用、一行不改：数字键 / `;'` / Alt、Ctrl+数字作用于高亮行，空格上屏

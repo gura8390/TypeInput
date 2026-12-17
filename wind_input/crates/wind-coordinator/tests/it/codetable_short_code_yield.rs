@@ -1,4 +1,4 @@
-//! 出简让全的端到端验证（设计见 docs/design/codetable-short-code-yields-full.md）。
+//! 出简让全的端到端验证（设计见 docs/archive/design/codetable-short-code-yields-full.md）。
 //!
 //! 单元测试（`short_code_yield` 模块内）证明判定函数本身；本文件证明用户入口上真的打得出来：
 //! 记录沿途累积、判据在真实候选链上成立、让位作用在显示序上。

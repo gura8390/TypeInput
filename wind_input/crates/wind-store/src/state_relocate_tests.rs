@@ -1,4 +1,5 @@
 use super::*;
+// 迁移只发生在移动端 Unix 环境；Windows 上目录锁/同步语义不同，不作为桌面 CI 的测试目标。
 use crate::store::{StateLoc, Store, derived_state_dir};
 use std::path::{Path, PathBuf};
 

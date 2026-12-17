@@ -144,7 +144,7 @@ fn normalize_key(key: &str) -> String {
         // VK_CAPITAL。⚠️ 归一之后 `.app` 能解析出 kVK_CapsLock(57) 了，但**大写锁定
         // 本身仍改不动**——它的状态由 HID 层维护，CGEvent 碰不到；实测
         // `IOHIDSetModifierLockState` 也是「返回成功、状态不变」。见
-        // `docs/design/soft-keyboard.md` §11.9。归一仍然要做：至少别再打出个 2。
+        // `docs/archive/design/soft-keyboard.md` §11.9。归一仍然要做：至少别再打出个 2。
         "vk:0x14" | "vk:20" => "capslock".to_string(),
         other => other.to_string(),
     }

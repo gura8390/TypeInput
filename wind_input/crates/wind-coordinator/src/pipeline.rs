@@ -1,4 +1,4 @@
-//! 按键管线 / 模式决策。设计依据：`docs/redesign/key-pipeline.md`。
+//! 按键管线 / 模式决策。设计依据：`docs/archive/redesign/key-pipeline.md`。
 //!
 //! 独占模式收敛为单一 [`ModeKind`] 字段 `State.active`：结构上保证「同一时刻至多一个独占
 //! 模式」，键事件分派是对它的单次 `match`；新增模式只加一个变体 + 一条 `match` 臂。
@@ -20,7 +20,7 @@ pub enum ModeKind {
     /// 邮箱模式：正常输入中按下 `@` 时夺取（缓冲非空），续打后缀并补全常用邮箱。
     ///
     /// 与 [`Self::Url`] 只差触发判据：后缀触发（本键是 `@`，缓冲整体作为用户名），见
-    /// `docs/design/prefix-hijack-modes.md` §5.2。触发后同一道闸门、同一套 [`Rewind`] 骨架、同一个
+    /// `docs/archive/design/prefix-hijack-modes.md` §5.2。触发后同一道闸门、同一套 [`Rewind`] 骨架、同一个
     /// 补全候选源，故 `handle_email.rs` 与 `handle_url.rs` 结构刻意逐行平行。
     Email,
     /// Unicode 码点模式：普通输入累积到某前缀（默认 `u+`）时夺取，续打十六进制出该码点。

@@ -37,7 +37,7 @@ pub struct PhraseEntry {
 ///
 /// 它是必填参数而不是 `Option` 或另一族 `*_scoped` 方法：短语查询有六个消费点，漏接一处
 /// （如 `phrase_owns_code`）会让候选消失而顶码仍被短语层否决，打字卡住且零日志。必填参数
-/// 让新增查询方法也躲不过编译期检查。见 `docs/design/schema-scoped-behavior.md` §6.3。
+/// 让新增查询方法也躲不过编译期检查。见 `docs/archive/design/schema-scoped-behavior.md` §6.3。
 #[derive(Debug, Clone, Copy)]
 pub struct PhraseScope<'a> {
     /// 本方案是否加载短语。`false` ⇒ 所有查询直接短路。

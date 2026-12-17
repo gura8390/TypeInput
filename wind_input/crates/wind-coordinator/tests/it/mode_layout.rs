@@ -1,7 +1,7 @@
 //! 模式级候选布局的**接线**端到端测试。
 //!
 //! 决策矩阵（模式 × 意图 × 基线）的单测在 `src/layout.rs`；这里只验真实按键流程下
-//! 覆盖是否生效、退出后是否算回基线。设计见 `docs/design/mode-candidate-layout.md`。
+//! 覆盖是否生效、退出后是否算回基线。设计见 `docs/archive/design/mode-candidate-layout.md`。
 //!
 //! 刻意选临时英文：Shift+字母进入，不依赖任何方案/词典，因此**不需要 build_dev/data**，
 //! 不会像 `has_schemas()` 守卫的测试族那样在缺数据时静默跳过（判据：耗时 0.00s）。

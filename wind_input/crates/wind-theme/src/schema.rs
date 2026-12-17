@@ -3,7 +3,7 @@
 //! 这是主题文件经 base 深合并后的 serde 解析目标（未求值的「原始 Theme」）。
 //! 约定：`Option<T>` 的 None=未写（回退基线），Some（含 0/默认）=显式值——与 Go 的 `*T` 指针语义一致。
 //!
-//! 设计取舍（见 docs/redesign/theme-migration-plan.md「已定设计决策」）：
+//! 设计取舍（见 docs/archive/redesign/theme-migration-plan.md「已定设计决策」）：
 //! - `Dim`：dp/px/% 三态坍缩成单 enum（取代 Go 的 Dimension 双 Marshal 样板）。
 //! - `Ld`：light/dark 原语，仅作**解析中间形态**；求值期 `select(is_dark)→单值`，不进 RVNode。
 //! - 未知字段一律忽略（不 deny）：对编辑器新增字段前向兼容，配合 unwrap 兜底（warn 而非 fail）。

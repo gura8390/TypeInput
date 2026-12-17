@@ -5,7 +5,7 @@
 // 只发给已证实是这类宿主的线程（出现过 `wind::caret::IsHostDefaultPosition` 指纹）：OPEN 会让
 // 自绘候选的 IMM32 宿主弹出自己的候选框。每次组合起止都要补发；判定在线程出现正常排版的组合
 // 矩形时解除（Edge 所有网页输入框共用一个线程）。这类宿主不上报组合起点（见 CaretEditSession）。
-// 依据见 docs/architecture/caret-position-host-compat-notes.md 的「代 CUAS 补发 IMN_OPENCANDIDATE」。
+// 依据见 docs/archive/architecture/caret-position-host-compat-notes.md 的「代 CUAS 补发 IMN_OPENCANDIDATE」。
 #pragma once
 
 #include <windows.h>

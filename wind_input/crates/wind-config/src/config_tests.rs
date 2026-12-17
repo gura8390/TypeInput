@@ -3326,8 +3326,8 @@ fn system_preset_applies_config_toml_overrides() {
     let data_dir = std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../data"));
     let preset = Config::system_preset_value(Some(data_dir)).unwrap();
     let cfg: Config = preset.try_into().unwrap();
-    // config.toml 作为 L2 预置覆盖了空的 code default
-    assert_eq!(cfg.schema.active, "wubi86");
+    // config.toml 作为 L2 预置覆盖了空的 code default（TypeInput 默认小鹤双拼）
+    assert_eq!(cfg.schema.active, "shuangpin");
 }
 
 #[test]
@@ -3448,7 +3448,7 @@ fn short_code_yield_l1_and_l2_agree() {
 /// 默认方案守门：wubi86 不声明出简让全，与第三方码表一样跟随全局。
 ///
 /// 方案级 `Some(_)` 恒覆盖全局，内置方案自带特例会让全局页那一项对它变成摆设，用户却不知道。
-/// 论证见 `docs/design/codetable-short-code-yields-full.md` §6.3；方案文件里刻意不留说明。
+/// 论证见 `docs/archive/design/codetable-short-code-yields-full.md` §6.3；方案文件里刻意不留说明。
 ///
 /// 断言走真实反序列化：「删掉 / 注释掉 / 键名写错」都等价于 `None`；判 `is_none()`
 /// 是为了让补回任何档位都变红。
@@ -3474,7 +3474,7 @@ fn wubi86_schema_does_not_declare_short_code_yield() {
     assert!(
         declared.is_none(),
         "默认方案不该自带出简让全档位（实际 {declared:?}）。\
-             理由见 docs/design/codetable-short-code-yields-full.md §6.3",
+             理由见 docs/archive/design/codetable-short-code-yields-full.md §6.3",
     );
 }
 

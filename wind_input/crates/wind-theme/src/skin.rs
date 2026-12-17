@@ -1,4 +1,4 @@
-//! 异形皮肤（`[skin]`）：schema 与求值。设计见 `docs/design/theme-skin-animation.md`。
+//! 异形皮肤（`[skin]`）：schema 与求值。设计见 `docs/archive/design/theme-skin-animation.md`。
 //!
 //! 皮肤是窗口级的整体设计：横排 / 竖排 / 嵌入变体各是一整套，互不深合并；base 链上子主题
 //! 写了某个变体就整表替换 base 的同名变体（见 [`replace_inherited_variants`]）。

@@ -129,7 +129,7 @@ impl Layout {
     ///
     /// 首码集按「这个键出现在第几码」分：声母 / 零声母引导键（首字节）进首码集，韵母键只能
     /// 作第二码、不进。所以 `;` 能打 `ying` 又不夺走空缓冲下的快捷输入引导键（见
-    /// `docs/design/codetable-input-chars.md`「首码集是仲裁者」）。
+    /// `docs/archive/design/codetable-input-chars.md`「首码集是仲裁者」）。
     pub fn code_char_set(&self) -> Option<wind_config::CodeCharSet> {
         // 第一码键：声母 + 零声母引导（zero_pairs 的首字节）。
         let leading_extra: Vec<u8> = self
@@ -682,7 +682,7 @@ impl ShuangpinConverter {
 
     /// `keys` 恰好切成完整双拼音节时返回音节数，否则 `None`。
     ///
-    /// 直接辅助码（`docs/design/aux-code-direct.md` §4）的前缀闸门：前缀含手动分隔符 `'`、
+    /// 直接辅助码（`docs/archive/design/aux-code-direct.md` §4）的前缀闸门：前缀含手动分隔符 `'`、
     /// 尾部落单键、或有任一键对不成音节（原样回写，如小鹤的 `pl`）都不算——那样的前缀单独
     /// 解码出来的不是「这几个音节的字词」，拿辅码去筛没有意义。
     pub fn full_syllable_count(&self, keys: &str) -> Option<usize> {

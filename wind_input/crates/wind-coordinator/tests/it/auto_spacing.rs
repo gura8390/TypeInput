@@ -1,6 +1,6 @@
 //! 中英 / 中数切换处补空格（`input.spacing.*`）端到端测试。
 //!
-//! 设计见 `docs/design/auto-spacing-and-latin-smart-punct.md`。空格是切换后那一笔上屏的前缀，
+//! 设计见 `docs/archive/design/auto-spacing-and-latin-smart-punct.md`。空格是切换后那一笔上屏的前缀，
 //! 「上一笔末字符」来自客户端的输入序列记账（`seq_char`），这里由 [`Host`] 模拟。按键一律经
 //! `handle_key_event_policed`——补空格在那个出口。
 //!

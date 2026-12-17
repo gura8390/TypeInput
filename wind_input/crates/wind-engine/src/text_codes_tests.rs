@@ -206,7 +206,7 @@ fn small_build_keeps_the_page_cache() {
 }
 
 /// ★ 建表是一次全表扫：预热（阻塞）与后台重建两条路建完都**只标记**，库空闲满短档后
-/// 才回收一次（`docs/design/memory-footprint.md` §6）——建完当场关库重开会让按键线程等。
+/// 才回收一次（`docs/archive/design/memory-footprint.md` §6）——建完当场关库重开会让按键线程等。
 #[test]
 fn every_build_marks_and_reclaims_after_short_idle() {
     let s = tmp_store("reclaim");

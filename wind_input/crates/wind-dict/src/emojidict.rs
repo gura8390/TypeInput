@@ -1,7 +1,7 @@
 //! `.wemj`：mmap 零拷贝的 emoji 扩展表（词 → emoji 列表）
 //!
 //! 「打出词组后在候选里追加对应 emoji」的查表数据，本模块只负责存储格式与构建，不含候选逻辑。
-//! 设计见 `docs/design/emoji-suggestion.md`（§3.4 为什么不进内存表，§4 为什么另建格式）。
+//! 设计见 `docs/archive/design/emoji-suggestion.md`（§3.4 为什么不进内存表，§4 为什么另建格式）。
 //! 骨架取自 [`crate::commentdict`]（排序数组 + 二分，只做精确点查），数据语义独立。
 //!
 //! # 文件布局
@@ -137,7 +137,7 @@ impl EmojiReader {
 /// 构建 `.wemj`：排序 + 同键合并 + 写盘（tmp + rename 原子替换）。
 ///
 /// 同键必须合并（保序去重，先到的排前面），不能覆盖：两张上游表的同键内容各不相同，覆盖会
-/// 整组丢数据；繁→简撞键今天恰好无害只是数据巧合。见 `docs/design/emoji-suggestion.md` §3.6。
+/// 整组丢数据；繁→简撞键今天恰好无害只是数据巧合。见 `docs/archive/design/emoji-suggestion.md` §3.6。
 ///
 /// 排序必须用稳定的 `sort_by`，否则「先到先得」会随输入规模抖动（小数组恰好稳定，测试抓不到），
 /// 与 [`crate::commentdict::write_comment_wcmt`] 同理。
@@ -276,7 +276,7 @@ pub fn parse_upstream(
 }
 
 /// 一般 OpenCC 文本表（`键<Tab>值1 值2 …`）：键不归一，值首项等于键时丢弃（rime 生态
-/// 「首项重复键」的约定，见 `docs/design/opencc-conversions.md` §2），否则全收。
+/// 「首项重复键」的约定，见 `docs/archive/design/opencc-conversions.md` §2），否则全收。
 ///
 /// 与 [`parse_upstream`] 的分别只在丢首项的判据：那边的键要归一、归一后与首项不再相等，
 /// 只能按位置丢；这边键不变，按内容判才能同时兼容不带重复首项的用户表。
@@ -352,7 +352,7 @@ pub fn select_sections<'a>(content: &'a str, sections: &[String]) -> std::borrow
 ///   [`parse_upstream`]；`None` = 一般 OpenCC 表，键不归一，值首项等于键时才丢，见 [`parse_opencc`]。
 ///
 /// 缓存建不了（目录只读、磁盘满）时不降级成内存表，而是让功能不可用并告警：这是可选功能，
-/// 不该常驻内存（见 `docs/design/emoji-suggestion.md` §3.4）。
+/// 不该常驻内存（见 `docs/archive/design/emoji-suggestion.md` §3.4）。
 pub fn load_or_build(
     tables: &[std::path::PathBuf],
     fp_extra: &[std::path::PathBuf],

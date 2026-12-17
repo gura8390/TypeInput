@@ -80,7 +80,7 @@ fn test_zero_initial_split_suppressed() {
 ///
 /// 「李安导演」与「李安整体性」是同一个词、同一条 `li|an` 拆分、同一个歧义接缝，切分层区分不了：
 /// `AMBIGUOUS_PENALTY ≤ 0.30` 时 `lianzhengtixing` 退回「李安整体性」，`≥ 0.35` 时本例劣化，中间
-/// 没有兼顾值；选择优先修前者（见 `docs/design/pinyin-boundary-aware-lattice.md`）。真正的区分要靠
+/// 没有兼顾值；选择优先修前者（见 `docs/archive/design/pinyin-boundary-aware-lattice.md`）。真正的区分要靠
 /// 本测试按默认配置跑。
 ///
 /// 断言的是当前的取舍结果而非理想行为：将来默认配置能让「李安导演」重新夺魁时本测试会红，那时删掉它，

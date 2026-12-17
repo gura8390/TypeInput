@@ -4,7 +4,7 @@
 //   plain  纯 LoadLibrary          → 转发解析失败（GetProcAddress 返回 NULL，err 127）
 //   alt    LOAD_WITH_ALTERED_SEARCH_PATH（COM / regsvr32 的加载方式）  → 成功
 //   dir    LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | SEARCH_SYSTEM32            → 成功
-// 见 docs/design/windows-arm64.md「转发器的 DLL 搜索路径」。
+// 见 docs/archive/design/windows-arm64.md「转发器的 DLL 搜索路径」。
 //
 // 用法：probe.exe <plain|alt|dir> <转发器完整路径>，要放在转发器目录之外跑。
 // 分别用 x64 与 ARM64 编译跑一遍（clang --target=<arch>-pc-windows-msvc，静态链 CRT）。

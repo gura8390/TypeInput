@@ -402,7 +402,7 @@ fn overlay_temp_pinyin_unaffected() {
 }
 
 // ───────────────────────── 按键级策略（翻页动作的后缀）─────────────────────────
-// 设计：docs/design/keys-overflow-per-key.md。全局档保留为默认，自定义按键里给单个键绑
+// 设计：docs/archive/design/keys-overflow-per-key.md。全局档保留为默认，自定义按键里给单个键绑
 // `page_prev:commit_and_input` / `page_prev:ignore` 把策略落到这个键上。
 
 /// 后缀优先于全局档：全局 `ignore`，只把 `,` 绑成「上一页（翻不动时上屏）」——同方案下 `,`

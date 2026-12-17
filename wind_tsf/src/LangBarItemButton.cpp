@@ -395,7 +395,7 @@ static HICON _CreateIconFromBgra(const BYTE* bgra, int size)
 // 不能用 `GetDeviceCaps(LOGPIXELSX)`：那是宿主进程启动时的系统 DPI 快照。`GetDpiForMonitor`
 // 也受调用方感知级别支配，故查询前临时把本线程抬到 per-monitor-v2，期间只放这一次查询。
 // 符号动态取（Win10 1607+），取不到就退回旧取法。多屏 DPI 不同时只能以主屏为准。
-// 详见 docs/design/langbar-icon-shared-render.md 的「DLL 侧选档」。
+// 详见 docs/archive/design/langbar-icon-shared-render.md 的「DLL 侧选档」。
 static int _LangBarIconSizePx()
 {
     using SetThreadDpiAwarenessContextFn =
@@ -482,7 +482,7 @@ STDAPI CLangBarItemButton::GetIcon(HICON* phIcon)
     // ── 加载中 ──
     // 服务未启动、SHM 尚未发布或读取失败时走这里。这条路径不可删除：服务的可用性无法保证。
     // 刻意不画模式主字（颜色只有服务端知道，画出来会与正常状态混淆），旧版服务同样显示加载中。
-    // 理由见 docs/design/langbar-icon-shared-render.md 的「DLL 侧职责」。
+    // 理由见 docs/archive/design/langbar-icon-shared-render.md 的「DLL 侧职责」。
     const std::vector<uint8_t> loadingPixels =
         loading_icon::RenderBgra(iconSize, _bDarkMode != FALSE);
     HICON hIcon = _CreateIconFromBgra(loadingPixels.data(), iconSize);

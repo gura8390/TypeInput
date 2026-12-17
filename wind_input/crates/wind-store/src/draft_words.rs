@@ -1,7 +1,7 @@
 //! 自动造词的草稿层（运行时引擎门面；真源是 `data/<schema>/draft.dict.yaml`）
 //!
 //! 滑窗切出的候选词先落这里，用户真的用它上屏过一次才跃迁进临时词库
-//! （[`Store::promote_draft_to_temp`]）。设计见 `docs/design/auto-phrase-draft-layer.md`。
+//! （[`Store::promote_draft_to_temp`]）。设计见 `docs/archive/design/auto-phrase-draft-layer.md`。
 //!
 //! # 与临时词库的分界
 //!

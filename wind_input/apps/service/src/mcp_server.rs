@@ -2,6 +2,8 @@
 //!
 //! 默认监听 `127.0.0.1:17325`（可通过环境变量 `WIND_MCP_PORT` 覆盖，设为 `0` 时禁用）。
 //! 暴露输入法状态查询、模式切换、配置读写、自启动管理、按键模拟测试与安全退出工具。
+//! 可选访问令牌：设置 `WIND_MCP_TOKEN` 或 `localdata/mcp_token` 后，`POST /mcp` 需要
+//! `Authorization: Bearer <token>`；`GET /health` 保持开放。
 
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{TcpListener, TcpStream};
@@ -18,6 +20,7 @@ use crate::autostart;
 
 const DEFAULT_MCP_PORT: u16 = 17325;
 const PROTOCOL_VERSION: &str = "2024-11-05";
+const TOKEN_FILE_NAME: &str = "mcp_token";
 
 pub struct McpContext {
     pub coord: Arc<Coordinator>,
@@ -55,6 +58,10 @@ pub fn start(ctx: Arc<McpContext>) -> Option<String> {
         .map(|a| a.to_string())
         .unwrap_or(bind_addr);
     info!("本地 MCP Streamable HTTP 服务已监听 http://{actual}/mcp");
+    let token = load_token();
+    if token.is_some() {
+        info!("本地 MCP 访问令牌校验已启用");
+    }
 
     let _ = std::thread::Builder::new()
         .name("mcp-http".into())
@@ -63,9 +70,10 @@ pub fn start(ctx: Arc<McpContext>) -> Option<String> {
                 match stream {
                     Ok(s) => {
                         let ctx = ctx.clone();
+                        let token = token.clone();
                         let _ = std::thread::Builder::new()
                             .name("mcp-conn".into())
-                            .spawn(move || handle_connection(s, &ctx));
+                            .spawn(move || handle_connection(s, &ctx, token.as_deref()));
                     }
                     Err(e) => {
                         warn!("MCP accept 失败: {e}");
@@ -77,7 +85,40 @@ pub fn start(ctx: Arc<McpContext>) -> Option<String> {
     Some(actual)
 }
 
-fn handle_connection(mut stream: TcpStream, ctx: &McpContext) {
+fn load_token() -> Option<String> {
+    if let Ok(t) = std::env::var("WIND_MCP_TOKEN") {
+        let t = t.trim();
+        if !t.is_empty() {
+            return Some(t.to_string());
+        }
+    }
+    let path = wind_config::Config::local_dir()?.join(TOKEN_FILE_NAME);
+    let t = std::fs::read_to_string(path).ok()?;
+    let t = t.trim();
+    (!t.is_empty()).then(|| t.to_string())
+}
+
+fn bearer_matches(header: Option<&str>, expected: &str) -> bool {
+    let Some(header) = header else { return false };
+    let Some((scheme, value)) = header.split_once(' ') else {
+        return false;
+    };
+    scheme.eq_ignore_ascii_case("Bearer")
+        && constant_time_eq(value.trim().as_bytes(), expected.as_bytes())
+}
+
+fn constant_time_eq(a: &[u8], b: &[u8]) -> bool {
+    if a.len() != b.len() {
+        return false;
+    }
+    let mut diff = 0u8;
+    for (x, y) in a.iter().zip(b.iter()) {
+        diff |= x ^ y;
+    }
+    diff == 0
+}
+
+fn handle_connection(mut stream: TcpStream, ctx: &McpContext, token: Option<&str>) {
     let _ = stream.set_read_timeout(Some(std::time::Duration::from_secs(10)));
     let _ = stream.set_write_timeout(Some(std::time::Duration::from_secs(10)));
 
@@ -104,6 +145,7 @@ fn handle_connection(mut stream: TcpStream, ctx: &McpContext) {
     let path = parts[1];
 
     let mut content_length: usize = 0;
+    let mut authorization: Option<String> = None;
     loop {
         let mut line = String::new();
         if reader.read_line(&mut line).unwrap_or(0) == 0 {
@@ -113,10 +155,12 @@ fn handle_connection(mut stream: TcpStream, ctx: &McpContext) {
         if trimmed.is_empty() {
             break;
         }
-        if let Some((k, v)) = trimmed.split_once(':')
-            && k.eq_ignore_ascii_case("content-length")
-        {
-            content_length = v.trim().parse().unwrap_or(0);
+        if let Some((k, v)) = trimmed.split_once(':') {
+            if k.eq_ignore_ascii_case("content-length") {
+                content_length = v.trim().parse().unwrap_or(0);
+            } else if k.eq_ignore_ascii_case("authorization") {
+                authorization = Some(v.trim().to_string());
+            }
         }
     }
 
@@ -140,6 +184,19 @@ fn handle_connection(mut stream: TcpStream, ctx: &McpContext) {
             404,
             "Not Found",
             &json!({"error": "仅支持 POST /mcp 或 GET /health"}),
+        );
+        return;
+    }
+
+    if let Some(token) = token
+        && !bearer_matches(authorization.as_deref(), token)
+    {
+        warn!("拒绝未授权的 MCP 请求");
+        write_http(
+            &mut stream,
+            401,
+            "Unauthorized",
+            &json!({"error": "未授权：请在 Authorization 头提供 Bearer 令牌"}),
         );
         return;
     }
@@ -231,7 +288,14 @@ fn dispatch_mcp(id: Value, method: &str, params: &Value, ctx: &McpContext) -> Va
                 .get("arguments")
                 .cloned()
                 .unwrap_or_else(|| json!({}));
-            match call_tool(name, &args, ctx) {
+            let result = call_tool(name, &args, ctx);
+            if is_audited_tool(name) {
+                match &result {
+                    Ok(_) => info!(tool = name, ok = true, "MCP 工具调用"),
+                    Err(_) => warn!(tool = name, ok = false, "MCP 工具调用失败"),
+                }
+            }
+            match result {
                 Ok(data) => json!({
                     "jsonrpc": "2.0",
                     "id": id,
@@ -266,6 +330,29 @@ fn dispatch_mcp(id: Value, method: &str, params: &Value, ctx: &McpContext) -> Va
             }
         }),
     }
+}
+
+/// 不可撤销或会影响用户数据/服务生命周期的工具，要求显式确认。
+fn requires_confirm(name: &str) -> bool {
+    matches!(
+        name,
+        "ime_dict_delete_word" | "ime_dict_clear_user_words" | "ime_shutdown"
+    )
+}
+
+/// 写操作记录审计日志；只记录工具名与成败，不记录参数或用户输入。
+fn is_audited_tool(name: &str) -> bool {
+    matches!(
+        name,
+        "ime_set_mode"
+            | "ime_set_config"
+            | "ime_set_autostart"
+            | "ime_rerank_config"
+            | "ime_dict_delete_word"
+            | "ime_dict_clear_user_words"
+            | "ime_dict_set_enabled"
+            | "ime_shutdown"
+    )
 }
 
 fn tool_definitions() -> Value {
@@ -353,7 +440,7 @@ fn tool_definitions() -> Value {
                 "properties": {
                     "enabled": { "type": "boolean", "description": "是否启用外置 Transformer 整句重排" },
                     "min_syllables": { "type": "integer", "description": "触发重排的最少连续音节数（默认 6，短词 0ms 直通）" },
-                    "warmup_syllables": { "type": "integer", "description": "触发异步预热的最少音节数（默认 4）" },
+                    "warmup_syllables": { "type": "integer", "description": "触发异步预热的最少音节数（默认 4；0 表示关闭预热）" },
                     "timeout_ms": { "type": "integer", "description": "提交等待硬超时毫秒数（默认 300，超时兜底直通首选）" },
                     "idle_unload_secs": { "type": "integer", "description": "worker 闲置自动退出卸载秒数（默认 120）" }
                 },
@@ -410,13 +497,14 @@ fn tool_definitions() -> Value {
         },
         {
             "name": "ime_dict_delete_word",
-            "description": "从指定方案的用户词库删除一条用户词。",
+            "description": "从指定方案的用户词库删除一条用户词（需要 confirm=true）。",
             "inputSchema": {
                 "type": "object",
                 "properties": {
                     "schema": { "type": "string", "description": "可选方案 id，缺省使用当前活跃方案" },
                     "code": { "type": "string", "description": "用户词编码" },
-                    "text": { "type": "string", "description": "用户词词语" }
+                    "text": { "type": "string", "description": "用户词词语" },
+                    "confirm": { "type": "boolean", "description": "必须为 true 才会执行删除" }
                 },
                 "required": ["code", "text"],
                 "additionalProperties": false
@@ -424,11 +512,12 @@ fn tool_definitions() -> Value {
         },
         {
             "name": "ime_dict_clear_user_words",
-            "description": "清空指定方案下的全部用户词（不可撤销）。",
+            "description": "清空指定方案下的全部用户词（不可撤销，需要 confirm=true）。",
             "inputSchema": {
                 "type": "object",
                 "properties": {
-                    "schema": { "type": "string", "description": "可选方案 id，缺省使用当前活跃方案" }
+                    "schema": { "type": "string", "description": "可选方案 id，缺省使用当前活跃方案" },
+                    "confirm": { "type": "boolean", "description": "必须为 true 才会执行清空" }
                 },
                 "additionalProperties": false
             }
@@ -449,10 +538,12 @@ fn tool_definitions() -> Value {
         },
         {
             "name": "ime_shutdown",
-            "description": "安全落盘用户数据并优雅退出输入法后台服务。",
+            "description": "安全落盘用户数据并优雅退出输入法后台服务（需要 confirm=true）。",
             "inputSchema": {
                 "type": "object",
-                "properties": {},
+                "properties": {
+                    "confirm": { "type": "boolean", "description": "必须为 true 才会执行退出" }
+                },
                 "additionalProperties": false
             }
         }
@@ -460,6 +551,14 @@ fn tool_definitions() -> Value {
 }
 
 fn call_tool(name: &str, args: &Value, ctx: &McpContext) -> Result<Value, String> {
+    if requires_confirm(name)
+        && !args
+            .get("confirm")
+            .and_then(Value::as_bool)
+            .unwrap_or(false)
+    {
+        return Err(format!("危险操作需要显式传入 confirm=true：{name}"));
+    }
     match name {
         "ime_get_status" => {
             let coord = &ctx.coord;
@@ -685,7 +784,7 @@ fn call_tool(name: &str, args: &Value, ctx: &McpContext) -> Result<Value, String
                         c.min_syllables = (v as usize).max(2);
                     }
                     if let Some(v) = args.get("warmup_syllables").and_then(Value::as_u64) {
-                        c.warmup_syllables = (v as usize).max(1);
+                        c.warmup_syllables = v as usize;
                     }
                     if let Some(v) = args.get("timeout_ms").and_then(Value::as_u64) {
                         c.timeout_ms = v.clamp(50, 10_000);
@@ -936,8 +1035,13 @@ fn query_working_set_mb() -> f64 {
 
 fn write_http(stream: &mut TcpStream, status: u16, reason: &str, body: &Value) {
     let payload = serde_json::to_vec(body).unwrap_or_else(|_| b"{}".to_vec());
+    let www_authenticate = if status == 401 {
+        "WWW-Authenticate: Bearer\r\n"
+    } else {
+        ""
+    };
     let header = format!(
-        "HTTP/1.1 {status} {reason}\r\nContent-Type: application/json; charset=utf-8\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+        "HTTP/1.1 {status} {reason}\r\n{www_authenticate}Content-Type: application/json; charset=utf-8\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
         payload.len()
     );
     let _ = stream.write_all(header.as_bytes());
@@ -951,3 +1055,7 @@ fn write_http_empty(stream: &mut TcpStream, status: u16, reason: &str) {
     let _ = stream.write_all(header.as_bytes());
     let _ = stream.flush();
 }
+
+#[cfg(test)]
+#[path = "mcp_server_tests.rs"]
+mod tests;

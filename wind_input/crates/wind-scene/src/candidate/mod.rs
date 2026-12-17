@@ -3,7 +3,7 @@
 //! 窗口侧（wind-ui 的 `CandidateWindow`）只负责收集输入、平台查询（DPI、显示器工作区）、定位与
 //! 上屏；树怎么搭只看输入，不读窗口字段。跨帧状态（皮肤几何、分槽位交出的各块、装饰状态机）由
 //! [`CandidateScene`] 持有；时间经 [`AnimClock`] 注入，文字经 [`TextBackend`] 注入。
-//! 方案见 `docs/design/wind-scene-extraction.md` §2。
+//! 方案见 `docs/archive/design/wind-scene-extraction.md` §2。
 
 mod host_regions;
 mod render;

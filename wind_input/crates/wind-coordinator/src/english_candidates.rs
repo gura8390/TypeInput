@@ -1,6 +1,6 @@
 //! 英文候选的头部候选（输入原文 + 大小写变形）：临时英文与英文方案共用；快捷输入的英文成员
 //! 读临英那份开关，同样经这里生成（见 `update_mix_candidates`）。
-//! 设计见 `docs/design/schema-scoped-behavior.md` §5。
+//! 设计见 `docs/archive/design/schema-scoped-behavior.md` §5。
 //!
 //! 两条路径（`handle_temp.rs` 的临英、`handle_candidate.rs` 的主输入路）配置各自独立，但产出
 //! 必须逐字节相同：分歧只允许出现在「要不要生成」，不允许出现在「生成什么」。

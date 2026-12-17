@@ -20,7 +20,7 @@
 //!
 //! 也不顺带判「宿主还在不在前台」：那由 `ITfThreadFocusSink` 负责，且不能用前台窗口 pid 兜底——
 //! 多进程宿主（WebView 类）下该判据恒假，会让工具栏永不显示。见
-//! `docs/architecture/tsf-docmgr-focus-semantics.md` §3.5。
+//! `docs/archive/architecture/tsf-docmgr-focus-semantics.md` §3.5。
 
 use super::*;
 

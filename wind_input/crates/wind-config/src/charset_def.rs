@@ -1,6 +1,6 @@
 //! 字符类定义（`charsets/*.yaml`）的解析与多层合并。
 //!
-//! 设计与取舍见 `docs/design/charset-classification.md`。本模块只把配置读成结构，不做判定；
+//! 设计与取舍见 `docs/archive/design/charset-classification.md`。本模块只把配置读成结构，不做判定；
 //! 判定结构在 `wind-candidate` 的 `charset_registry` 编译。
 //!
 //! 别和 [`crate::code_charset`] 混淆：那个是码元字符集（按键算不算输入码），本模块是字符类

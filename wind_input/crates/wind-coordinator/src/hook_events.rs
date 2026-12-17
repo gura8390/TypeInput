@@ -1,4 +1,4 @@
-//! 扩展程序事件的产出（设计见 `docs/design/extension-hook-channel.md`）。
+//! 扩展程序事件的产出（设计见 `docs/archive/design/extension-hook-channel.md`）。
 //!
 //! 协调器只负责「这里发生了什么」：构造 [`wind_hook::msg::Msg`] 交给 [`Tap`]。没有扩展启用时
 //! `Tap` 的授权为空，每个出口只多一次原子读，事件对象不构造。序列化、写管道、分发都在

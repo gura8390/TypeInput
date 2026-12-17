@@ -1,6 +1,6 @@
 //! `config.degradation`：把段级降级记录暴露给设置页。
 //!
-//! 兑现不变量 6（`docs/design/data-custom-layer.md` §4）「段级降级必须 WARN 且在 UI 可见」的后一半。
+//! 兑现不变量 6（`docs/archive/design/data-custom-layer.md` §4）「段级降级必须 WARN 且在 UI 可见」的后一半。
 //!
 //! 必须是独立进程的集成测试：要重定向 `WIND_DATADIR_CONF` 与 `WIND_INSTALL_ROOT`，两者经
 //! OnceLock 只认第一次，放进单测模块会被同二进制里先跑的测试定死、转而写用户真实配置。

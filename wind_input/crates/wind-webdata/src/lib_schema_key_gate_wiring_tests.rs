@@ -7,9 +7,9 @@
 
 /// 取 `fn <name>(` 起到其首个 4 格缩进的闭合 `}` 为止的函数体（trait 默认方法都在 4 格
 /// 缩进上闭合）。只扫文件中第一个 `#[cfg(test)]` 之前的部分，函数挪到那之后会报「找不到」而非假绿。
-fn fn_body(name: &str) -> &'static str {
-    let src = include_str!("lib.rs");
-    let prod = src.split("#[cfg(test)]").next().unwrap_or(src);
+fn fn_body(name: &str) -> String {
+    let src = include_str!("lib.rs").replace("\r\n", "\n");
+    let prod = src.split("#[cfg(test)]").next().unwrap_or(&src);
     let head = format!("fn {name}(");
     let start = prod.find(&head).unwrap_or_else(|| {
         panic!("找不到 {head}——改名了，或挪到了第一个 #[cfg(test)] 之后？同步更新本守卫")
@@ -18,7 +18,7 @@ fn fn_body(name: &str) -> &'static str {
     let end = rest
         .find("\n    }\n")
         .unwrap_or_else(|| panic!("{head} 找不到函数体的闭合行"));
-    &rest[..end]
+    rest[..end].to_string()
 }
 
 #[test]
@@ -41,8 +41,8 @@ fn schema_mutating_rpcs_refresh_key_gate() {
 /// CLI `schema set/reset` 写完 override 后调的 `schema.invalidate` 在分派表里就地实现。
 #[test]
 fn schema_invalidate_arm_refreshes_key_gate() {
-    let src = include_str!("lib.rs");
-    let prod = src.split("#[cfg(test)]").next().unwrap_or(src);
+    let src = include_str!("lib.rs").replace("\r\n", "\n");
+    let prod = src.split("#[cfg(test)]").next().unwrap_or(&src);
     let start = prod
         .find("\"schema.invalidate\" =>")
         .expect("分派表里找不到 schema.invalidate");

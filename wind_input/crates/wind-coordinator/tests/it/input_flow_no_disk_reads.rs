@@ -1,4 +1,4 @@
-//! 输入流程零读盘（docs/architecture/feature-placement-guide.md §6）：预热后在同一线程上
+//! 输入流程零读盘（docs/archive/architecture/feature-placement-guide.md §6）：预热后在同一线程上
 //! 打字、分隔、选词、上屏，不应再读任何方案文件。计数按线程（`schema_reads_on_current_thread`），
 //! 后台预热线程的读盘不计入。
 //!

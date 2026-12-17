@@ -1,6 +1,6 @@
 //! 失焦事件的客户端归属校验：旧宿主迟到的 focus_lost 不得清掉新宿主刚建立的激活态，
 //! 否则跨宿主切换后工具栏闪一下即隐藏。迟到时序见
-//! docs/architecture/tsf-docmgr-focus-semantics.md 的「实测：宿主内部的 DocMgr 抖动是常态」。
+//! docs/archive/architecture/tsf-docmgr-focus-semantics.md 的「实测：宿主内部的 DocMgr 抖动是常态」。
 use super::*;
 
 /// 已有宿主 `token` 处于激活态、且焦点在可编辑控件里的协调器。

@@ -1,6 +1,6 @@
 //! 候选右键菜单的删除类菜单项：拼音 / 英文数据方案下 ≥2 字的词给「屏蔽该词」（按文字屏蔽）与
 //! 「在此编码下隐藏」（只写当前输入码那一行）两项；单字、码表、混输码表段只有「在此编码下隐藏」。
-//! 设计见 docs/design/system-dict-patch-and-candidate-adjust.md §4a、§9。
+//! 设计见 docs/archive/design/system-dict-patch-and-candidate-adjust.md §4a、§9。
 //!
 //! 菜单一律按全量下标取（`candidate_menu_items`），候选经 Coordinator 取（引擎位次 ≠ 界面位次）。
 //!

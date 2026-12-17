@@ -25,7 +25,7 @@ fn cfg_with(intent: LayoutIntent) -> Config {
 /// 造一份 `[overlay]` 段快照（= 特殊模式那一路的配置来源）。
 /// 只考察「模式意图 + 全局基线」两层的简写：无手动值、方案无意见。
 ///
-/// 方案层与手动层见 `docs/design/schema-scoped-behavior.md` §3；用这个简写让模式层用例
+/// 方案层与手动层见 `docs/archive/design/schema-scoped-behavior.md` §3；用这个简写让模式层用例
 /// 不必每处都写两个 `None`。
 fn v_only_mode(mode: LayoutIntent, baseline: bool) -> bool {
     orientation_for(mode, None, LayoutIntent::Follow, bl(baseline)).vertical

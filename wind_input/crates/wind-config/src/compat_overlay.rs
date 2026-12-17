@@ -28,7 +28,7 @@
 //! 只写窗口条件（不写 process = `"*"`）；三者全空的行作废。附属两段（`[[initial_mode_scope]]` /
 //! `[[commit_newline]]`）没有窗口条件，身份仍只是进程名，写了 `class` / `title` 当未知键保留。
 //!
-//! 设计见 `docs/design/compat-settings-ui.md` 第 11 节、`docs/design/compat-window-match.md`。
+//! 设计见 `docs/archive/design/compat-settings-ui.md` 第 11 节、`docs/archive/design/compat-window-match.md`。
 
 use crate::compat_schema::{COMPAT_FIELDS, Kind, known_keys};
 use serde::Serialize;
@@ -1008,7 +1008,7 @@ pub(crate) fn render_raw(header: &str, raw: &Raw) -> Result<String, String> {
 mod tests;
 
 /// 窗口条件（`class` / `title`）：通配匹配器、规则身份、按身份叠加（设计见
-/// `docs/design/compat-window-match.md`）。
+/// `docs/archive/design/compat-window-match.md`）。
 #[cfg(test)]
 #[path = "compat_overlay_window_match_tests.rs"]
 mod window_match_tests;

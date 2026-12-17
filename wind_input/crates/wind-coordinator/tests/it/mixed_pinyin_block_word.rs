@@ -1,6 +1,6 @@
 //! 混输（五笔拼音）的拼音段与拼音方案共用「屏蔽这个词」：混输里删拼音来源的多字词写进 `pinyin`
 //! 桶的按文字屏蔽，混输与纯拼音方案都不再出；码表段出的同文词不受影响。拼音方案里屏蔽的词，
-//! 混输拼音段同样不出。设计见 docs/design/system-dict-patch-and-candidate-adjust.md §8 第 12 条。
+//! 混输拼音段同样不出。设计见 docs/archive/design/system-dict-patch-and-candidate-adjust.md §8 第 12 条。
 //!
 //! ⚠️ 依赖 `build_dev/data` 真实词库；缺失时整族静默跳过（判据是耗时 0.0x s）。
 

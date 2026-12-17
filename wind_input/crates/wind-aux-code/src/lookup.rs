@@ -1,6 +1,6 @@
 //! 「这个字有哪些辅助码」的查询接口。筛选只通过它取码，不再假定背后是一张静态表：
 //! 来源可以是码表文件，也可以是一个输入方案（系统词库 + 用户词库，见协调器的
-//! `aux_code_source`）。设计见 `docs/design/aux-code-schema-source.md` §4。
+//! `aux_code_source`）。设计见 `docs/archive/design/aux-code-schema-source.md` §4。
 
 use crate::table::AuxCodeTable;
 

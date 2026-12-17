@@ -88,7 +88,7 @@ public:
     // 异步取坐标：用 TF_ES_ASYNCDONTCARE 请求锁，结果经 pOwner->OnAsyncCaretRectReady 回调返回。
     //
     // TF_ES_SYNC 只在按键处理期间可期待成功；WM_TIMER、OnLayoutChange 等上下文里宿主可合法
-    // 返回 TS_E_SYNCHRONOUS（Word 恒拒），须走异步排队。见 docs/architecture/
+    // 返回 TS_E_SYNCHRONOUS（Word 恒拒），须走异步排队。见 docs/archive/architecture/
     // caret-position-host-compat-notes.md 的「DLL 侧取坐标的 edit session」。
     //
     // 返回 TRUE 表示请求已受理（可能已内联执行完，也可能排队），FALSE 表示发起失败。

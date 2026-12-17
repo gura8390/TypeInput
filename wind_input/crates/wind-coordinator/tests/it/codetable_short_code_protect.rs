@@ -1,4 +1,4 @@
-//! 码表简码位首选保护的端到端验证（设计见 docs/design/codetable-freq-short-code-protection.md）。
+//! 码表简码位首选保护的端到端验证（设计见 docs/archive/design/codetable-freq-short-code-protection.md）。
 //!
 //! 词库靠权重表达简码的钦定地位（`gen_dict` 给一简 9999 / 二简 9950 / 三简 9000），但
 //! `freq_rerank::rerank_codetable_usedfirst` 的比较链不含 weight，只看「有没有被选过」；码表侧

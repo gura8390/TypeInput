@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# WindInput 发版编排 (Linux 侧) —— docs/design/release-from-linux.md 第 4~8 节的固化。
+# WindInput 发版编排 (Linux 侧) —— docs/archive/design/release-from-linux.md 第 4~8 节的固化。
 #
 #   ./scripts/release.sh status                  只读: 四仓状态一览
 #   ./scripts/release.sh check                   预检: 四仓 / gh / 编译机 / 签名会话
@@ -1183,7 +1183,7 @@ do_auto_sign() {
 }
 
 # ============================================================================
-# withdraw-beta —— docs/design/release-from-linux.md 第 11 节「撤回坏 beta」的固化
+# withdraw-beta —— docs/archive/design/release-from-linux.md 第 11 节「撤回坏 beta」的固化
 # ============================================================================
 # 只撤 beta, 不碰正式版: 目标必须是带 '-' 的预发布, 且 GitHub 上若有 Release 必须勾着 pre-release。
 # 顺序不能换 (为什么见设计文档): 先把 GitHub 预发布改回草稿, 再跑 release-published.yml 的撤回,
@@ -1244,7 +1244,7 @@ do_withdraw_beta() {
     if [ "$concl" != success ]; then
         err "\n撤回 run 的结论是 $concl —— R2 / 文档站可能处于半撤回状态。"
         gray "  gh run view $run --log-failed -R $GH_REPO"
-        gray "  恢复步骤见 docs/design/release-from-linux.md 第 11 节「并发与恢复」。"
+        gray "  恢复步骤见 docs/archive/design/release-from-linux.md 第 11 节「并发与恢复」。"
         return 1
     fi
     say "  ✓ R2 清单已清、包已删, 已通知文档仓"
@@ -1422,7 +1422,7 @@ WindInput 发版编排 (Linux 侧)
   ./scripts/release.sh withdraw-beta <版本>    撤回坏 beta (仅预发布): Release 改回草稿 → R2 清单与包 → 文档仓 PR
 
 版本号留空时取远端最新的 v* tag。完整流程与每步的检查点见
-docs/design/release-from-linux.md。
+docs/archive/design/release-from-linux.md。
 
 ★ 时序: 先在编译机桌面登录云签名会话 (2 小时时限), 再 push 触发 CI (约 20 分钟),
   这样 CI 跑完时会话仍然有效。

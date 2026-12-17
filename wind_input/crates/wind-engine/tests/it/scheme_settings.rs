@@ -1,5 +1,5 @@
 //! 方案设置按方案取值：全拼与双拼各设一份互不影响；混输、英文、码表自动造词同理。
-//! 设计见 `docs/design/scheme-settings-flatten.md`。只读方案定义，用仓库自带的 `data/` 即可。
+//! 设计见 `docs/archive/design/scheme-settings-flatten.md`。只读方案定义，用仓库自带的 `data/` 即可。
 
 use std::path::PathBuf;
 

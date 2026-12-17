@@ -417,7 +417,7 @@ impl Overlays {
     }
 
     /// 候选窗内容盒（`None` = 收起）。只记下，供下次弹状态泡时避让；显示中的状态泡不被动换位
-    /// （见 docs/design/status-tip-avoid-candidates.md）。
+    /// （见 docs/archive/design/status-tip-avoid-candidates.md）。
     pub(crate) fn set_candidate_rect(
         &mut self,
         _sink: &dyn HostRenderSink,

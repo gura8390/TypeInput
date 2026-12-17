@@ -1,4 +1,4 @@
-//! 皮肤装饰的事件状态机（设计见 `docs/design/theme-skin-animation.md` §16）。
+//! 皮肤装饰的事件状态机（设计见 `docs/archive/design/theme-skin-animation.md` §16）。
 //!
 //! 纯逻辑：一块装饰一台 [`Machine`]。时刻是「时间轴时刻」——调用方的动画起点到此刻的
 //! 经过时长，片段各帧时长经 [`Timelines`] 查。常驻状态循环播放；一次性片段播一遍后转

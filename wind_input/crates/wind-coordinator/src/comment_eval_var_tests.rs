@@ -453,26 +453,17 @@ fn factory_tpl_with(
     co.comment_template_for(&cfg, &st, false)
 }
 
-/// 默认分配（设计 §13.6）：拼音方案默认不显示编码，码表跟随全局，混输给码表编码，
-/// 临时拼音给完整回退链——哪怕当前方案是拼音；快捷输入不显示。
+/// 默认分配（设计 §13.6）：精简版只有拼音方案，常规输入不显示编码；临时拼音仍给完整回退链。
 #[test]
 fn factory_assignment_reproduces_retired_code_hint_defaults() {
-    assert_eq!(factory_tpl(&["pinyin", "wubi86"], "pinyin", None), "");
+    assert_eq!(factory_tpl(&["pinyin", "shuangpin"], "pinyin", None), "");
     assert_eq!(
-        factory_tpl(&["pinyin", "wubi86"], "wubi86", None),
+        factory_tpl(
+            &["pinyin", "shuangpin"],
+            "pinyin",
+            Some(ModeKind::TempPinyin)
+        ),
         "${code_hint|code_rev|shuangpin}"
-    );
-    assert_eq!(
-        factory_tpl(&["wubi86_pinyin", "pinyin"], "wubi86_pinyin", None),
-        "${code_hint|code_rev}"
-    );
-    assert_eq!(
-        factory_tpl(&["pinyin", "wubi86"], "pinyin", Some(ModeKind::TempPinyin)),
-        "${code_hint|code_rev|shuangpin}"
-    );
-    assert_eq!(
-        factory_tpl(&["pinyin", "wubi86"], "wubi86", Some(ModeKind::Mix(0))),
-        ""
     );
 }
 

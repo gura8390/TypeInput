@@ -12,7 +12,7 @@ fn trims_and_falls_back_to_the_factory_alias() {
     // 内部空格一个都不能动：白名单里多数条目就是带空格的。
     // ⛔ 这里必须用**表里真实存在**的条目：写一个编造的名字，读代码的人会以为
     //    它能用（`中文 (简体) - 五笔` 就是这么被我编出来的，表里没有）。
-    //    全表见 docs/design/game-compat-tsf-uielement.md §1.3。
+    //    全表见 docs/archive/design/game-compat-tsf-uielement.md §1.3。
     assert_eq!(
         sanitize_dota2_alias("中文 (简体) - 双拼").unwrap(),
         "中文 (简体) - 双拼"

@@ -1,4 +1,4 @@
-//! 误读表（设计 `docs/design/pinyin-correction-and-hints.md` §6）：常见读错的音 → 正确读音。
+//! 误读表（设计 `docs/archive/design/pinyin-correction-and-hints.md` §6）：常见读错的音 → 正确读音。
 //!
 //! 用途两个：
 //! - **提示**：候选文字 + 用户打的拼音双重命中表项 ⇒ 按表标正确拼音（`HintKind::Misread`），

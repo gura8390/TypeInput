@@ -3,7 +3,7 @@
 //! 落盘后按文件大小常驻或 mmap，大词库的反查索引不再占私有内存。不用 text 为键的 `.wdat`：
 //! 反查只做精确点查（`codes_of`，二分足够）与前缀顺扫（`texts_with_prefix`，靠按 text 字节序排），
 //! 用不上双数组 trie。骨架取自 [`crate::commentdict`]（`.wcmt`：排序数组 + 二分）。
-//! 取舍与数据见 `docs/architecture/rime-dict-loading.md` 的反查索引一节。
+//! 取舍与数据见 `docs/archive/architecture/rime-dict-loading.md` 的反查索引一节。
 //!
 //! # 文件布局
 //!

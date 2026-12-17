@@ -9,7 +9,7 @@
 //! | `${name:$[颜色]{分隔符}}` | 分隔符单独上色（参数整个写成内联色时；颜色写法同 `$[颜色]{ … }`） |
 //! | `${a\|b\|c}` | 取首个非空的变量 |
 //! | `{ … }` | 可选段：段内变量全为空则整段（含字面文本）消失；可嵌套，按层数配对，段内字面 `{` 必须配对 |
-//! | `$[颜色]{ … }` | 内联色：只管上色，不是可选段（内部变量照常计入外层的「有值」判定）；颜色写法与回落见 `docs/design/text-span-colors.md` §4 |
+//! | `$[颜色]{ … }` | 内联色：只管上色，不是可选段（内部变量照常计入外层的「有值」判定）；颜色写法与回落见 `docs/archive/design/text-span-colors.md` §4 |
 //!
 //! 另有两条隐含规则：
 //! - 空变量吞掉紧邻的一个空白：`{(拼: ${pinyin} ${chaizi})}` 在拆字为空时得 `(拼: nǐ hǎo)`。
@@ -19,14 +19,14 @@
 //! 说明在文档站 `settings/appearance/candidate-comment`。
 //!
 //! 横竖各持一份模板：两种排布的可用横向空间差一个数量级。悬停提示由 `ui.tooltip.*` 独家负责，
-//! 注释段不往气泡里溢出。取舍见 `docs/design/candidate-comment-templates.md` 附录。
+//! 注释段不往气泡里溢出。取舍见 `docs/archive/design/candidate-comment-templates.md` 附录。
 //!
 //! # 模板从哪来：模式 → 方案 → 方案类型 → 全局
 //!
 //! 模板是命名的（内置在 `system.comments.toml`，用户的在 `[ui.comment]`），分配按
 //! 作用范围 × 默认/详细 × 竖/横 逐层找，裁决在 `wind_config::comment_lib::CommentLibrary`。
 //! 本模块只给出作用范围（[`mode_key_of`] / [`schema_type_of`]）。设计见
-//! `docs/design/candidate-comment-templates.md`。
+//! `docs/archive/design/candidate-comment-templates.md`。
 //!
 //! # 为什么装配收在协调器
 //!

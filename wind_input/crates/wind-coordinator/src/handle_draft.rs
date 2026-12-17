@@ -2,7 +2,7 @@
 //!
 //! 状态机在 [`crate::draft_window`]（纯逻辑），存储在 `wind_store::draft_words`，
 //! 召回在 `wind_store::store_layer::StoreDraftLayer`。本模块只做接线与 IO 调度。
-//! 设计见 `docs/design/auto-phrase-draft-layer.md`。
+//! 设计见 `docs/archive/design/auto-phrase-draft-layer.md`。
 //!
 //! 按键路径上只做滑窗切分（纯内存）与入队，取码、查重、写库全部在后台线程：草稿约
 //! 每字 4 条，任何一项落在上屏线程上都是给每次按键加钱。
@@ -166,7 +166,7 @@ impl Coordinator {
         }
         // 入队即起 flush，不设「攒够 N 条才触发」的门槛，否则刚打完的词马上召不回。
         // 攒批靠的是 `draft_flushing` 去重 + flush 线程「循环到队列空」，不会退化成每条
-        // 一个事务。见 docs/design/auto-phrase-draft-layer.md 的「10.5 落库时机」。
+        // 一个事务。见 docs/archive/design/auto-phrase-draft-layer.md 的「10.5 落库时机」。
         self.spawn_draft_flush();
     }
 

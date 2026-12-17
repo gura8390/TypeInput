@@ -47,7 +47,7 @@ impl Coordinator {
     /// 这是前瞻的存在性判据（前缀查询用 `1`），与 `build_candidates` 的显示门槛
     /// `input.phrase.min_prefix` 刻意不同源：对齐到任一边都会坏——判据降到 2 则 `zz*` 在该方案
     /// 全部消失，产出提到 1 则 `min_prefix` 形同虚设。让位那一帧的反馈由
-    /// [`Self::inject_bound_letter_hint`] 提供。见 `docs/design/schema-key-actions.md` §4.2.1。
+    /// [`Self::inject_bound_letter_hint`] 提供。见 `docs/archive/design/schema-key-actions.md` §4.2.1。
     pub(crate) fn has_code_prefix(&self, code: &str) -> bool {
         if code.is_empty() {
             return false;
@@ -145,7 +145,7 @@ impl Coordinator {
     /// 代价是「进入即浏览整表」（`show_all_on_enter`）只在非夺取的首键进入时有，夺取路径给不了那一下。
     /// 这里刻意不查 `z_key_repeat`：让位只维持一个按键，继续打字母就说明不是要重复上屏；
     /// 改成互斥的话开了 repeat 的方案上 z 一条进入通路都不剩。
-    /// 见 `docs/design/schema-key-actions.md` §4.2。
+    /// 见 `docs/archive/design/schema-key-actions.md` §4.2。
     pub(crate) fn try_z_fallback(&self, state: &mut State, ch: char) -> Option<KeyAction> {
         if !matches!(
             self.engine_mgr.current_engine_type(),
@@ -656,7 +656,7 @@ impl Coordinator {
             return act;
         }
         // 目标方案 `[key_actions]` 里绑的辅助码触发键（如默认 shuangpin 的 `backtick = "aux_code"`）。
-        // 辅助码筛的是这批拼音候选，故按产出候选的方案取（见 docs/design/key-resolver-unification.md
+        // 辅助码筛的是这批拼音候选，故按产出候选的方案取（见 docs/archive/design/key-resolver-unification.md
         // §4.4）；整张表不随目标方案走，本处只认 `aux_code`。放在 `handle_candidate_nav` 之后：
         // 全局/主方案的 session_actions 优先。门卫在 `enter_aux_code`，不通过则返回 None 不吞键。
         // 字母不参与：辅助码态里字母恒是码元，否则配过 `z = "aux_code"` 的用户在临拼里打不出 z。

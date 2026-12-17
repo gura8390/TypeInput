@@ -1,7 +1,7 @@
 //! redb 读缓存的**高水位**行为：全表读之后它涨上去，就不会再落下来。
 //!
 //! 读缓存的性质（堆上页、只增不减、脏页晋升，上界 `min(读缓存配额, 被读到过的页字节)`）
-//! 与回收手法见 `docs/design/memory-footprint.md` §6.1。配额是 `DEFAULT_CACHE_SIZE_BYTES`
+//! 与回收手法见 `docs/archive/design/memory-footprint.md` §6.1。配额是 `DEFAULT_CACHE_SIZE_BYTES`
 //! 的 90%（redb 2.x 按 9:1 切读/写）。
 //!
 //! 别拿 RSS 降不降当「释放了」的判据：glibc 不把 4 KiB 小块还给 OS，那是 `evict` / `hold`

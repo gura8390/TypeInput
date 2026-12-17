@@ -1,7 +1,7 @@
 //! 空闲回收线程的三条判据。
 //!
 //! 它兜的是「写完就丢」堵不住的那一路：设置页分页要精确 `total` 就得扫完整表，正常打字
-//! 也在慢慢填缓存（背景见 `docs/design/memory-footprint.md` §6.1）。判据落在
+//! 也在慢慢填缓存（背景见 `docs/archive/design/memory-footprint.md` §6.1）。判据落在
 //! `page_cache_drops()` 而不是 RSS：回收在外部不可观测（`pause` 之后 RSS 不动）。
 //!
 //! 时间参数取毫秒级；生产是 60 秒 / 1 秒一拍（短档 3 秒见 `scan_reclaim.rs`）。

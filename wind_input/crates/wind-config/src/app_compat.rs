@@ -8,8 +8,8 @@
 //! 每一层都是相对下一层的差异，逐字段叠加（写了的覆盖、没写的继承、`unset` 取消、`disabled`
 //! 禁用），没有哪个字段有特殊待遇。叠加引擎见 [`crate::compat_overlay`]，本模块把叠加结果变成
 //! 运行时结构体。`[[apps]]` 可带窗口条件，多条命中时按具体程度分级合成（[`AppCompat::resolve`]，
-//! 见 `docs/design/compat-window-match.md`）。宿主行为背景见
-//! `docs/architecture/app-compat-host-notes.md`。
+//! 见 `docs/archive/design/compat-window-match.md`）。宿主行为背景见
+//! `docs/archive/architecture/app-compat-host-notes.md`。
 
 pub use crate::compat_overlay::{ANY_PROCESS, RuleId, RuleKey, wildcard_match};
 use crate::compat_overlay::{
@@ -99,7 +99,7 @@ pub fn write_atomic(path: &Path, text: &str) -> std::io::Result<()> {
 /// 候选窗首显策略：新组合的候选窗**何时**显示。
 ///
 /// 宿主插入组合内容后要 reflow 才给得出正确坐标，三档是「快」与「准」之间的取舍。
-/// 依据见 `docs/redesign/candidate-window-positioning.md` 第 6 层。
+/// 依据见 `docs/archive/redesign/candidate-window-positioning.md` 第 6 层。
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum FirstShowMode {
@@ -142,7 +142,7 @@ impl FirstShowMode {
 /// 富文本宿主（Word 等）里只有 CR 构成换行，字节即存储的宿主里任何转换都是改写用户数据，
 /// 没有全局正确值，故按应用配置（见 [`CommitNewlineRule`]）。默认 [`Keep`](Self::Keep)：
 /// 漏配的代价是看得见的显示异常，好过静默改写行尾。见
-/// `docs/architecture/app-compat-host-notes.md` 第一节。
+/// `docs/archive/architecture/app-compat-host-notes.md` 第一节。
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum NewlineStyle {
@@ -260,7 +260,7 @@ impl InitialMode {
 ///
 /// 有会话却没有可见编码时组合区要挂一个占位（TSF 不接受空组合）。空格会被浏览器受控输入框
 /// `trim()` 掉而终止组合，零宽字符又让靠「出现了内容」进编辑态的宿主失灵，故按应用配置，
-/// 各档适用宿主见 `docs/architecture/app-compat-host-notes.md` 第二节。
+/// 各档适用宿主见 `docs/archive/architecture/app-compat-host-notes.md` 第二节。
 ///
 /// 消费：协调器按焦点应用解析后直接发出（[`Self::as_str`]）；DLL 的兜底占位经
 /// `CONFIG_KEY_COMPOSITION_PLACEHOLDER` 按客户端 pid 下发。DLL 三种字符都认作占位。
@@ -872,7 +872,7 @@ pub struct AppCompatRule {
     /// `Coordinator::handle_caret_probe`）。
     ///
     /// 必须逐宿主开启：微信该信组合前缓存、WindTerm 该信 probe，同一份位置关系推不出该信谁。
-    /// 见 `docs/architecture/caret-position-host-compat-notes.md` 的 B 类与 D 类。
+    /// 见 `docs/archive/architecture/caret-position-host-compat-notes.md` 的 B 类与 D 类。
     #[serde(
         default,
         deserialize_with = "crate::tolerant_de::tolerant_bool",
@@ -884,7 +884,7 @@ pub struct AppCompatRule {
     ///
     /// 必须逐宿主开启，不能全局信任非零 compStart：别的宿主有 compStart 陈旧、坐标系混用的情形，
     /// 全局信任会关掉大偏移自愈。协调器还会核对来源顺序、前帧降级点、reported compStart 与当前锁
-    /// 四者一致。宿主行为见 `docs/architecture/caret-position-host-compat-notes.md` 的 E 类。
+    /// 四者一致。宿主行为见 `docs/archive/architecture/caret-position-host-compat-notes.md` 的 E 类。
     ///
     /// 三态：未写 = 继承下层，`Some(true)` = 开，`Some(false)` = 显式关闭。
     #[serde(
@@ -897,7 +897,7 @@ pub struct AppCompatRule {
     /// 跟着走；`None` / `Some(false)` = 不干预。判据在协调器侧：组合矩形退化成插入点形态。
     ///
     /// 必须逐宿主开启：WPS 文字需要钉住，Excel / WPS 表格数据一模一样却要靠逃生阀跟着单元格走。
-    /// 见 `docs/architecture/caret-position-host-compat-notes.md` 的「组合矩形的三种形态」。
+    /// 见 `docs/archive/architecture/caret-position-host-compat-notes.md` 的「组合矩形的三种形态」。
     #[serde(
         default,
         deserialize_with = "crate::tolerant_de::tolerant_opt_bool",
@@ -937,7 +937,7 @@ pub struct AppCompatRule {
     ///
     /// 消费点须按事件源 PID 直查 `AppCompat::host_render_processes()` 现算的白名单
     /// （`HostRenderManager::is_process_whitelisted`），不得经 `ActiveCompat` 焦点槽缓存：开始菜单
-    /// 弹出会连带激活兄弟进程而污染焦点槽（见 `docs/redesign/host-render-windows-port.md` §11.2）。
+    /// 弹出会连带激活兄弟进程而污染焦点槽（见 `docs/archive/redesign/host-render-windows-port.md` §11.2）。
     #[serde(
         default,
         deserialize_with = "crate::tolerant_de::tolerant_bool",
@@ -947,7 +947,7 @@ pub struct AppCompatRule {
     /// 该应用是否启用符号自动配对；`None` = 不干预，沿用全局 `input.auto_pair.*`。
     ///
     /// 必须是 `Option`，理由同 `initial_mode`。典型用途是表格类宿主（Excel / WPS 表格）：
-    /// 配对后无法把光标退回两符号之间（见 `docs/architecture/app-compat-host-notes.md` 第五节）。
+    /// 配对后无法把光标退回两符号之间（见 `docs/archive/architecture/app-compat-host-notes.md` 第五节）。
     ///
     /// 消费点有三条，缺一即半截修复：`active_pairs()`（中文标点态）、`english_pairs_via_pipeline()`
     /// （英文标点流水线）、`push_english_pair_config()`（纯英文模式由 C++ 独立处理）。
@@ -964,7 +964,7 @@ pub struct AppCompatRule {
     /// PID/窗口的规则表，不走 `active_compat` 焦点槽（后台进程会收到错误值）。
     ///
     /// 典型用途：AutoCAD 表格在位编辑器、Chromium 系宿主丢弃直写却谎报 S_OK，见
-    /// `docs/architecture/pair-commit-host-compat-notes.md`。
+    /// `docs/archive/architecture/pair-commit-host-compat-notes.md`。
     #[serde(
         default,
         deserialize_with = "crate::tolerant_de::tolerant_opt_bool",
@@ -1106,7 +1106,7 @@ pub struct AppCompatRule {
     ///
     /// 开启有代价：gvim 一类宿主正确依赖 OPENCLOSE 值语义，故全局默认关。Ctrl 按住时放行（区分系统
     /// 热键 Ctrl+Space，判据由 DLL 经 `MODE_SWITCH_CTRL_HELD` 交代）。宿主背景见
-    /// `docs/architecture/tsf-openclose-compartment-semantics.md` 第 7 节。
+    /// `docs/archive/architecture/tsf-openclose-compartment-semantics.md` 第 7 节。
     #[serde(
         default,
         deserialize_with = "crate::tolerant_de::tolerant_opt_bool",
@@ -1122,7 +1122,7 @@ pub struct AppCompatRule {
     /// 只管「宿主没声明、却把候选串读走了」（`UIELEMENT_FLAG_HOST_READS`）这条推断；宿主声明接管
     /// （`BeginUIElement` 回 `pbShow=FALSE`）是事实，本开关管不着。默认「否」：普通桌面宿主读走候选串
     /// 是常态，误判成「宿主在画」会让候选框一个都没有，代价远大于多一个框。依据见
-    /// `docs/design/game-compat-tsf-uielement.md` §1.4。查表见 `Coordinator::uielement_host_draws_by_inference`。
+    /// `docs/archive/design/game-compat-tsf-uielement.md` §1.4。查表见 `Coordinator::uielement_host_draws_by_inference`。
     #[serde(
         default,
         deserialize_with = "crate::tolerant_de::tolerant_opt_bool",
@@ -1594,7 +1594,7 @@ pub fn set_user_status_fallback(
 ///
 /// `explorer.exe` 一个进程名同时承载桌面与任务栏 / Alt+Tab 等路过型焦点，给桌面配的初始模式
 /// 不该套到后者上。判据必须是白名单「规则在哪生效」，不能是黑名单「哪些是过渡窗口」：拿不到
-/// 窗口类与新出现的类都该落在作用域外、保持现状。见 `docs/architecture/app-compat-host-notes.md`
+/// 窗口类与新出现的类都该落在作用域外、保持现状。见 `docs/archive/architecture/app-compat-host-notes.md`
 /// 第四节。
 ///
 /// 独立成段而不是 `[[apps]]` 的字段：它是进程规则的适用范围，不是又一个行为开关。
@@ -2416,7 +2416,7 @@ mod disabled_rule_tests;
 #[path = "app_compat_layering_tests.rs"]
 mod layering_tests;
 
-/// 按窗口上下文分级合成（`docs/design/compat-window-match.md`「叠加顺序」）。
+/// 按窗口上下文分级合成（`docs/archive/design/compat-window-match.md`「叠加顺序」）。
 #[cfg(test)]
 #[path = "app_compat_resolve_tests.rs"]
 mod resolve_tests;

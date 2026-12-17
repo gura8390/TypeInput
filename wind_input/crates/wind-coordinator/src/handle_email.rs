@@ -5,7 +5,7 @@
 //! 平行，否则两个模式的退格/光标/Esc 行为会悄悄分叉。
 //!
 //! 触发判据是后缀不是前缀：本键是 `@` 且缓冲非空（`abc` + `@`），见
-//! `docs/design/prefix-hijack-modes.md` §5.2。空缓冲按 `@` 刻意不触发：单独打 `@` 该走标点流水线；
+//! `docs/archive/design/prefix-hijack-modes.md` §5.2。空缓冲按 `@` 刻意不触发：单独打 `@` 该走标点流水线；
 //! 「缓冲非空」同时就是用户名。
 //!
 //! C++ 侧不用改：`@`（Shift+2）在 `CHotkeyManager::ClassifyInputKey` 归 `Punctuation`，中文模式

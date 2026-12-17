@@ -27,7 +27,7 @@ fn texts(i: &PhraseSegIndex, input: &str) -> Vec<String> {
 /// 真机量级（18 万条）下二分窗口与全表扫的耗时对比。手动跑：
 /// `cargo test -p wind-engine --release --lib -- --ignored --nocapture bench_`
 ///
-/// 窗口在个位微秒、全表扫约 2 ms（量级见 docs/architecture/engine-candidate-pipeline.md 的
+/// 窗口在个位微秒、全表扫约 2 ms（量级见 docs/archive/architecture/engine-candidate-pipeline.md 的
 /// 「6.1 词组分词」）。全表扫落在按键链路上，每多打一个字母就再付一次，这才是做二分的理由。
 ///
 /// `#[ignore]`：它是基准不是判据，换机器数字就变。正确性由

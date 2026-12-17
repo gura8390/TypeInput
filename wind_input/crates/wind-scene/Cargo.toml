@@ -9,7 +9,7 @@ edition.workspace = true
 test-util = ["dep:png"]
 
 [dependencies]
-# ⛔ 不准依赖 wind-config：它带 uuid / dirs，挡 wasm（主题编辑器）。见 docs/design/wind-scene-extraction.md。
+# ⛔ 不准依赖 wind-config：它带 uuid / dirs，挡 wasm（主题编辑器）。见 docs/archive/design/wind-scene-extraction.md。
 wind-theme = { path = "../wind-theme" }
 wind-ui-types = { path = "../wind-ui-types" }
 tiny-skia = { workspace = true }

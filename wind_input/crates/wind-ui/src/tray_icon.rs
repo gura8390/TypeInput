@@ -5,7 +5,7 @@
 //! 改 `[ui.labels]` 都会反映到托盘上。服务进程按（状态, 主字）渲染各尺寸 PNG，写进用户图标目录
 //! `$XDG_DATA_HOME/icons/hicolor/<N>x<N>/apps/`（XDG 图标主题规范的用户基目录，GTK / Qt / Fcitx5
 //! 自己的 `IconTheme` 都在这里找 hicolor 的子目录），图标名 [`icon_name`] 由 addon 按同一规则算出、
-//! 经 `subModeIcon` 交给 Fcitx5。设计与宿主行为见 `docs/design/linux-port.md` §5d。
+//! 经 `subModeIcon` 交给 Fcitx5。设计与宿主行为见 `docs/archive/design/linux-port.md` §5d。
 //!
 //! 图形：带底色的圆角方块 + 白字（底色按状态：中文蓝、英文灰、大写锁定橙），深浅面板都立得住。
 //! 与 [`crate::langbar_icon::IconRenderer`] 不是一种图（那边透明底、任务栏明暗两套字色、Light 字重），

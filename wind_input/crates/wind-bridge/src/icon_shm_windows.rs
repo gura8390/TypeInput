@@ -2,7 +2,7 @@
 //!
 //! 服务端把预渲染好的多档图标位图投送给 `wind_tsf.dll`，后者在 `GetIcon` 里直接取用。
 //! 布局与并发协议见 `wind_ipc::protocol` 的 `IconShmHeader` / `IconVariant`，
-//! 整体设计见 `docs/design/langbar-icon-shared-render.md`。
+//! 整体设计见 `docs/archive/design/langbar-icon-shared-render.md`。
 //!
 //! ## 与 host-render SHM 的区别
 //!

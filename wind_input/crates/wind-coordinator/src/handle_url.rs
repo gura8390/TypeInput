@@ -3,7 +3,7 @@
 //! [`Coordinator::try_prefix_hijack`]（入口闸门）、[`Coordinator::active_hijack_buffer`]、
 //! [`Coordinator::can_rewind`]、[`Coordinator::rewind_hijack`] 四个不属于 url，是
 //! url / unicode / email 等夺取模式共用的骨架。新增前缀夺取式模式要碰哪些地方，见
-//! `docs/design/prefix-hijack-modes.md` 的清单。
+//! `docs/archive/design/prefix-hijack-modes.md` 的清单。
 
 use crate::coordinator::{Coordinator, State, numpad_char, printable_char};
 use crate::pipeline::{ModeKind, Rewind, RewindOrigin};
@@ -54,7 +54,7 @@ impl Coordinator {
             }
         }
         // 邮箱：后缀触发——「本键是 `@` 且缓冲非空」，缓冲整体作为用户名带进模式（见
-        // `handle_email.rs` 文件头与 `docs/design/prefix-hijack-modes.md` §5.2）。
+        // `handle_email.rs` 文件头与 `docs/archive/design/prefix-hijack-modes.md` §5.2）。
         //
         // 排在最后：用户可能把 `@` 配进 `input.url.prefixes`，显式配置的前缀优先。
         // 空缓冲不触发：否则单独打 `@` 都会掉进邮箱模式。

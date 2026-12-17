@@ -43,7 +43,7 @@ impl FilterMode {
 
 /// 过滤结果：保留集 + 被滤集。
 ///
-/// 被滤集是「检索范围放宽」的数据来源（见 `docs/design/smart-filter-scope-relax.md`）：
+/// 被滤集是「检索范围放宽」的数据来源（见 `docs/archive/design/smart-filter-scope-relax.md`）：
 /// 智能档不足一页时从中回补，手动放宽时整体并回，无需重查词库或重排。
 pub struct FilterOutcome {
     /// 按当前模式保留、正常显示的候选。
@@ -72,7 +72,7 @@ pub fn is_user_authored(c: &Candidate) -> bool {
 ///
 /// [`crate::CommonChars::is_string_common`] 是全称判据，词库正常收录的词只因一个字不在
 /// 通用规范汉字表里就整条被判非常用。默认 [`Keep`](Self::Keep) 取「过滤只作用在单字层、
-/// 多字词由词库收录背书」的语义，背景见 `docs/architecture/engine-candidate-pipeline.md`
+/// 多字词由词库收录背书」的语义，背景见 `docs/archive/architecture/engine-candidate-pipeline.md`
 /// 的「8.1 智能过滤」。
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum RarePhrasePolicy {
@@ -118,7 +118,7 @@ pub fn rare_phrase_admits(c: &Candidate, policy: RarePhrasePolicy) -> bool {
 /// 单条候选在**单字输入模式**（`single_char`）下是否放行。
 ///
 /// 只出单字能大幅提高码表「满码唯一即上屏」的成立率。只有开 / 关一个开关，关时调用方
-/// 短路不调本函数（设计见 `docs/design/single-char-mode.md`）。
+/// 短路不调本函数（设计见 `docs/archive/design/single-char-mode.md`）。
 ///
 /// 短语 / 命令 / 分组是用户自己配的，照常显示；判据走 [`is_user_authored`]，不是
 /// [`is_common_like`]（会连常用词一起豁免）。「一个字」按字素簇（UAX #29）算，别退回
@@ -156,7 +156,7 @@ fn filter_common_only(candidates: Vec<Candidate>, phrase: RarePhrasePolicy) -> F
 ///
 /// 必须带来源：混输下码表与拼音候选常共用同一 code 串，只按 code 分组会让拼音常用字误滤
 /// 同码的码表生僻字。通配结果（[`Candidate::is_wildcard`]）整份一组：用户没打出那些码，
-/// 按码分组会把只含生僻字的码位当孤儿放行（见 `docs/design/codetable-wildcard.md` §11）。
+/// 按码分组会把只含生僻字的码位当孤儿放行（见 `docs/archive/design/codetable-wildcard.md` §11）。
 #[derive(Clone, PartialEq, Eq, Hash)]
 enum SmartGroup {
     Code(CandidateSource, String),

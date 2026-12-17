@@ -421,7 +421,7 @@ pub(crate) struct State {
     /// 每发出一笔上屏改成其末字符。组合中的按键不改它（组字键没写进文档）。
     pub(crate) spacing_prev: wind_punct::spacing::CharClass,
     /// 方案级行为覆盖已落地到的活跃方案代际（`EngineManager::schema_generation`），
-    /// 见 `docs/design/schema-scoped-behavior.md` §4。初值用哨兵 `u64::MAX` 保证首次
+    /// 见 `docs/archive/design/schema-scoped-behavior.md` §4。初值用哨兵 `u64::MAX` 保证首次
     /// `sync_schema_scope` 必执行；用 0 会恰好等于代际初值，启动时方案的 `[punct]` 静默落不下去。
     pub(crate) schema_scope_gen: u64,
     /// 被方案级 `[punct]` 覆盖之前的标点态。`None` = 当前没有方案在覆盖它。
@@ -444,7 +444,7 @@ pub(crate) struct State {
     /// 检索范围过滤模式（smart/general/gb18030；运行时切换）
     pub(crate) filter_mode: wind_candidate::FilterMode,
     /// 检索范围的临时放宽（手动触发：末页再按翻页键 / 专用热键），
-    /// 设计见 `docs/design/smart-filter-scope-relax.md` §5。
+    /// 设计见 `docs/archive/design/smart-filter-scope-relax.md` §5。
     ///
     /// 只在内存、不写配置（与持久化的 `set_filter_mode` 相反）。本次组合结束即失效，收口在
     /// `handle_key_event_policed`（清空路径十几处，散点接线必漏）。放宽时把全部被滤候选带
@@ -579,7 +579,7 @@ pub(crate) struct State {
     /// 候选展开态（多行网格）的可见区首行：`Some(p)` = 已展开，第 `p` 页在可见区第一行。
     ///
     /// 网格一行就是一页、高亮行就是 `current_page`，页模型原样适用，这里只多记滚动位置。
-    /// 设计见 `docs/design/candidate-grid-expand.md`。在 [`Coordinator::reset_candidate_view`]
+    /// 设计见 `docs/archive/design/candidate-grid-expand.md`。在 [`Coordinator::reset_candidate_view`]
     /// 清零；本次组合展开过的话，装填后由 [`Self::grid_keep`] 展开回来。
     pub(crate) grid_top: Option<usize>,
     /// 本次组合展开过：候选重新装填后自动再展开，直到 Esc 收起或组合结束。
@@ -611,7 +611,7 @@ pub(crate) struct State {
     pub(crate) has_more: bool,
     /// 拼音类组合区「已转换前缀」（逐步转换：选中的汉字累积于此、留在组合区不上屏，
     /// 全部转换完才整体上屏）。内部存简体原文，输出时再 s2t。仅拼音/临拼/混输文本透镜使用，
-    /// 码表（五笔）选词消费整串、绝不进入此态。见 docs/redesign/pinyin-composition-enhance.md。
+    /// 码表（五笔）选词消费整串、绝不进入此态。见 docs/archive/redesign/pinyin-composition-enhance.md。
     pub(crate) committed_text: String,
     /// 已分步上屏的段，供退格逐段回退与完整上屏时自动造词；来源用于混输自动造词的
     /// 「全段同源」归属路由。
@@ -1535,7 +1535,7 @@ pub struct Coordinator {
     ///
     /// 空闲上报是宿主对当前插入点的直接测量。本标志让 [`Coordinator::handle_caret_probe`]
     /// 识破陈旧 probe：微信组合期报的 rect 仍是上一次组合的位置，而「≠ 上一轮权威坐标」的判据
-    /// 对此没有判断力，只能换依据（见 docs/architecture/caret-position-host-compat-notes.md B 类）。
+    /// 对此没有判断力，只能换依据（见 docs/archive/architecture/caret-position-host-compat-notes.md B 类）。
     ///
     /// - 置位：`handle_caret_update` 的「无组合」分支。
     /// - 清位：`handle_caret_update` 采纳一帧组合期间的权威坐标时。
@@ -2532,7 +2532,7 @@ impl Coordinator {
         // 标点配对表（中/英）已在 ConfigBundle 内构建。
 
         // 通用规范汉字表（检索范围「常用字」判定），用户目录同名文件整体替代（见
-        // docs/architecture/user-override.md）。全表与判定同源于字符类 registry
+        // docs/archive/architecture/user-override.md）。全表与判定同源于字符类 registry
         // （`charsets/common_han.yaml`），各读一份文件会让用户换字表只生效一半。
         let common_chars = wind_candidate::CommonChars::from_registry(&engine_mgr.charsets());
         if common_chars.is_empty() {
@@ -3775,7 +3775,7 @@ impl Coordinator {
             .clone();
         // host-render 运行态在此现算，不沿用快照里的值（见 `apply_diag_snapshot` 文档）。
         // 必须按快照来源进程的 pid 直查，不得走 `ActiveCompat` 全局焦点槽：开始菜单弹出会连带激活
-        // 兄弟进程污染该槽（`docs/redesign/host-render-windows-port.md` §11.2）。
+        // 兄弟进程污染该槽（`docs/archive/redesign/host-render-windows-port.md` §11.2）。
         #[cfg(windows)]
         if window.pid != 0
             && let Some(mgr) = self.host_render()
@@ -6967,7 +6967,7 @@ impl Coordinator {
     ///
     /// 配置说 `candidate_top` / `candidate_inline` 时编码归候选窗画；但候选窗被宿主压住
     /// （TSF UI-less 的全屏游戏 / D3D 独占全屏，见 [`Self::ui_suppressed_by_host`]）时根本不画，
-    /// 此时一律回到嵌入，否则编码两条出口全断。见 `docs/design/game-compat-tsf-uielement.md` §4.4。
+    /// 此时一律回到嵌入，否则编码两条出口全断。见 `docs/archive/design/game-compat-tsf-uielement.md` §4.4。
     ///
     /// 别在别处写 `preedit_display.lock().map(|m| m.in_app())`：各判各的读点漏掉压制态，会让编码形态变了
     /// 却不回传组合串。配置的写入点（`apply_ui_config` / [`Self::cmd_toggle_preedit`]）不在此列。锁毒化时
@@ -7328,7 +7328,7 @@ impl Coordinator {
         let tip = &rt.tooltip;
         // 命令直通车候选前缀标注（features.cmdbar.candidate_prefix）：仅命令候选(is_command)显示。
         let cmd_prefix = rt.config.input.cmdbar.candidate_prefix.as_str();
-        // 检索范围放宽（自动补充）候选的前缀标注，见 docs/design/smart-filter-scope-relax.md
+        // 检索范围放宽（自动补充）候选的前缀标注，见 docs/archive/design/smart-filter-scope-relax.md
         let scope_prefix = rt.config.input.scope_relax.prefix.as_str();
         // 换位纠错候选的标记（`input.correction.marker`，留空不加）。
         let corrected_prefix = rt.config.input.correction.marker.as_str();
@@ -7495,7 +7495,7 @@ impl Coordinator {
         //
         // 首次下发时若坐标来自组合前的空闲上报，它就是组合起点（按键前的光标位置），抢在宿主之前
         // 锁上：部分宿主报的 compStart 恒等于当前光标，锁到的已是首字母之后的位置（见
-        // docs/architecture/caret-position-host-compat-notes.md B 类）。
+        // docs/archive/architecture/caret-position-host-compat-notes.md B 类）。
         //
         // 判据用 `!shown` 而非 `is_first_frame`：兜底 timer 那条路径先置了 `show_authorized`，绑在
         // `is_first_frame` 上会漏掉整条兜底首显。只在坐标确实来自空闲上报、且 probe 不可信时锁：

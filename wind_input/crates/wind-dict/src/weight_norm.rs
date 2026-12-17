@@ -1,6 +1,6 @@
 //! 词库权重归一化：把偏离约定值域的词库权重映射回 `0 ~ WEIGHT_RANGE_MAX`。
 //!
-//! 存在的理由见 [`crate::WEIGHT_RANGE_MAX`] 与 `docs/design/dict-weight-normalization.md`：
+//! 存在的理由见 [`crate::WEIGHT_RANGE_MAX`] 与 `docs/archive/design/dict-weight-normalization.md`：
 //! 短语权重与码表权重**设计上同轴**（都规范在 0~10000），同轴才使「短语 vs 码表」的权重
 //! 比较有意义。但这条约定从未被执行，虎码这类词库直接搬了原始语料词频（max 一千万），
 //! 于是短语权重拉满也压不过它。

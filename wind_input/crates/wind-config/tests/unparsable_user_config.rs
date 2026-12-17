@@ -2,7 +2,7 @@
 //!
 //! 语法错误发生在四层合并之前，段级降级（`degradation`）看不见它；不拦的话
 //! `materialize_key_actions` 会把空表当种子整表写回，整份配置变成空壳。
-//! 见 docs/design/key-actions-materialization.md。
+//! 见 docs/archive/design/key-actions-materialization.md。
 //!
 //! # 两条路径刻意不同处置
 //!

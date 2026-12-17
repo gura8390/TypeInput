@@ -293,18 +293,18 @@ fn batch_renders_misses_once_then_hits_cache() {
     let (c, seen, _) = coord_with_fake_ui(true);
     let cache = tmp("batch");
     let mut items = vec![
-        json!({ "name": "default", "style": "light" }),
-        json!({ "name": "default", "style": "dark" }),
-        json!({ "name": "default", "layout": "vertical", "inline": true }),
+        json!({ "name": "msime", "style": "light" }),
+        json!({ "name": "msime", "style": "dark" }),
+        json!({ "name": "msime", "layout": "vertical", "inline": true }),
         json!({ "name": "no-such-theme" }),
-        json!({ "name": "default", "scale": 9 }),
-        json!({ "name": "default", "text": "x" }),
+        json!({ "name": "msime", "scale": 9 }),
+        json!({ "name": "msime", "text": "x" }),
         json!({ "name": "../default" }),
         json!({ "text": "x".repeat(MAX_TEXT_BYTES + 1) }),
     ];
     // 超过在途上限的未命中：按波次投递，全都画出来，不回「忙」。
     for s in [0.5, 0.75, 1.25, 1.5, 1.75, 2.0, 2.5, 3.0, 3.5, 4.0] {
-        items.push(json!({ "name": "jade", "scale": s }));
+        items.push(json!({ "name": "_base", "scale": s }));
     }
     let first = render_batch(c.as_ref(), &items, Some(&cache));
     assert_eq!(first.len(), items.len());
@@ -325,7 +325,7 @@ fn batch_renders_misses_once_then_hits_cache() {
         path.file_name()
             .unwrap()
             .to_string_lossy()
-            .starts_with("default.")
+            .starts_with("msime.")
     );
     assert_eq!(first[0]["cached"], false);
 
@@ -343,7 +343,7 @@ fn batch_renders_misses_once_then_hits_cache() {
     assert_eq!(fixed[0]["cached"], false);
     assert_eq!(seen.load(Ordering::SeqCst), 14);
     assert!(png_complete(&std::fs::read(&path).unwrap()));
-    assert_eq!(remove_theme_previews(&cache, "default"), 3);
+    assert_eq!(remove_theme_previews(&cache, "msime"), 3);
     let _ = std::fs::remove_dir_all(cache);
 }
 
@@ -363,7 +363,7 @@ fn kind_param_defaults_validates_and_rides_request() {
         render_batch(c.as_ref(), &[it], Some(&cache)).pop().unwrap()
     };
 
-    let bad = one(json!({ "name": "default", "kind": "bar" }));
+    let bad = one(json!({ "name": "msime", "kind": "bar" }));
     assert!(!ok(&bad), "{bad:?}");
     assert!(
         bad["error"].as_str().unwrap().starts_with("kind 只能是"),
@@ -374,7 +374,7 @@ fn kind_param_defaults_validates_and_rides_request() {
         "坏 kind 在 prepare 阶段就拒，不出图"
     );
 
-    let out = one(json!({ "name": "default" }));
+    let out = one(json!({ "name": "msime" }));
     assert!(ok(&out), "{out:?}");
     let req = held.lock().unwrap().pop().unwrap();
     assert_eq!(
@@ -383,7 +383,7 @@ fn kind_param_defaults_validates_and_rides_request() {
         "缺省 = 候选窗"
     );
 
-    let out = one(json!({ "name": "default", "kind": "toolbar" }));
+    let out = one(json!({ "name": "msime", "kind": "toolbar" }));
     assert!(ok(&out), "{out:?}");
     let req = held.lock().unwrap().pop().unwrap();
     assert_eq!(req.kind, wind_ui_types::PreviewKind::Toolbar);
@@ -394,7 +394,7 @@ fn kind_param_defaults_validates_and_rides_request() {
     );
 
     let out = one(json!({
-        "name": "default",
+        "name": "msime",
         "kind": "toolbar",
         "layout": "vertical"
     }));
@@ -436,7 +436,7 @@ fn fit_param_defaults_validates_and_rides_request() {
         (json!("584"), "字符串"),
         (json!(u64::MAX), "超出 u32"),
     ] {
-        let bad = one(json!({ "name": "default", "fit_w": v }));
+        let bad = one(json!({ "name": "msime", "fit_w": v }));
         assert!(!ok(&bad), "{why} 应报错：{bad:?}");
         assert!(
             bad["error"]
@@ -451,19 +451,19 @@ fn fit_param_defaults_validates_and_rides_request() {
         "坏 fit 在 prepare 阶段就拒，不出图"
     );
 
-    let out = one(json!({ "name": "default" }));
+    let out = one(json!({ "name": "msime" }));
     assert!(ok(&out), "{out:?}");
     let req = held.lock().unwrap().pop().unwrap();
     assert_eq!(req.fit_w, None, "缺省不约束");
     assert_eq!(req.fit_h, None);
 
-    let out = one(json!({ "name": "default", "fit_w": 584, "fit_h": 184 }));
+    let out = one(json!({ "name": "msime", "fit_w": 584, "fit_h": 184 }));
     assert!(ok(&out), "{out:?}");
     let req = held.lock().unwrap().pop().unwrap();
     assert_eq!(req.fit_w, Some(584));
     assert_eq!(req.fit_h, Some(184));
 
-    let out = one(json!({ "name": "default", "fit_h": 184 }));
+    let out = one(json!({ "name": "msime", "fit_h": 184 }));
     assert!(ok(&out), "{out:?}");
     let req = held.lock().unwrap().pop().unwrap();
     assert_eq!(req.fit_w, None, "只给一维");
@@ -486,9 +486,9 @@ fn draft_ui_rides_request_and_skips_disk_cache() {
     let out = render_batch(
         c.as_ref(),
         &[
-            json!({ "name": "default", "ui": ui }),
-            json!({ "name": "default", "ui": 3 }),
-            json!({ "name": "default", "ui": { "font": { "family": "x".repeat(MAX_DRAFT_BYTES) } } }),
+            json!({ "name": "msime", "ui": ui }),
+            json!({ "name": "msime", "ui": 3 }),
+            json!({ "name": "msime", "ui": { "font": { "family": "x".repeat(MAX_DRAFT_BYTES) } } }),
         ],
         Some(&cache),
     );
@@ -527,9 +527,9 @@ fn package_and_text_sources_render_and_clean_staging() {
     let (c, seen, _) = coord_with_fake_ui(true);
     let cache = tmp("pkg");
     let themes = data_dir().join("themes");
-    let pkg = cache.join("jade.wtheme");
-    wind_transfer::theme::export_package(&themes.join("jade"), &pkg, None).unwrap();
-    let text = std::fs::read_to_string(themes.join("jade/theme.toml")).unwrap();
+    let pkg = cache.join("msime.wtheme");
+    wind_transfer::theme::export_package(&themes.join("msime"), &pkg, None).unwrap();
+    let text = std::fs::read_to_string(themes.join("msime/theme.toml")).unwrap();
     let items = [
         json!({ "package": pkg.to_string_lossy() }),
         json!({ "text": text }),
@@ -566,7 +566,7 @@ fn timeout_reports_error_cancels_request_and_cleans_staging() {
     let _g = serial();
     let (c, _, held) = coord_with_fake_ui(false);
     let cache = tmp("timeout");
-    let text = std::fs::read_to_string(data_dir().join("themes/jade/theme.toml")).unwrap();
+    let text = std::fs::read_to_string(data_dir().join("themes/msime/theme.toml")).unwrap();
     let fast = Timeouts {
         base: Duration::from_millis(200),
         per_miss: Duration::ZERO,
@@ -598,7 +598,7 @@ fn busy_when_other_requests_hold_all_slots() {
         .collect();
     let (c, seen, _) = coord_with_fake_ui(true);
     let cache = tmp("busy");
-    let out = render_batch(c.as_ref(), &[json!({ "name": "default" })], Some(&cache));
+    let out = render_batch(c.as_ref(), &[json!({ "name": "msime" })], Some(&cache));
     assert!(out[0]["error"].as_str().unwrap().contains("忙"), "{out:?}");
     assert_eq!(seen.load(Ordering::SeqCst), 0);
     drop(held);
@@ -632,7 +632,7 @@ fn without_ui_thread_reports_error_instead_of_hanging() {
     let c = Coordinator::new_headless(Config::default(), Some(&data_dir()));
     let cache = tmp("noui");
     let t = Instant::now();
-    let out = render_batch(c.as_ref(), &[json!({ "name": "default" })], Some(&cache));
+    let out = render_batch(c.as_ref(), &[json!({ "name": "msime" })], Some(&cache));
     assert!(!ok(&out[0]));
     assert!(t.elapsed() < Duration::from_secs(2), "通道断开应立即返回");
     let _ = std::fs::remove_dir_all(cache);

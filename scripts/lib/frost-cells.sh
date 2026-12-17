@@ -7,7 +7,7 @@
 #   - `data/schemas/{pinyin,shuangpin}.schema.toml` 里的 `cell_*` 词库声明
 
 # 随包附带的 rime-frost 细胞词库（上游 cn_dicts_cell/ 下的文件名，组装到 schemas/pinyin/ext/）。
-# 只挑体积小、开了对主库排序几乎无影响的（共约 3.6MB，见 docs/design/schema-dict-discovery.md §8）。
+# 只挑体积小、开了对主库排序几乎无影响的（共约 3.6MB，见 docs/archive/design/schema-dict-discovery.md §8）。
 FROST_CELLS="exthot idiom place history name name2 sport geography animal computer music media industry_product inputmethod chess chess2"
 
 # rime-frost others.txt 里不随包的分组（按分组标题整组剔除）。「著名表演艺术家」是成人影星的

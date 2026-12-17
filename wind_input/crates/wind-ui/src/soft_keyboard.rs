@@ -2,7 +2,7 @@
 //!
 //! 一块常驻的符号面板：按物理键盘布局画出当前面的键位，鼠标可点、物理按键会高亮。
 //!
-//! 设计见 docs/design/soft-keyboard.md。
+//! 设计见 docs/archive/design/soft-keyboard.md。
 //!
 //! - 布局零配置：键位坐标由键名唯一决定。[`ROW_SLOTS`] 只描述每行几个键位，键位名随
 //!   [`SoftKeyCap`] 从协调器下发，两边不各存一份名字。
@@ -122,7 +122,7 @@ const MODIFIER_POLLS: bool = cfg!(any(windows, target_os = "macos"));
 /// 面板上的 Caps 键点了能不能翻转系统大写锁定。
 ///
 /// macOS 上恒为 false，不是漏改：大写锁定状态由 HID 层持有，合成按键从其上的 CGEvent 层注入
-/// 够不着，三条路都证伪过（见 docs/design/soft-keyboard.md §11.9）。
+/// 够不着，三条路都证伪过（见 docs/archive/design/soft-keyboard.md §11.9）。
 ///
 /// 禁掉的只是「点它去翻转」：物理 CapsLock 状态照常轮询回来并高亮，禁用态下它仍是如实的
 /// 指示灯，见 [`SoftKeyboard::caps_key`]。
@@ -1996,7 +1996,7 @@ mod mouse_impl {
                     if drags_panel(h) {
                         // 空白处（标签行留白、键位之间的缝）→ 拖动整块面板，判据见 `drags_panel`。
                         // 这里用 SetCapture 是安全的：按下发生在本窗口内；它失效的是侦听窗口外的
-                        // 点击（见 docs/architecture/ui-platform-notes.md 的「弹出菜单」），工具栏拖动同理。
+                        // 点击（见 docs/archive/architecture/ui-platform-notes.md 的「弹出菜单」），工具栏拖动同理。
                         let mut p = POINT::default();
                         unsafe {
                             let _ = GetCursorPos(&mut p);
@@ -2472,7 +2472,7 @@ mod active_key_color_tests {
 
     #[test]
     fn active_key_text_is_on_accent_not_accent() {
-        for name in ["_base", "msime", "default"] {
+        for name in ["_base", "msime"] {
             let t = theme(name);
             let c = Colors::from_theme(&t);
             assert_eq!(

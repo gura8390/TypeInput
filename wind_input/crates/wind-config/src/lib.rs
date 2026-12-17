@@ -1,7 +1,7 @@
 //! wind-config: 配置系统（TOML 四层合并、Schema YAML 定义、热键编译）
 //!
 //! 与 Go 版本 `wind_input/pkg/config/` 和 `wind_input/internal/schema/` 对齐。
-//! 层序 `L1 默认 < L2 data < L2.5 data_custom < L3 用户层`，见 `docs/design/data-custom-layer.md`。
+//! 层序 `L1 默认 < L2 data < L2.5 data_custom < L3 用户层`，见 `docs/archive/design/data-custom-layer.md`。
 
 pub mod app_compat;
 pub mod by_layout;

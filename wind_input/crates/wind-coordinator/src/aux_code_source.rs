@@ -4,7 +4,7 @@
 //! 重建，只能在每次筛选时取当下的视图（`EngineManager::text_codes`）。文件来源仍是进来时读
 //! 一次的静态表，且**相邻的文件来源照 wind-aux-code 的规矩 `merge` 坍缩成一张**——只有方案
 //! 来源各占一层，层数 = 方案来源数 + 被它们隔开的文件段数。设计见
-//! `docs/design/aux-code-schema-source.md` §4、§5。
+//! `docs/archive/design/aux-code-schema-source.md` §4、§5。
 
 use std::sync::Arc;
 use wind_aux_code::{AuxCodeLookup, AuxCodeTable};

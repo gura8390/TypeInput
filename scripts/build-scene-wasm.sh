@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 主题编辑器的候选窗预览（wind-scene-wasm）：release 编 wasm32 → wasm-bindgen --target web →
-# （装了才跑）wasm-opt -Oz，打印体积。设计见 docs/design/theme-editor-wasm.md。
+# （装了才跑）wasm-opt -Oz，打印体积。设计见 docs/archive/design/theme-editor-wasm.md。
 #
 # 用法:
 #   ./scripts/build-scene-wasm.sh [输出目录]

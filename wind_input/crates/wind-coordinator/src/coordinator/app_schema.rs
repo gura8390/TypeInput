@@ -1,4 +1,4 @@
-//! 按应用方案（compat.toml `[[apps]] schema`）。设计见 `docs/design/per-app-overrides.md`
+//! 按应用方案（compat.toml `[[apps]] schema`）。设计见 `docs/archive/design/per-app-overrides.md`
 //! 「① ② 按应用方案」。三件事：
 //!
 //! 1. 切入：焦点跨进程切入时（与 initial_mode 同一个 `crossed` 判据）按规则算目标方案，

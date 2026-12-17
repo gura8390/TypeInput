@@ -7,7 +7,7 @@
 //! `EngineManager` 的 `engines.clear()` / `remove()` 也仍是有效释放点。key 是 `cache_path`
 //! 生成的路径本身，不做 canonicalize（不同写法最多退化成各开一份）。新鲜度判定归
 //! `cache_fp`，本池只管「同一路径只 mmap 一份」。设计依据见
-//! docs/architecture/rime-dict-loading.md 的「5.4 reader 共享池」。
+//! docs/archive/architecture/rime-dict-loading.md 的「5.4 reader 共享池」。
 
 use crate::commentdict::CommentReader;
 use crate::datformat::WdatReader;

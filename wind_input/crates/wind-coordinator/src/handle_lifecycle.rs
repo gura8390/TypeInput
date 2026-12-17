@@ -94,7 +94,7 @@ impl Coordinator {
     ///
     /// 只对全局层绑定生效（`bound_key_decision` 按来源分流）：这是跨层仲裁；方案级
     /// `[key_actions]` 与同方案 `leading_chars` 是同层冲突，显式绑定优先，见
-    /// docs/design/schema-key-actions.md §4.3。
+    /// docs/archive/design/schema-key-actions.md §4.3。
     pub(crate) fn code_char_takes_lead(&self, key_code: u32) -> bool {
         let Some(ch) = punct_char(key_code, false) else {
             return false;
@@ -253,7 +253,7 @@ impl Coordinator {
         // 方案级按键功能表（方案文件 / schema_overrides 的 `[key_actions]`）。
         //
         // 位置在英文模式分水岭之后（handle_key_event 里早已 PassThrough 返回）：有字符的键
-        // 排在热键路径会让该字符在英文模式下永远打不出来。见 docs/design/schema-key-actions.md §4.1。
+        // 排在热键路径会让该字符在英文模式下永远打不出来。见 docs/archive/design/schema-key-actions.md §4.1。
         // 命中即执行并跳过全局引导键链；显式 `none` 两边都不走；未声明的键才落全局链。
         if state.input_buffer.is_empty() && data.modifiers & (MOD_SHORTCUT | MOD_SHIFT) == 0 {
             if self.wildcard_takes_lead_key(data.key_code) {
@@ -313,7 +313,7 @@ impl Coordinator {
             return BoundKeyDecision::NotBound;
         };
         // 跨层仲裁：全局引导键遇上方案声明的首码要让位；方案级绑定则显式优先。
-        // 见 docs/design/schema-key-actions.md §4.3 与 [`Self::bound_action_with_source`]。
+        // 见 docs/archive/design/schema-key-actions.md §4.3 与 [`Self::bound_action_with_source`]。
         if !from_schema && self.code_char_takes_lead(key_code) {
             debug!("key_action: vk=0x{key_code:02X} 让位 —— 全局绑定遇方案首码（跨层仲裁）");
             return BoundKeyDecision::Yield;
@@ -379,7 +379,7 @@ impl Coordinator {
 
     /// 指定方案的 `[key_actions]` 里这个键绑了什么（只查方案层，不回落全局）。
     ///
-    /// 与 [`Self::bound_action_for`] 按动词类别分工（docs/design/key-resolver-unification.md §4.4）：
+    /// 与 [`Self::bound_action_for`] 按动词类别分工（docs/archive/design/key-resolver-unification.md §4.4）：
     /// 「从这个输入环境去哪」（`special:*` / `temp_pinyin` / `switch_schema`…）恒走
     /// `bound_action_for`；「解释用户敲的码」（辅助码触发键、码元、分隔符）在 overlay 里按
     /// 产出候选的方案取，走本函数。不回落全局：那份已由 `bound_action_for` 覆盖，再回落就是
@@ -402,7 +402,7 @@ impl Coordinator {
     ///
     /// 层级是 `code_char_takes_lead` 仲裁的必需输入：全局引导键 × 方案 `leading_chars` 是
     /// 跨层冲突，让位给码表；方案级绑定 × 同方案 `leading_chars` 是同层冲突，绑定优先。
-    /// 丢掉这个区分，全局引导键会把方案自己的码元抢走。见 docs/design/schema-key-actions.md §4.3。
+    /// 丢掉这个区分，全局引导键会把方案自己的码元抢走。见 docs/archive/design/schema-key-actions.md §4.3。
     pub(crate) fn bound_action_with_source(&self, key_code: u32) -> Option<(BoundAction, bool)> {
         self.bound_action_with_source_layered(key_code, true)
     }
@@ -415,7 +415,7 @@ impl Coordinator {
     ///
     /// 实际只作用于修饰键（有字符的键英文态在分水岭前就透传，组合键走全局编译的
     /// `compiled_hotkeys`）。推给 C++ 的转发键集不得跟着这个维度裁剪，必须是并集，否则每切
-    /// 一次中英文就要重推（docs/design/key-resolver-unification.md §4.2）。
+    /// 一次中英文就要重推（docs/archive/design/key-resolver-unification.md §4.2）。
     ///
     /// 代价：全局配了切方案类动词后，没有方案级同键绑定的方案在中文态下也会命中全局那条，
     /// 用户需要在每个方案里配 `lshift = "toggle_mode"`。这是已接受的取舍，设置页方案级面板有提示。
@@ -434,7 +434,7 @@ impl Coordinator {
             return None;
         }
         // 键名→VK 走与全局层同一个解析口（`key_action_name_to_vk`），两层各留一份解析规则
-        // 就会按维度分裂（见 docs/design/key-resolver-unification.md §2.5）。
+        // 就会按维度分裂（见 docs/archive/design/key-resolver-unification.md §2.5）。
         if use_schema_layer {
             for (name, action) in self.engine_mgr.active_key_actions().iter() {
                 if crate::key_resolver::key_action_name_to_vk(name) == Some(key_code) {
@@ -937,7 +937,7 @@ impl Coordinator {
     ///
     /// 与 keydown 侧的 `try_activate_mode` 是互补的两半：修饰键没有字符，到不了 keydown 那条链
     /// （TSF 只在干净单击后于 keyup 转发，见 `KeyEventSink.cpp`）。判据是键的形态（有无字符），
-    /// 不是动词类别，见 docs/design/schema-key-actions.md §4.1。
+    /// 不是动词类别，见 docs/archive/design/schema-key-actions.md §4.1。
     ///
     /// 返回 `None` 表示本函数不接管，调用方继续走 `is_toggle_mode_keycode`。
     pub(crate) fn handle_bound_modifier_key_up(&self, key_code: u32) -> Option<KeyAction> {

@@ -3,7 +3,7 @@
 // 收紧会让 Illustrator 画布退回左上角。
 // 覆盖边界：这里只有判据；取矩形、置闩、上报哪个 source 都在 TextService.cpp，判据全绿不等于
 // 候选窗定对了。背景见 BinaryProtocol.h 的 CARET_SRC_TSF_DEFAULT_POS 与
-// docs/architecture/caret-position-host-compat-notes.md「二·七」节。
+// docs/archive/architecture/caret-position-host-compat-notes.md「二·七」节。
 #pragma once
 
 namespace wind

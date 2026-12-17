@@ -80,7 +80,7 @@ fn fn_dict_rev(ctx: &dyn EvalContext, args: &[String]) -> Result<String> {
 /// `n` 本身写错（非数字）仍然报错——那是词条作者的笔误，不是运行时的正常输入。
 ///
 /// 整串模式下「查不到」（文本不是码表词条、纯空白、反查索引尚未建好）同样返回空串，
-/// 由词条的 `default(…, "提示语")` 接住，见 `docs/design/clipboard-reverse-lookup.md`。
+/// 由词条的 `default(…, "提示语")` 接住，见 `docs/archive/design/clipboard-reverse-lookup.md`。
 fn fn_dict_rev_named(
     ctx: &dyn EvalContext,
     args: &[String],

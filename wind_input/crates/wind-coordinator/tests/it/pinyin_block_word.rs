@@ -1,6 +1,6 @@
 //! 拼音「屏蔽这个词」：右键删多字的系统词 / 整句，按文字屏蔽（候选调整里 `code = *` 的删除行），
 //! 所有输入串、所有来源都不再出现；删多字用户词 / 临时词则真删所有编码的条目、不留屏蔽记录；
-//! 单字与码表仍按编码隐藏。设计见 docs/design/system-dict-patch-and-candidate-adjust.md §4a。
+//! 单字与码表仍按编码隐藏。设计见 docs/archive/design/system-dict-patch-and-candidate-adjust.md §4a。
 //!
 //! 每条用例先断言删除前候选确实在，最终候选一律经 Coordinator 取（引擎位次 ≠ 界面位次）。
 //!

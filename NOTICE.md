@@ -2,6 +2,22 @@
 
 TypeInput（基于清风输入法 WindInput）使用了以下第三方资源，在此表示感谢并声明其许可证信息。
 
+## 外置整句重排模型与推理运行库
+
+### Qwen2.5-0.5B-Instruct-GGUF（Apache-2.0）
+
+- **用途**: 整句候选的 Logprobs 重排模型
+- **文件**: `models/qwen2.5-0.5b-instruct-q4_k_m.gguf`（491,400,032 字节）
+- **来源**: [Qwen/Qwen2.5-0.5B-Instruct-GGUF](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF)
+- **SHA-256**: `74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db`
+- **许可证**: Apache-2.0；副本见 `licenses/Qwen2.5-0.5B-Instruct-LICENSE.txt`
+
+### llama.cpp / ggml 推理运行库（MIT）
+
+- **用途**: 纯 CPU 的 llama.cpp 动态库（`runtime/llama/*.dll`，b9090 ABI，沿用 VoiceInput 运行库）
+- **来源**: [llama.cpp](https://github.com/ggml-org/llama.cpp)
+- **许可证**: MIT；副本见 `licenses/llama.cpp-LICENSE.txt`
+
 ## 词库与数据资源
 
 ### 已包含在本仓库中的资源
@@ -115,7 +131,7 @@ gitignore），用于生成词库数据文件，其各自适用原项目的许�
 #### rime-emoji（候选 emoji 扩展）
 
 - **用途**: 「打出词组后在候选里追加对应 emoji」的映射表（`词 → emoji…`），出厂关闭。
-  设计见 `docs/design/emoji-suggestion.md`
+  设计见 `docs/archive/design/emoji-suggestion.md`
 - **仓库**: https://github.com/rime/rime-emoji
 - **许可证**: **LGPL-3.0**
 - **使用的文件**: `opencc/emoji_word.txt`（4668 行）、`opencc/emoji_category.txt`（165 行）、

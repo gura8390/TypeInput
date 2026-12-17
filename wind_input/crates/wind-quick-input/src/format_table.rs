@@ -1,6 +1,6 @@
 //! 快捷输入格式表：候选「渲染成什么样、按什么顺序」的外置配置。
 //!
-//! 设计与约束见 `docs/design/quick-input-format-table.md`。三条要点：
+//! 设计与约束见 `docs/archive/design/quick-input-format-table.md`。三条要点：
 //!
 //! - 解析归代码、渲染归配置：`kind` 是白名单（对应五个已有解析器），配置不能新增；
 //! - 组内顺序归 `position`，跨来源顺序仍归 `mix_modes.members`（不设第二真相源）；
@@ -405,7 +405,7 @@ impl FormatTable {
 
     /// 某类的条目，已应用用户调整：取基表该类条目 → 剔除 `disabled` → 逆序（LIFO）遍历
     /// `moved`，把该 id 插到目标下标。没被碰过的条目保持基表顺序，默认新增的格式自然落在
-    /// 默认位置；找不到的 id 静默忽略。见 docs/design/quick-input-format-table.md §11。
+    /// 默认位置；找不到的 id 静默忽略。见 docs/archive/design/quick-input-format-table.md §11。
     ///
     /// `adjust.added` 也在结果中（接在基表之后，再由 `moved` 定位），故返回的引用可能指向
     /// 表也可能指向调整，两个入参共用生命周期 `'a`。
@@ -464,7 +464,7 @@ impl FormatTable {
     /// 每个停用项插在锚点（它前面最近的启用条目）之后，锚点查的是「`disabled` 清空后重算」
     /// 的顺序而非基表，这样先调序再停用的条目也不跳。不能改成「不剔除停用项、直接对全表套
     /// `moved`」：`moved` 的下标是剔除停用项之后的位置。推导与反例见
-    /// docs/design/quick-input-format-table.md §11.1。
+    /// docs/archive/design/quick-input-format-table.md §11.1。
     ///
     /// 用户条目与默认条目同等对待，只由 [`FormatEntryView::user`] 标记出身。
     pub fn entries_of_view<'a>(

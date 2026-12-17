@@ -512,7 +512,7 @@ impl Coordinator {
 
     /// 新增一条用户自定义格式，返回分配到的 id。
     ///
-    /// 默认条目的模板不可改（见 `docs/design/quick-input-format-table.md` §11.1）：「停用 + 自加 +
+    /// 默认条目的模板不可改（见 `docs/archive/design/quick-input-format-table.md` §11.1）：「停用 + 自加 +
     /// 调序」已覆盖这个需求，开 `overrides` 就得处理默认表升级时的三方合并。模板只存在 `added` 里。
     pub fn add_quick_format(&self, kind: FormatKind, text: &str) -> anyhow::Result<String> {
         let store = self

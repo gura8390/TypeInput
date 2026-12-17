@@ -8,7 +8,7 @@
 //! **它不是方案，是配置文件。** 数据落在单个 `system.softkeyboard.toml`，完全独立于
 //! 方案体系；由此软键盘**脱离引擎**——没有方案加载、没有码表查询、没有候选生成，
 //! 按键直接查这里展开好的内存表。设计与被否决的两条方案路线见
-//! `docs/design/soft-keyboard.md`。
+//! `docs/archive/design/soft-keyboard.md`。
 //!
 //! ## 三层模型
 //!

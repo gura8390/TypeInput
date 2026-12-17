@@ -1,6 +1,6 @@
 //! 方案设置折叠：把方案段里的稀疏补丁叠到类型内置默认上，得到该方案的生效设置。
 //!
-//! 见 `docs/design/scheme-settings-flatten.md`。补丁的键名与类型结构体字段同名，逐叶子按
+//! 见 `docs/archive/design/scheme-settings-flatten.md`。补丁的键名与类型结构体字段同名，逐叶子按
 //! 注册表校验；不合格的叶子丢弃并记入问题清单，其余照常生效。
 
 use serde::{Serialize, de::DeserializeOwned};

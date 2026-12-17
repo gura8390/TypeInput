@@ -1644,7 +1644,7 @@ impl WdatReader {
     ///
     /// 分支限界：借 MaxW 段按上界降序展开状态，「结果已满且出队项上界严格劣于第 `limit` 名」
     /// 即终止，成本随 `limit` 而非子树规模增长。改前先读
-    /// `docs/design/prefix-topk-branch-and-bound.md`。两处要害：剪枝判据必须是严格小于
+    /// `docs/archive/design/prefix-topk-branch-and-bound.md`。两处要害：剪枝判据必须是严格小于
     /// （上界只覆盖 weight，同 weight 的条目仍可能按 order 胜出，放宽成 `<=` 会静默漏结果）；
     /// `NO_MAXW` 子树直接跳过。全遍历参考实现见 [`search_prefix_scan`](Self::search_prefix_scan)。
     pub fn search_prefix(&self, prefix: &str, limit: usize) -> Vec<DictEntry> {
@@ -1826,7 +1826,7 @@ impl WdatReader {
             .collect()
     }
 
-    /// 通配查询（`docs/design/codetable-wildcard.md` §5.1）：`pattern` 中等于 `wildcard`
+    /// 通配查询（`docs/archive/design/codetable-wildcard.md` §5.1）：`pattern` 中等于 `wildcard`
     /// 的字节位匹配恰好一个任意码元，其余位字面匹配。
     ///
     /// 1. 逐位推进前沿：通配位遍历该状态全部有效转移（`1..=max_code`，稀疏，`NO_MAXW`

@@ -387,7 +387,7 @@ impl Coordinator {
             // press1 之后缓冲必为空，此刻非空说明中间又敲了编码，替换会削掉候选。`prev_char`
             // 对照兜不住；只问缓冲不问 `candidates`（联想态须照常 press2）。这不是
             // `handle_key_event_policed` 解除武装的冗余副本：移动端只有这一道拦得住。
-            // 见 docs/architecture/smart-symbol-compat-notes.md 的「press1 与 press2 之间又有输入」。
+            // 见 docs/archive/architecture/smart-symbol-compat-notes.md 的「press1 与 press2 之间又有输入」。
             || !state.input_buffer.is_empty()
             || !state.committed_text.is_empty()
             || !arm
@@ -492,7 +492,7 @@ impl Coordinator {
     /// `committed` 是本次 press1 会上屏的串。返回 `Some` 表示这次是 press2，调用方应短路返回。
     ///
     /// 已知限制：英文半角下 press1 与 press2 之间打的字母服务端看不见，`prev_char` 恒 0 的宿主上
-    /// 会误替换。见 docs/architecture/smart-symbol-compat-notes.md 的「press1 与 press2 之间又有输入」。
+    /// 会误替换。见 docs/archive/architecture/smart-symbol-compat-notes.md 的「press1 与 press2 之间又有输入」。
     pub(crate) fn english_mode_smart_symbol(
         &self,
         state: &State,

@@ -41,6 +41,8 @@ fn invisible_menu_does_not_dismiss_tooltip() {
 }
 
 /// 真收掉一个可见菜单（打字 / 失焦等路径）：按「菜单已关闭」处理，抑制不得残留。
+/// 结果取决于真实光标是否落在气泡窗口上；仅在光标可注入的非 Windows 测试环境断言隐藏。
+#[cfg(not(windows))]
 #[test]
 fn visible_menu_dismisses_tooltip() {
     let (mut w, mut m) = setup();

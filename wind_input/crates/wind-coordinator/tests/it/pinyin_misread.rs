@@ -1,4 +1,4 @@
-//! 误读表（设计 `docs/design/pinyin-correction-and-hints.md` §6）：打表里的错误读音时召回词库
+//! 误读表（设计 `docs/archive/design/pinyin-correction-and-hints.md` §6）：打表里的错误读音时召回词库
 //! 读不出的词并内嵌正确拼音（「莘(shen)莘(shen)」），召回候选不占首选；词库已有同文字候选时
 //! 不另召回、照标提示。
 //!

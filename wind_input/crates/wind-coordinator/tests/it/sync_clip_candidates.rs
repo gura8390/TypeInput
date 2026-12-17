@@ -1,4 +1,4 @@
-//! 同步来的剪贴板作为候选（出厂 `cojt`，设计 docs/design/sync-clipboard.md §6）。
+//! 同步来的剪贴板作为候选（出厂 `cojt`，设计 docs/archive/design/sync-clipboard.md §6）。
 //!
 //! 用仓库 `data/system.phrases.toml` 里的出厂词条（不是 `build_dev/data`，理由同
 //! `builtin_reverse_phrase.rs`），自带临时码表方案，不依赖词库数据。

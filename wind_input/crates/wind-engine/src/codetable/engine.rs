@@ -173,7 +173,7 @@ pub struct CommitOptions {
     /// 基础排序维度（weight 降序 / natural 出现序）。见 [`BaseSort`]。
     pub base_sort: BaseSort,
     /// 整句输入：超码长的串自动切分成多个编码单元并组句。
-    /// 见 `docs/design/codetable-sentence-input.md` 与 [`super::sentence`]。
+    /// 见 `docs/archive/design/codetable-sentence-input.md` 与 [`super::sentence`]。
     ///
     /// 方案级引擎固定参数（同 `max_code_length` / `base_sort`），不是可回落全局的 tri-state：
     /// 能不能整句取决于码表的编码结构。默认关闭。
@@ -184,7 +184,7 @@ pub struct CommitOptions {
     pub sentence_max_count: u8,
     /// 逆切分（切分模式）：恰好满码长的串若空码，切成二简 + 后段各查词典再拼接。
     /// 权威表述在 [`wind_config::schema::CodeTableSpec::split_input`]，设计见
-    /// `docs/design/codetable-split-input.md`。
+    /// `docs/archive/design/codetable-split-input.md`。
     pub split_input: bool,
     /// 逆切分的前段取几条候选。0/缺省 = 1，上界 [`SPLIT_FRONT_LIMIT`]。
     /// 取舍理由见 [`wind_config::schema::CodeTableSpec::split_front_candidates`]。
@@ -462,7 +462,7 @@ impl CodeTableEngine {
     /// 权重排会把置顶排回去、把不同前段的行交错（次选只显示后段时会读错）。
     ///
     /// 返回 `(组合候选, 编码单元切分串)`，切分串给组合区显示（`hf'kn`），无产出时为空串。
-    /// 设计见 `docs/design/codetable-split-input.md`。
+    /// 设计见 `docs/archive/design/codetable-split-input.md`。
     fn decode_split(&self, input: &str, candidates: &[Candidate]) -> (Vec<Candidate>, String) {
         let none = (Vec::new(), String::new());
         if !self.opts.split_input {

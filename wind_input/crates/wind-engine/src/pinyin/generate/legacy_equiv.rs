@@ -1,4 +1,4 @@
-//! `CharPinyinIndex` 紧凑化（`docs/design/memory-footprint.md` S5）的等价对拍。
+//! `CharPinyinIndex` 紧凑化（`docs/archive/design/memory-footprint.md` S5）的等价对拍。
 //!
 //! [`LegacyCharPinyinIndex`] 是紧凑化**之前**的实现原样搬来（两张 `HashMap`，逐条 `String`），
 //! 只留在测试里当参照。在 `build_dev/data` 的真实拼音词库上：

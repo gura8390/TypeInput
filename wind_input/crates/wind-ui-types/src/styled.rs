@@ -1,4 +1,4 @@
-//! 带分段样式的文字（设计 `docs/design/text-span-colors.md` §3）。
+//! 带分段样式的文字（设计 `docs/archive/design/text-span-colors.md` §3）。
 //!
 //! 候选注释与悬停提示的文字由模板拼成，每个变量值、每段字面文字各自带一个**角色**（变量名或
 //! `title` / `literal`）或内联色；UI 按当前主题把它们解析成颜色（`wind_theme::span_color`）。

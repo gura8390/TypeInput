@@ -1,6 +1,6 @@
 //! 候选注释的命名模板与默认 / 详细两态：配置类型与默认数据文件（`system.comments.toml`）。
 //!
-//! 设计见 `docs/design/candidate-comment-templates.md`。
+//! 设计见 `docs/archive/design/candidate-comment-templates.md`。
 
 use std::collections::BTreeMap;
 

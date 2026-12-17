@@ -424,7 +424,7 @@ impl MacPanel {
                 | NSWindowCollectionBehavior::Stationary,
         );
         // 对位 HWND_TOPMOST。别再调 `setFloatingPanel(true)`，它会把 level 冲回 3，
-        // 见 docs/architecture/ui-platform-notes.md 的「macOS 面板」。
+        // 见 docs/archive/architecture/ui-platform-notes.md 的「macOS 面板」。
         panel.setLevel(POP_UP_MENU_WINDOW_LEVEL);
 
         let view = PanelView::new(mtm, rect, scale);
@@ -580,7 +580,7 @@ impl MacPanel {
 }
 
 /// `NSPopUpMenuWindowLevel`（101），与 .app 侧候选窗同层。浮动层(3)会被 Spotlight（23）盖住，
-/// 见 docs/architecture/ui-platform-notes.md 的「macOS 面板」。
+/// 见 docs/archive/architecture/ui-platform-notes.md 的「macOS 面板」。
 const POP_UP_MENU_WINDOW_LEVEL: isize = 101;
 
 /// 物理 Shift 是否按住、大写锁定是否开着。
