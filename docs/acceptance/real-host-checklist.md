@@ -52,12 +52,13 @@
   - 已核对 `ime_shutdown` 拒绝与传入 `confirm=true` 后退出；便携实例上验证。
 - [x] 配置 `%LOCALAPPDATA%\WindInput\mcp_token`（或进程环境变量 `WIND_MCP_TOKEN`）后，无 Bearer 令牌的 `/mcp` 请求返回 401，带令牌正常；`/health` 仍可访问。
   - 便携实例上以 `WIND_MCP_TOKEN` 验证：无令牌/错令牌均为 401，正确令牌可列出 14 个工具，`/health` 正常。
-- [ ] `scripts/check-update.ps1` 能识别刚发布的版本与附件。
+- [x] `scripts/check-update.ps1` 能识别刚发布的版本与附件。
+  - 以 `-CurrentVersion 0.137.0-beta.1-p1` 实跑，识别到 `v0.137.0-beta.1-p2` 与三个附件；下载 Lite 包并通过 SHA-256 校验。
 - [x] 有签名证书时：`Get-AuthenticodeSignature` 显示 Valid；无证书时发布说明明确标注未签名。
   - 本机没有可用代码签名证书；p2 明确为未签名发布，`scripts/sign-release.ps1` 与 `docs/SIGNING.md` 已就绪。
 
 ## 结果记录
 
-- 通过项：安装回归、真实键盘短句/长句、托盘菜单与关于面板、MCP 的 14 工具/状态/短句/长句/退出确认、令牌保护、未签名说明。
+- 通过项：安装回归、真实键盘短句/长句、托盘菜单与关于面板、MCP 的 14 工具/状态/短句/长句/退出确认、令牌保护、未签名说明、更新检查与附件校验。
 - 失败项与处理：无 P0–P3 缺陷。验收过程中发现从 `wind_input/target/release/TypeInputSetup.exe` 直接安装会把同级 Cargo 产物当作载荷；已在安装器加入构建目录检测并改为只用 `release_assets` 中带 `payload/` 的安装器做干净安装，`test_install_regression.ps1` 新增安装目录无 Cargo 产物检查。
 - 备注：右键菜单用桌面级 `SendInput` 点击时菜单会先收起；改用弹出窗口的窗口内点击后，“全角”切换与“关于”打开均生效。这是自动化输入方式的限制，不是菜单失效。未勾选项留待下一次人工验收逐项走完。
